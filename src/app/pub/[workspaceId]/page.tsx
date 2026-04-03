@@ -10,7 +10,8 @@ import {
   User, 
   TrendingUp,
   Search,
-  ChevronRight
+  ChevronRight,
+  Rocket
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabase/client';
