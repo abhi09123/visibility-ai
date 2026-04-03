@@ -67,6 +67,51 @@ function ArticlePreviewContent() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // 🚀 Publish to Hosted CMS
+  const handlePublish = async () => {
+    if (!mdxContent) {
+       alert("No content to publish!");
+       return;
+    }
+    setIsPublishing(true);
+
+    try {
+      // 1. Generate slug
+      const slug = topic.toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+
+      // 2. Extracted article data
+      const articleData = {
+        title: topic,
+        slug: slug,
+        content: mdxContent,
+        description: searchParams.get('description') || "AI-forged intelligence payload.",
+        category: "AI Search Insight",
+        reading_time: "12 min read",
+        workspace_id: 'workspace-1' // Active workspace ID simulation
+      };
+
+      // 3. PUSH TO SUPABASE
+      const { error: sbError } = await supabase
+        .from('articles')
+        .upsert([articleData], { onConflict: 'slug' });
+
+      if (sbError) throw sbError;
+
+      alert("🚀 ARTICLE PUBLISHED SUCCESSFULLY! Teleporting to your live blog...");
+      
+      // Redirect to the live article
+      router.push(`/pub/workspace-1/${slug}`);
+
+    } catch (err: any) {
+       console.error("Publish Error:", err);
+       alert("❌ Failed to publish: " + (err.message || "Cloud connection error"));
+    } finally {
+       setIsPublishing(false);
+    }
+  };
+
   useEffect(() => {
     const triggerGenerate = async () => {
        // ... fetch logic exists ...
