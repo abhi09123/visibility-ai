@@ -12,13 +12,15 @@ import {
   Zap, 
   ChevronRight,
   Plus,
-  Rocket
+  Rocket,
+  Palette
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const sidebarItems = [
   { name: 'Dashboard', icon: LayoutDashboard, href: '/' },
-  { name: 'Article Forge', icon: FileText, href: '/articles' },
+  { name: 'Article Forge', icon: Zap, href: '/articles' },
+  { name: 'Branding', icon: Palette, href: '/branding' },
   { name: 'Hosted Blogs', icon: Rocket, href: '/pub/workspace-1' },
   { name: 'Integrations', icon: Share2, href: '/integrations' },
   { name: 'Analytics', icon: BarChart3, href: '/analytics' },
