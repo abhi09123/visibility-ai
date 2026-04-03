@@ -37,27 +37,35 @@ const workspaces: any = {
 export default function HostedArticlePage() {
   const { workspaceId, slug } = useParams();
   const [article, setArticle] = useState<any>(null);
+  const [workspace, setWorkspace] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  const workspace = workspaces[workspaceId as string] || workspaces['workspace-1'];
-
-  // 📡 Real-Time Cloud Fetch
+  // 📡 Real-Time Cloud Fetch (Article + Branding)
   useEffect(() => {
-    async function fetchArticle() {
-      const { data, error } = await supabase
+    async function fetchData() {
+      // 1. Fetch Article
+      const { data: artData } = await supabase
         .from('articles')
         .select('*')
         .eq('slug', slug)
         .single();
+      
+      if (artData) setArticle(artData);
 
-      if (!error && data) {
-         setArticle(data);
-      }
+      // 2. Fetch Branding
+      const { data: wsData } = await supabase
+        .from('workspaces')
+        .select('*')
+        .eq('id', workspaceId || 'workspace-1')
+        .single();
+      
+      if (wsData) setWorkspace(wsData);
+
       setLoading(false);
     }
-    fetchArticle();
-  }, [slug]);
+    fetchData();
+  }, [slug, workspaceId]);
 
   // Monitor scroll for progress bar
   useEffect(() => {
@@ -72,7 +80,7 @@ export default function HostedArticlePage() {
     return () => window.removeEventListener('scroll', updateScroll);
   }, []);
 
-  if (loading) {
+  if (loading || !workspace) {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center">
          <Loader2 className="w-12 h-12 text-primary animate-spin mb-4" />
@@ -93,8 +101,9 @@ export default function HostedArticlePage() {
 
   return (
     <HostedBlogLayout 
-      brandName={workspace.name} 
-      brandColor={workspace.color}
+      brandName={workspace.brand_name} 
+      brandColor={workspace.brand_color}
+      logoUrl={workspace.logo_url}
       motto={workspace.motto}
     >
       {/* Scroll Progress Bar */}

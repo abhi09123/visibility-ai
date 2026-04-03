@@ -33,14 +33,22 @@ const workspaces: any = {
 export default function HostedBlogIndex() {
   const { workspaceId } = useParams();
   const [articles, setArticles] = React.useState<any[]>([]);
+  const [workspace, setWorkspace] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(true);
 
-  // Mock workspace data lookup
-  const workspace = workspaces[workspaceId as string] || workspaces['workspace-1'];
-
-  // 📡 Real-Time Cloud Fetch
+  // 📡 Real-Time Cloud Fetch (Articles + Branding)
   React.useEffect(() => {
-    async function fetchArticles() {
+    async function fetchData() {
+      // 1. Fetch Branding
+      const { data: wsData } = await supabase
+        .from('workspaces')
+        .select('*')
+        .eq('id', workspaceId || 'workspace-1')
+        .single();
+      
+      if (wsData) setWorkspace(wsData);
+
+      // 2. Fetch Articles
       const { data, error } = await supabase
         .from('articles')
         .select('*')
@@ -51,20 +59,21 @@ export default function HostedBlogIndex() {
       }
       setLoading(false);
     }
-    fetchArticles();
+    fetchData();
   }, [workspaceId]);
 
-  if (loading) {
+  if (loading || !workspace) {
     return <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
       <div className="w-12 h-12 border-4 border-zinc-100 border-t-primary rounded-full animate-spin mb-4" />
-      <p className="text-sm font-black text-zinc-400 uppercase tracking-widest">Syncing Cloud Payload...</p>
+      <p className="text-sm font-black text-zinc-400 uppercase tracking-widest">Syncing Brand Payload...</p>
     </div>;
   }
 
   return (
     <HostedBlogLayout 
-      brandName={workspace.name} 
-      brandColor={workspace.color}
+      brandName={workspace.brand_name} 
+      brandColor={workspace.brand_color}
+      logoUrl={workspace.logo_url}
       motto={workspace.motto}
     >
       <div className="space-y-20">

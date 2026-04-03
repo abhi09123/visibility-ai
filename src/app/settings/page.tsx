@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+import { supabase } from '@/lib/supabase/client';
+import { useEffect } from 'react';
 
 const settingSections = [
   { id: 'general', name: 'General', icon: Building },
@@ -32,17 +34,51 @@ const settingSections = [
 export default function SettingsPage() {
   const [activeSection, setActiveSection] = useState('general');
   const [showKey, setShowKey] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  // New state for Whitelabeling - Initialized with LLM Intel defaults
+  // New state for Whitelabeling - Initialized with default
   const [brandColor, setBrandColor] = useState("#FF6600");
   const [brandName, setBrandName] = useState("Visibility AI Agency");
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
-  // Persistence handler
-  const saveWorkspaceConfig = () => {
-    const config = { brandColor, brandName, logoPreview };
-    localStorage.setItem('visibility_workspace_config', JSON.stringify(config));
-    alert("Workspace Configuration Saved! Check your Hosted Blog to see the changes.");
+  // 1. Fetch Branding from Cloud on mount
+  useEffect(() => {
+    async function loadBranding() {
+      const { data, error } = await supabase
+        .from('workspaces')
+        .select('*')
+        .eq('id', 'workspace-1') // Simulation ID
+        .single();
+      
+      if (!error && data) {
+        setBrandColor(data.brand_color);
+        setBrandName(data.brand_name);
+        setLogoPreview(data.logo_url);
+      }
+    }
+    loadBranding();
+  }, []);
+
+  // 2. Persistence handler - Cloud Handshake
+  const saveWorkspaceConfig = async () => {
+    setIsSaving(true);
+    const config = { 
+      id: 'workspace-1',
+      brand_color: brandColor, 
+      brand_name: brandName, 
+      logo_url: logoPreview 
+    };
+
+    const { error } = await supabase
+      .from('workspaces')
+      .upsert([config], { onConflict: 'id' });
+
+    if (!error) {
+      alert("🚀 GLOBAL BRANDING SYNCED! Your Hosted Blog is now updated.");
+    } else {
+      alert("❌ Cloud Sync Failed: " + error.message);
+    }
+    setIsSaving(false);
   };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -249,13 +285,18 @@ export default function SettingsPage() {
 
                 <div className="flex justify-end gap-6 pt-6 mb-20">
                    <button className="text-zinc-600 hover:text-white text-xs font-black uppercase tracking-widest transition-colors">Discard Changes</button>
-                   <button 
-                     onClick={saveWorkspaceConfig}
-                     className="bg-primary hover:bg-primary/90 text-white font-black px-12 py-5 rounded-2.5xl text-sm shadow-2xl shadow-primary/30 flex items-center gap-3 transition-all active:scale-95 group"
-                   >
-                      <Save className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                      Save Workspace Deployment
-                   </button>
+                    <button 
+                      onClick={saveWorkspaceConfig}
+                      disabled={isSaving}
+                      className="bg-primary hover:bg-primary/90 text-white font-black px-12 py-5 rounded-2.5xl text-sm shadow-2xl shadow-primary/30 flex items-center gap-3 transition-all active:scale-95 group disabled:opacity-50"
+                    >
+                       {isSaving ? (
+                         <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                       ) : (
+                         <Save className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                       )}
+                       {isSaving ? "Syncing to Cloud..." : "Save Workspace Deployment"}
+                    </button>
                 </div>
              </motion.div>
            )}
