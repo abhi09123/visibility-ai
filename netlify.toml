@@ -8,6 +8,7 @@
 [build.environment]
   NODE_VERSION = "20"
   NEXT_PRIVATE_LOCAL_SKIP_TYPECHECK = "true"
+  NPM_FLAGS = "--legacy-peer-deps"
 
 [functions]
   included_files = ["src/lib/supabase/*"]
