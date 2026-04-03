@@ -38,9 +38,11 @@ import { supabase } from '@/lib/supabase/client';
 
 function ArticlePreviewContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const topic = searchParams.get('topic') || "The Future of AI Search Optimization";
   
   const [loading, setLoading] = useState(true);
+  const [isPublishing, setIsPublishing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("Analyzing Entity Graph...");
   const [mdxContent, setMdxContent] = useState<string | null>(null);
