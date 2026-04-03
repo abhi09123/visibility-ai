@@ -4,7 +4,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { 
   TrendingUp, 
-  Search, 
   Globe, 
   MessageSquare,
   ArrowUpRight,
@@ -34,45 +33,45 @@ export default function DashboardPage() {
     <div className="space-y-10">
       {/* Header Section */}
       <section>
-        <h1 className="text-3xl font-bold tracking-tight text-white">AI Visibility Overview</h1>
-        <p className="text-zinc-400 mt-1">Real-time performance of your content across generative engines.</p>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground italic uppercase italic font-black">AI Visibility Overview</h1>
+        <p className="text-muted-foreground mt-1 font-medium">Real-time performance of your content across generative engines.</p>
       </section>
 
       {/* Main Scorcard */}
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass-card rounded-3xl p-8 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden"
+        className="glass-card rounded-[2.5rem] p-10 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden shadow-2xl"
       >
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 blur-[100px] -z-10 rounded-full" />
         
-        <div className="flex-1 space-y-4 text-center md:text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
+        <div className="flex-1 space-y-6 text-center md:text-left">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest italic">
             <Zap className="w-3 h-3" />
             <span>AI Visibility Score</span>
           </div>
-          <h2 className="text-6xl font-bold tracking-tighter">84.5<span className="text-zinc-700 text-3xl">/100</span></h2>
-          <p className="text-zinc-400 max-w-sm">Your brand is currently cited in 84% of high-intent queries related to your primary entities.</p>
-          <div className="flex items-center gap-4 pt-2 justify-center md:justify-start">
-            <button className="bg-white text-black font-semibold px-6 py-2.5 rounded-xl text-sm hover:bg-zinc-200 transition-colors">
+          <h2 className="text-7xl font-black tracking-tighter text-foreground">84.5<span className="text-muted-foreground/30 text-3xl font-medium tracking-normal ml-2">/100</span></h2>
+          <p className="text-muted-foreground max-w-sm font-medium leading-relaxed">Your brand is currently cited in 84% of high-intent queries related to your primary entities.</p>
+          <div className="flex items-center gap-4 pt-4 justify-center md:justify-start">
+            <button className="bg-foreground text-background font-black px-8 py-4 rounded-2xl text-sm hover:opacity-90 transition-all shadow-xl active:scale-95">
               View Insights
             </button>
-            <button className="text-zinc-400 hover:text-white transition-colors text-sm font-medium">
+            <button className="text-muted-foreground hover:text-foreground transition-colors text-[10px] font-black uppercase tracking-widest italic pt-1">
               See Citation Logs
             </button>
           </div>
         </div>
 
         <div className="w-full md:w-auto grid grid-cols-2 gap-4">
-          <div className="bg-white/5 border border-white/5 rounded-2xl p-4 flex flex-col min-w-[140px]">
-             <span className="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Growth</span>
-             <span className="text-2xl font-bold text-emerald-500">+24%</span>
-             <span className="text-[10px] text-zinc-600 mt-1">Vs last 30 days</span>
+          <div className="bg-secondary/40 border border-border/40 rounded-3xl p-6 flex flex-col min-w-[160px] shadow-sm">
+             <span className="text-muted-foreground text-[10px] font-black uppercase tracking-widest italic mb-2">Growth</span>
+             <span className="text-3xl font-black text-emerald-500 tracking-tight">+24%</span>
+             <span className="text-[10px] text-muted-foreground/50 mt-1 font-bold uppercase tracking-widest">Vs last 30 days</span>
           </div>
-          <div className="bg-white/5 border border-white/5 rounded-2xl p-4 flex flex-col min-w-[140px]">
-             <span className="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Top Engine</span>
-             <span className="text-2xl font-bold">Perplexity</span>
-             <span className="text-[10px] text-zinc-600 mt-1">62% of citations</span>
+          <div className="bg-secondary/40 border border-border/40 rounded-3xl p-6 flex flex-col min-w-[160px] shadow-sm">
+             <span className="text-muted-foreground text-[10px] font-black uppercase tracking-widest italic mb-2">Top Engine</span>
+             <span className="text-3xl font-black text-foreground tracking-tight italic">Perplexity</span>
+             <span className="text-[10px] text-muted-foreground/50 mt-1 font-bold uppercase tracking-widest">62% of citations</span>
           </div>
         </div>
       </motion.div>
@@ -85,17 +84,17 @@ export default function DashboardPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: idx * 0.1 }}
-            className="p-6 bg-zinc-900/50 border border-white/5 rounded-2xl hover:bg-zinc-900/80 transition-colors group cursor-default"
+            className="p-8 bg-card border border-border/40 rounded-[2rem] hover:border-primary/20 transition-all group cursor-default shadow-sm hover:shadow-xl hover:shadow-primary/5"
           >
-            <div className="flex items-center justify-between mb-4">
-              <div className={cn("p-2 rounded-lg bg-zinc-800 group-hover:bg-zinc-700 transition-colors", stat.color)}>
-                <stat.icon className="w-5 h-5" />
+            <div className="flex items-center justify-between mb-6">
+              <div className={cn("p-3 rounded-2xl bg-secondary group-hover:scale-110 transition-transform", stat.color)}>
+                <stat.icon className="w-6 h-6" />
               </div>
-              <span className="text-emerald-500 text-sm font-bold">{stat.change}</span>
+              <span className="text-emerald-500 text-xs font-black italic">{stat.change}</span>
             </div>
             <div>
-              <p className="text-zinc-500 text-sm font-medium">{stat.name}</p>
-              <h3 className="text-2xl font-bold text-white mt-1">{stat.value}</h3>
+              <p className="text-muted-foreground text-[10px] font-black uppercase tracking-widest italic">{stat.name}</p>
+              <h3 className="text-3xl font-black text-foreground mt-1 tracking-tight">{stat.value}</h3>
             </div>
           </motion.div>
         ))}
@@ -104,45 +103,45 @@ export default function DashboardPage() {
       {/* Bottom Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Recent Articles */}
-        <div className="lg:col-span-2 space-y-4">
-           <div className="flex items-center justify-between">
-              <h3 className="text-xl font-bold">Recent Pipeline Activity</h3>
-              <button className="text-primary text-sm font-semibold hover:underline">View All</button>
+        <div className="lg:col-span-2 space-y-6">
+           <div className="flex items-center justify-between px-2">
+              <h3 className="text-2xl font-black italic uppercase tracking-tighter">Recent Pipeline Activity</h3>
+              <button className="text-primary text-[10px] font-black uppercase tracking-widest italic hover:underline">View All</button>
            </div>
            
-           <div className="bg-zinc-900/30 border border-white/5 rounded-2xl overflow-hidden">
-              <div className="grid grid-cols-1 divide-y divide-white/5">
+           <div className="bg-card border border-border/40 rounded-[2.5rem] overflow-hidden shadow-sm">
+              <div className="grid grid-cols-1 divide-y divide-border/20">
                 {recentArticles.map((article) => (
-                  <div key={article.title} className="p-4 flex items-center justify-between hover:bg-white/[0.02] transition-colors group">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
-                        <FileText className="w-5 h-5 text-zinc-500" />
+                  <div key={article.title} className="p-6 flex items-center justify-between hover:bg-secondary/40 transition-colors group">
+                    <div className="flex items-center gap-6">
+                      <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center shrink-0 border border-border/40">
+                        <FileText className="w-6 h-6 text-muted-foreground" />
                       </div>
                       <div>
-                        <h4 className="text-sm font-semibold text-white group-hover:text-primary transition-colors truncate max-w-[200px] sm:max-w-xs">{article.title}</h4>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className="text-[10px] text-zinc-600 font-medium">{article.channel}</span>
-                          <span className="w-1 h-1 rounded-full bg-zinc-800" />
-                          <span className="text-[10px] text-zinc-600 font-medium">{article.date}</span>
+                        <h4 className="text-base font-black text-foreground group-hover:text-primary transition-colors truncate max-w-[200px] sm:max-w-xs uppercase tracking-tight">{article.title}</h4>
+                        <div className="flex items-center gap-3 mt-1">
+                          <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest italic">{article.channel}</span>
+                          <span className="w-1 h-1 rounded-full bg-border" />
+                          <span className="text-[10px] text-muted-foreground font-medium">{article.date}</span>
                         </div>
                       </div>
                     </div>
                     
                     <div className="flex items-center gap-6">
                       <div className="hidden sm:flex flex-col items-end">
-                        <span className="text-xs font-bold text-white">{article.citations}</span>
-                        <span className="text-[10px] text-zinc-600">Citations</span>
+                        <span className="text-sm font-black text-foreground">{article.citations}</span>
+                        <span className="text-[10px] text-muted-foreground font-black uppercase italic">Citations</span>
                       </div>
                       <div className={cn(
-                        "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider",
+                        "px-4 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest italic",
                         article.status === 'Published' ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" :
                         article.status === 'Processing' ? "bg-orange-500/10 text-orange-500 border border-orange-500/20" :
-                        "bg-zinc-800 text-zinc-500 border border-white/5"
+                        "bg-muted text-muted-foreground border border-border/40"
                       )}>
                         {article.status}
                       </div>
-                      <button className="text-zinc-600 hover:text-white transition-colors">
-                        <MoreHorizontal className="w-5 h-5" />
+                      <button className="text-muted-foreground hover:text-foreground transition-colors p-2">
+                        <MoreHorizontal className="w-6 h-6" />
                       </button>
                     </div>
                   </div>
@@ -152,39 +151,31 @@ export default function DashboardPage() {
         </div>
 
         {/* Visibility Breakdown */}
-        <div className="space-y-4">
-          <h3 className="text-xl font-bold">Visibility Breakdown</h3>
-          <div className="p-6 bg-zinc-900 border border-white/5 rounded-2xl h-full space-y-6">
-            <div>
-              <div className="flex justify-between text-sm mb-2">
-                <span className="text-zinc-400">Search Engines (SEO)</span>
-                <span className="font-bold text-white">92%</span>
+        <div className="space-y-6">
+          <h3 className="text-2xl font-black italic uppercase tracking-tighter px-2">Visibility Breakdown</h3>
+          <div className="p-10 bg-card border border-border/40 rounded-[2.5rem] h-full space-y-10 shadow-sm">
+            {[
+               { label: "Search Engines (SEO)", value: "92%", color: "bg-emerald-500" },
+               { label: "Generative AI (GEO)", value: "76%", color: "bg-primary" },
+               { label: "Social Discovery", value: "45%", color: "bg-blue-500" }
+            ].map((item) => (
+              <div key={item.label}>
+                <div className="flex justify-between items-end mb-3">
+                  <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic">{item.label}</span>
+                  <span className="text-xl font-black text-foreground italic">{item.value}</span>
+                </div>
+                <div className="h-2.5 bg-secondary rounded-full overflow-hidden shadow-inner">
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: item.value }}
+                    className={cn("h-full rounded-full", item.color)} 
+                  />
+                </div>
               </div>
-              <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-500 w-[92%]" />
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between text-sm mb-2">
-                <span className="text-zinc-400">Generative AI (GEO)</span>
-                <span className="font-bold text-white">76%</span>
-              </div>
-              <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
-                <div className="h-full bg-primary w-[76%]" />
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between text-sm mb-2">
-                <span className="text-zinc-400">Social Discovery</span>
-                <span className="font-bold text-white">45%</span>
-              </div>
-              <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
-                <div className="h-full bg-blue-500 w-[45%]" />
-              </div>
-            </div>
+            ))}
 
-            <div className="pt-6 border-t border-white/5 text-center">
-              <p className="text-xs text-zinc-500 italic">"Focus on long-tail entity queries to boost GEO score by +15%."</p>
+            <div className="pt-10 border-t border-border/20 text-center">
+              <p className="text-[11px] text-muted-foreground italic font-medium leading-relaxed">"Focus on long-tail entity queries to boost <span className="text-primary font-black uppercase">GEO score</span> by +15%."</p>
             </div>
           </div>
         </div>
