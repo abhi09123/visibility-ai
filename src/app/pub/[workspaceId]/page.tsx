@@ -73,8 +73,10 @@ export default function HostedBlogIndex() {
     <HostedBlogLayout 
       brandName={workspace.brand_name} 
       brandColor={workspace.brand_color}
+      headerColor={workspace.header_color}
       logoUrl={workspace.logo_url}
       motto={workspace.motto}
+      menuItems={workspace.menu_config}
     >
       <div className="space-y-20">
         

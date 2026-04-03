@@ -18,27 +18,39 @@ import { cn } from '@/lib/utils';
 interface HostedBlogLayoutProps {
   children: React.ReactNode;
   brandColor?: string;
+  headerColor?: string;
   logoUrl?: string;
   brandName?: string;
   motto?: string;
+  menuItems?: Array<{ label: string; href: string }>;
 }
 
 export default function HostedBlogLayout({ 
   children, 
   brandColor = "#FF6600", 
+  headerColor = "#ffffff",
   logoUrl,
   brandName = "Visibility AI Client",
-  motto = "Forging high-fidelity AI content..."
+  motto = "Forging high-fidelity AI content...",
+  menuItems = [
+    { label: 'Home', href: '#' },
+    { label: 'Resources', href: '#' },
+    { label: 'Guides', href: '#' },
+    { label: 'About', href: '#' }
+  ]
 }: HostedBlogLayoutProps) {
   
   // Dynamic style for the brand color
-  const brandStyle = { '--brand-primary': brandColor } as React.CSSProperties;
+  const brandStyle = { 
+    '--brand-primary': brandColor,
+    '--header-bg': headerColor
+  } as React.CSSProperties;
 
   return (
     <div style={brandStyle} className="min-h-screen bg-white text-zinc-900 selection:bg-[var(--brand-primary)] selection:text-white font-sans">
       
       {/* Dynamic Header */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-zinc-100">
+      <header className="sticky top-0 z-50 backdrop-blur-md border-b border-zinc-100" style={{ backgroundColor: 'var(--header-bg)' }}>
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
             {logoUrl ? (
@@ -52,9 +64,9 @@ export default function HostedBlogLayout({
           </Link>
 
           <nav className="hidden md:flex items-center gap-8">
-            {['Home', 'Resources', 'Guides', 'About'].map((item) => (
-              <Link key={item} href="#" className="text-sm font-bold text-zinc-500 hover:text-[var(--brand-primary)] transition-colors">
-                {item}
+            {menuItems.map((item, idx) => (
+              <Link key={idx} href={item.href} className="text-sm font-bold text-zinc-500 hover:text-[var(--brand-primary)] transition-colors">
+                {item.label}
               </Link>
             ))}
             <div className="h-4 w-px bg-zinc-200 mx-2" />

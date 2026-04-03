@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Settings, 
   Key, 
@@ -17,11 +17,11 @@ import {
   Plus,
   Globe,
   Layout,
+  Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabase/client';
-import { useEffect } from 'react';
 
 const settingSections = [
   { id: 'general', name: 'General', icon: Building },
@@ -36,10 +36,16 @@ export default function SettingsPage() {
   const [showKey, setShowKey] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // New state for Whitelabeling - Initialized with default
+  // Whitelabeling State
   const [brandColor, setBrandColor] = useState("#FF6600");
+  const [headerColor, setHeaderColor] = useState("#ffffff");
   const [brandName, setBrandName] = useState("Visibility AI Agency");
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [menuItems, setMenuItems] = useState([
+    { label: 'Home', href: '/' },
+    { label: 'Resources', href: '#' },
+    { label: 'About', href: '#' }
+  ]);
 
   // 1. Fetch Branding from Cloud on mount
   useEffect(() => {
@@ -47,13 +53,15 @@ export default function SettingsPage() {
       const { data, error } = await supabase
         .from('workspaces')
         .select('*')
-        .eq('id', 'workspace-1') // Simulation ID
+        .eq('id', 'workspace-1')
         .single();
       
       if (!error && data) {
-        setBrandColor(data.brand_color);
-        setBrandName(data.brand_name);
+        setBrandColor(data.brand_color || "#FF6600");
+        setHeaderColor(data.header_color || "#ffffff");
+        setBrandName(data.brand_name || "Visibility AI Agency");
         setLogoPreview(data.logo_url);
+        if (data.menu_config) setMenuItems(data.menu_config);
       }
     }
     loadBranding();
@@ -65,8 +73,10 @@ export default function SettingsPage() {
     const config = { 
       id: 'workspace-1',
       brand_color: brandColor, 
+      header_color: headerColor,
       brand_name: brandName, 
-      logo_url: logoPreview 
+      logo_url: logoPreview,
+      menu_config: menuItems
     };
 
     const { error } = await supabase
@@ -157,82 +167,118 @@ export default function SettingsPage() {
 
                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
                       <div className="space-y-10">
-                         {/* Brand Color & Type */}
+                         {/* Brand Color Suite */}
                          <div className="space-y-8">
-                            <div className="grid grid-cols-2 gap-8">
-                               <div>
-                                  <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3 px-1">Primary Brand Color</label>
-                                  <div className="flex items-center gap-4 bg-zinc-950 border border-white/5 p-3 rounded-2xl relative">
-                                     <div className="w-10 h-10 rounded-xl shadow-lg" style={{ backgroundColor: brandColor }} />
-                                     <input 
-                                        type="text" 
-                                        value={brandColor} 
-                                        onChange={(e) => setBrandColor(e.target.value)}
-                                        className="bg-transparent text-xs font-mono text-white focus:outline-none w-20 font-bold" 
-                                     />
-                                     <input 
-                                       type="color" 
-                                       value={brandColor}
-                                       onChange={(e) => setBrandColor(e.target.value)}
-                                       className="absolute inset-0 opacity-0 cursor-pointer w-full" 
-                                     />
-                                  </div>
-                               </div>
-                               <div>
-                                  <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3 px-1">Brand Typography</label>
-                                  <select className="w-full bg-zinc-950 border border-white/5 p-4 rounded-2xl text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all appearance-none cursor-pointer">
-                                     <option>Inter (Modern Sans)</option>
-                                     <option>Outfit (Premium)</option>
-                                     <option>Playfair Display (Serif)</option>
-                                     <option>Roboto Mono (Technical)</option>
-                                  </select>
-                               </div>
-                            </div>
-                            <div>
-                               <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3 px-1">Managed Hosting (CMS Domain)</label>
-                               <div className="relative group">
-                                  <Globe className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-600 group-focus-within:text-primary transition-colors" />
-                                  <input 
-                                    type="text" 
-                                    defaultValue="blog.llm-intel.com"
-                                    className="w-full bg-zinc-950 border border-white/5 rounded-2xl pl-14 pr-6 py-5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-bold text-white shadow-inner"
-                                  />
-                               </div>
-                               
-                               {/* DNS Configuration Panel */}
-                               <div className="mt-6 bg-zinc-950 border border-white/5 rounded-3xl p-8 space-y-6">
-                                  <div className="flex items-center justify-between border-b border-white/5 pb-6">
-                                     <div>
-                                        <h4 className="text-sm font-black text-white italic">DNS Configuration Required</h4>
-                                        <p className="text-[10px] text-zinc-600 mt-1 uppercase tracking-widest font-bold">Add these records to your DNS provider</p>
-                                     </div>
-                                     <button className="bg-primary text-white text-[10px] font-black px-6 py-2.5 rounded-xl shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
-                                        Verify Configuration
-                                     </button>
-                                  </div>
-                                  
-                                  <div className="space-y-4">
-                                     <div className="grid grid-cols-3 gap-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest px-4">
-                                        <span>Type</span>
-                                        <span>Host</span>
-                                        <span>Value (Points To)</span>
-                                     </div>
-                                     <div className="bg-zinc-900 border border-white/10 rounded-2xl p-4 grid grid-cols-3 gap-4 items-center group">
-                                        <span className="text-xs font-mono text-primary font-bold">CNAME</span>
-                                        <span className="text-xs font-mono text-white">blog</span>
-                                        <div className="flex items-center justify-between">
-                                           <span className="text-xs font-mono text-zinc-400">hosting.visibility.ai</span>
-                                           <Plus className="w-3 h-3 text-zinc-700 group-hover:text-primary transition-colors cursor-pointer" />
-                                        </div>
-                                     </div>
-                                  </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                   <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3 px-1">Brand Color</label>
+                                   <div className="flex items-center gap-4 bg-zinc-950 border border-white/5 p-2 rounded-2xl h-14">
+                                      <div className="relative w-8 h-8 shrink-0">
+                                         <div className="w-full h-full rounded-xl shadow-lg border border-white/10" style={{ backgroundColor: brandColor }} />
+                                         <input 
+                                            type="color" 
+                                            value={brandColor}
+                                            onChange={(e) => setBrandColor(e.target.value)}
+                                            className="absolute inset-0 opacity-0 cursor-pointer w-full h-full" 
+                                         />
+                                      </div>
+                                      <input 
+                                         type="text" 
+                                         value={brandColor} 
+                                         onChange={(e) => setBrandColor(e.target.value)}
+                                         className="bg-transparent text-[10px] font-mono text-white focus:outline-none w-full font-black px-1" 
+                                      />
+                                   </div>
+                                </div>
+                                <div>
+                                   <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3 px-1">Header BG</label>
+                                   <div className="flex items-center gap-4 bg-zinc-950 border border-white/5 p-2 rounded-2xl h-14">
+                                      <div className="relative w-8 h-8 shrink-0">
+                                         <div className="w-full h-full rounded-xl shadow-lg border border-white/10" style={{ backgroundColor: headerColor }} />
+                                         <input 
+                                            type="color" 
+                                            value={headerColor}
+                                            onChange={(e) => setHeaderColor(e.target.value)}
+                                            className="absolute inset-0 opacity-0 cursor-pointer w-full h-full" 
+                                         />
+                                      </div>
+                                      <input 
+                                         type="text" 
+                                         value={headerColor} 
+                                         onChange={(e) => setHeaderColor(e.target.value)}
+                                         className="bg-transparent text-[10px] font-mono text-white focus:outline-none w-full font-black px-1" 
+                                      />
+                                   </div>
+                                </div>
+                                <div>
+                                   <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3 px-1">Typography</label>
+                                   <select className="w-full bg-zinc-950 border border-white/5 p-3 rounded-2xl text-[10px] font-black text-white focus:outline-none appearance-none cursor-pointer h-14">
+                                      <option>Inter (Modern)</option>
+                                      <option>Outfit (Premium)</option>
+                                   </select>
+                                </div>
+                             </div>
 
-                                  <div className="flex items-center gap-3 mt-4 px-1">
-                                     <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-                                     <p className="text-[10px] font-black text-amber-500/80 uppercase tracking-widest">Pending Verification (Propagation can take 24h)</p>
-                                  </div>
-                               </div>
-                            </div>
+                             {/* Menu Items Editor */}
+                             <div className="space-y-6 pt-4">
+                                <div className="flex items-center justify-between">
+                                  <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block px-1">Navigation Menu Items</label>
+                                  <button 
+                                    onClick={() => setMenuItems([...menuItems, { label: 'New Link', href: '#' }])}
+                                    className="flex items-center gap-2 text-[10px] font-black text-primary hover:text-white transition-colors"
+                                  >
+                                    <Plus className="w-3 h-3" /> ADD LINK
+                                  </button>
+                                </div>
+                                <div className="grid grid-cols-1 gap-4">
+                                   {menuItems.map((item, idx) => (
+                                     <div key={idx} className="flex items-center gap-4 group">
+                                        <div className="flex-1 grid grid-cols-2 gap-4 bg-zinc-950 border border-white/5 p-3 rounded-2xl group-hover:border-white/10 transition-colors">
+                                           <input 
+                                             type="text" 
+                                             value={item.label}
+                                             placeholder="Label (e.g. Home)"
+                                             onChange={(e) => {
+                                               const newMenu = [...menuItems];
+                                               newMenu[idx].label = e.target.value;
+                                               setMenuItems(newMenu);
+                                             }}
+                                             className="bg-transparent text-xs font-black text-white focus:outline-none"
+                                           />
+                                           <input 
+                                             type="text" 
+                                             value={item.href}
+                                             placeholder="URL (e.g. /home)"
+                                             onChange={(e) => {
+                                               const newMenu = [...menuItems];
+                                               newMenu[idx].href = e.target.value;
+                                               setMenuItems(newMenu);
+                                             }}
+                                             className="bg-transparent text-[10px] font-mono text-zinc-500 focus:outline-none text-right"
+                                           />
+                                        </div>
+                                        <button 
+                                          onClick={() => setMenuItems(menuItems.filter((_, i) => i !== idx))}
+                                          className="p-3 text-zinc-800 hover:text-red-500 transition-colors"
+                                        >
+                                          <Layout className="w-4 h-4" />
+                                        </button>
+                                     </div>
+                                   ))}
+                                </div>
+                             </div>
+
+                             <div>
+                                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3 px-1">Managed Hosting (CMS Domain)</label>
+                                <div className="relative group">
+                                   <Globe className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-600 group-focus-within:text-primary transition-colors" />
+                                   <input 
+                                     type="text" 
+                                     defaultValue="blog.visibility-ai.io"
+                                     className="w-full bg-zinc-950 border border-white/5 rounded-2xl pl-14 pr-6 py-5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-bold text-white shadow-inner"
+                                   />
+                                </div>
+                             </div>
                          </div>
                       </div>
 
@@ -291,7 +337,7 @@ export default function SettingsPage() {
                       className="bg-primary hover:bg-primary/90 text-white font-black px-12 py-5 rounded-2.5xl text-sm shadow-2xl shadow-primary/30 flex items-center gap-3 transition-all active:scale-95 group disabled:opacity-50"
                     >
                        {isSaving ? (
-                         <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                         <Loader2 className="w-5 h-5 animate-spin" />
                        ) : (
                          <Save className="w-5 h-5 group-hover:scale-110 transition-transform" />
                        )}
@@ -323,69 +369,69 @@ export default function SettingsPage() {
                             <div className="flex items-center gap-3">
                                <div className="w-10 h-10 rounded-xl bg-orange-600/10 border border-orange-500/20 flex items-center justify-center p-2">
                                   <span className="font-bold text-orange-500 text-xs">CL</span>
-                               </div>
-                               <div>
-                                  <h4 className="text-sm font-bold">Anthropic Claude 3.5 Sonnet</h4>
-                                  <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold">Recommended for Article Forging</p>
-                               </div>
-                            </div>
-                            <div className="flex items-center gap-4">
-                               <button className="text-[10px] font-bold text-zinc-500 hover:text-white transition-all underline">LEARN MORE</button>
-                               <div className="w-10 h-6 bg-primary rounded-full relative cursor-pointer shadow-inner">
-                                  <div className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full transition-all" />
                                 </div>
-                            </div>
-                         </div>
-                         <div className="relative group">
-                            <input 
-                              type={showKey ? "text" : "password"} 
-                              value="sk-ant-api03-abcdefg-123456789-qwerty-keyboard"
-                              className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all text-white font-mono shadow-inner pr-12"
-                            />
-                            <button 
-                               onClick={() => setShowKey(!showKey)}
-                               className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-white transition-all"
-                            >
-                               {showKey ? <EyeOffIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
-                            </button>
-                         </div>
-                      </div>
-
-                      {/* OpenAI */}
-                      <div className="space-y-6 opacity-50 grayscale hover:opacity-100 hover:grayscale-0 transition-all">
-                         <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                               <div className="w-10 h-10 rounded-xl bg-emerald-600/10 border border-emerald-500/20 flex items-center justify-center p-2">
-                                  <span className="font-bold text-emerald-500 text-xs">GPT</span>
-                               </div>
-                               <div>
-                                  <h4 className="text-sm font-bold">OpenAI GPT-4o</h4>
-                                  <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold">Recommended for Schema Mapping</p>
+                                <div>
+                                   <h4 className="text-sm font-bold">Anthropic Claude 3.5 Sonnet</h4>
+                                   <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold">Recommended for Article Forging</p>
                                 </div>
-                            </div>
-                            <div className="flex items-center gap-4">
-                               <div className="w-10 h-6 bg-zinc-800 rounded-full relative cursor-pointer">
-                                  <div className="absolute left-1 top-1 w-4 h-4 bg-zinc-600 rounded-full" />
-                               </div>
-                            </div>
-                         </div>
-                         <div className="relative">
-                            <input 
-                               type="password" 
-                               placeholder="sk-..."
-                               className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all text-white font-mono shadow-inner"
-                            />
-                         </div>
-                      </div>
-                   </div>
-                </div>
+                             </div>
+                             <div className="flex items-center gap-4">
+                                <button className="text-[10px] font-bold text-zinc-500 hover:text-white transition-all underline">LEARN MORE</button>
+                                <div className="w-10 h-6 bg-primary rounded-full relative cursor-pointer shadow-inner">
+                                   <div className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full transition-all" />
+                                 </div>
+                             </div>
+                          </div>
+                          <div className="relative group">
+                             <input 
+                               type={showKey ? "text" : "password"} 
+                               defaultValue="sk-ant-api03-abcdefg-123456789-qwerty-keyboard"
+                               className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all text-white font-mono shadow-inner pr-12"
+                             />
+                             <button 
+                                onClick={() => setShowKey(!showKey)}
+                                className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-white transition-all"
+                             >
+                                {showKey ? <EyeOffIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
+                             </button>
+                          </div>
+                       </div>
 
-                <div className="flex justify-end gap-4">
-                   <button className="bg-primary text-white font-bold px-12 py-3 rounded-xl text-sm shadow-xl shadow-primary/20 flex items-center gap-2 transition-all">
-                      Update Keys
-                   </button>
-                </div>
-             </motion.div>
+                       {/* OpenAI */}
+                       <div className="space-y-6 opacity-50 grayscale hover:opacity-100 hover:grayscale-0 transition-all">
+                          <div className="flex items-center justify-between">
+                             <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-emerald-600/10 border border-emerald-500/20 flex items-center justify-center p-2">
+                                   <span className="font-bold text-emerald-500 text-xs">GPT</span>
+                                </div>
+                                <div>
+                                   <h4 className="text-sm font-bold">OpenAI GPT-4o</h4>
+                                   <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold">Recommended for Schema Mapping</p>
+                                 </div>
+                             </div>
+                             <div className="flex items-center gap-4">
+                                <div className="w-10 h-6 bg-zinc-800 rounded-full relative cursor-pointer">
+                                   <div className="absolute left-1 top-1 w-4 h-4 bg-zinc-600 rounded-full" />
+                                </div>
+                             </div>
+                          </div>
+                          <div className="relative">
+                             <input 
+                                type="password" 
+                                placeholder="sk-..."
+                                className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all text-white font-mono shadow-inner"
+                             />
+                          </div>
+                       </div>
+                    </div>
+                 </div>
+
+                 <div className="flex justify-end gap-4">
+                    <button className="bg-primary text-white font-bold px-12 py-3 rounded-xl text-sm shadow-xl shadow-primary/20 flex items-center gap-2 transition-all">
+                       Update Keys
+                    </button>
+                 </div>
+              </motion.div>
            )}
         </div>
       </div>
