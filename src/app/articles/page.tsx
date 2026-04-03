@@ -141,13 +141,13 @@ export default function ArticlesPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsGenerating(false)}
-              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/60 backdrop-blur-md"
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-2xl bg-card rounded-[3rem] p-12 border-primary/20 shadow-2xl overflow-hidden"
+              className="relative w-full max-w-2xl bg-card rounded-[3rem] p-12 border border-border pb-16 shadow-[0_0_100px_-20px_rgba(0,0,0,0.3)] dark:shadow-[0_0_50px_-12px_rgba(255,100,50,0.25)] overflow-hidden"
             >
                <div className="absolute top-0 right-0 p-12 opacity-5 translate-x-1/2 -translate-y-1/2">
                    <BrainCircuit className="w-64 h-64 text-primary" />
