@@ -40,90 +40,90 @@ export default function ArticlesPage() {
   };
 
   return (
-    <div className="space-y-8 relative">
-      <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Content Pipeline</h1>
-          <p className="text-zinc-400 mt-1">Manage and optimize your AI-first content engine.</p>
+    <div className="space-y-10 relative">
+      <section className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-1">
+          <h1 className="text-4xl font-black tracking-tight text-foreground italic uppercase italic font-black">Content Pipeline</h1>
+          <p className="text-muted-foreground font-medium">Manage and optimize your AI-first content engine.</p>
         </div>
         <button 
           onClick={() => setIsGenerating(true)}
-          className="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 self-start transition-all shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98]"
+          className="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-2.5xl text-sm font-black flex items-center gap-3 self-start transition-all shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] uppercase italic tracking-widest"
         >
-          <Sparkles className="w-4 h-4" />
+          <Sparkles className="w-5 h-5" />
           <span>Generate New Article</span>
         </button>
       </section>
 
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-        <div className="relative w-full md:w-96 group">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-primary transition-colors" />
+      <div className="flex flex-col md:flex-row gap-6 items-center justify-between">
+        <div className="relative w-full md:w-[28rem] group">
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           <input 
             type="text" 
             placeholder="Search articles, keywords, topics..."
-            className="w-full bg-zinc-900/50 border border-white/5 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
+            className="w-full bg-card border border-border/40 rounded-[1.5rem] pl-14 pr-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-foreground shadow-sm"
           />
         </div>
-        <div className="flex items-center gap-3 w-full md:w-auto">
-           <button className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-zinc-900 border border-white/5 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-zinc-800 transition-all text-zinc-300">
+        <div className="flex items-center gap-4 w-full md:w-auto">
+           <button className="flex-1 md:flex-none flex items-center justify-center gap-3 bg-card border border-border/40 px-6 py-4 rounded-[1.5rem] text-[10px] font-black uppercase tracking-widest italic hover:bg-secondary transition-all text-muted-foreground">
              <Filter className="w-4 h-4" />
              Filter
            </button>
-           <button className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-zinc-900 border border-white/5 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-zinc-800 transition-all text-zinc-300">
+           <button className="flex-1 md:flex-none flex items-center justify-center gap-3 bg-card border border-border/40 px-6 py-4 rounded-[1.5rem] text-[10px] font-black uppercase tracking-widest italic hover:bg-secondary transition-all text-muted-foreground">
              Sort: Newest
            </button>
         </div>
       </div>
 
-      <div className="bg-zinc-900/30 border border-white/5 rounded-2xl overflow-hidden backdrop-blur-sm shadow-2xl">
+      <div className="bg-card border border-border/40 rounded-[2.5rem] overflow-hidden shadow-2xl relative">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-white/5 bg-white/[0.02]">
-              <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">Article Title</th>
-              <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest hidden sm:table-cell">Optimization</th>
-              <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">Visibility</th>
-              <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest hidden lg:table-cell">Date</th>
-              <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest text-right">Actions</th>
+            <tr className="border-b border-border/20 bg-secondary/30">
+              <th className="px-8 py-6 text-[10px] font-black text-muted-foreground uppercase tracking-widest italic">Article Title</th>
+              <th className="px-8 py-6 text-[10px] font-black text-muted-foreground uppercase tracking-widest italic hidden sm:table-cell text-center">Optimization</th>
+              <th className="px-8 py-6 text-[10px] font-black text-muted-foreground uppercase tracking-widest italic">Visibility</th>
+              <th className="px-8 py-6 text-[10px] font-black text-muted-foreground uppercase tracking-widest italic hidden lg:table-cell">Date</th>
+              <th className="px-8 py-6 text-[10px] font-black text-muted-foreground uppercase tracking-widest italic text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-border/20">
             {articles.map((article) => (
-              <tr key={article.id} className="hover:bg-white/[0.01] transition-all group">
-                <td className="px-6 py-4">
-                  <div className="flex flex-col">
-                    <span className="text-sm font-bold text-white group-hover:text-primary transition-colors cursor-pointer">{article.title}</span>
+              <tr key={article.id} className="hover:bg-secondary/40 transition-all group">
+                <td className="px-8 py-6">
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-base font-black text-foreground group-hover:text-primary transition-colors cursor-pointer uppercase tracking-tight italic">{article.title}</span>
                     <div className={cn(
-                      "mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-md self-start border",
-                      article.status === 'Published' ? "bg-emerald-500/5 text-emerald-500 border-emerald-500/20" :
-                      article.status === 'Processing' ? "bg-orange-500/5 text-orange-500 border-orange-500/20" :
-                      "bg-zinc-800 text-zinc-500 border-white/5"
+                      "text-[10px] font-black px-3 py-1 rounded-xl self-start border uppercase tracking-widest italic",
+                      article.status === 'Published' ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" :
+                      article.status === 'Processing' ? "bg-orange-500/10 text-orange-500 border-orange-500/20" :
+                      "bg-muted text-muted-foreground border-border/40"
                     )}>
                       {article.status}
                     </div>
                   </div>
                 </td>
-                <td className="px-6 py-4 hidden sm:table-cell">
-                   <div className="flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                      <span className="text-xs font-medium text-zinc-400">{article.engine}</span>
+                <td className="px-8 py-6 hidden sm:table-cell text-center">
+                   <div className="flex items-center gap-2 justify-center">
+                      <div className="w-2 h-2 rounded-full bg-primary shadow-sm" />
+                      <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic">{article.engine}</span>
                    </div>
                 </td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1 h-1.5 w-16 bg-zinc-800 rounded-full overflow-hidden">
-                       <div className="h-full bg-primary" style={{ width: `${article.visibility}%` }} />
+                <td className="px-8 py-6">
+                  <div className="flex items-center gap-4">
+                    <div className="flex-1 h-2.5 w-24 bg-secondary rounded-full overflow-hidden shadow-inner border border-border/20">
+                       <div className="h-full bg-primary rounded-full shadow-[0_0_10px_rgba(255,102,0,0.5)]" style={{ width: `${article.visibility}%` }} />
                     </div>
-                    <span className="text-xs font-bold text-white">{article.visibility}%</span>
+                    <span className="text-sm font-black text-foreground italic">{article.visibility}%</span>
                   </div>
                 </td>
-                <td className="px-6 py-4 text-xs text-zinc-500 font-medium hidden lg:table-cell">
+                <td className="px-8 py-6 text-sm text-muted-foreground/60 font-medium hidden lg:table-cell">
                   {article.date}
                 </td>
-                <td className="px-6 py-4 text-right">
-                  <div className="flex items-center justify-end gap-2">
-                    <button className="p-2 text-zinc-500 hover:text-white hover:bg-white/5 rounded-lg transition-all"><Eye className="w-4 h-4" /></button>
-                    <button className="p-2 text-zinc-500 hover:text-white hover:bg-white/5 rounded-lg transition-all"><Edit3 className="w-4 h-4" /></button>
-                    <button className="p-2 text-zinc-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-all"><Trash2 className="w-4 h-4" /></button>
+                <td className="px-8 py-6 text-right">
+                  <div className="flex items-center justify-end gap-3">
+                    <button className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Eye className="w-5 h-5" /></button>
+                    <button className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Edit3 className="w-5 h-5" /></button>
+                    <button className="p-3 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-2xl transition-all"><Trash2 className="w-5 h-5" /></button>
                   </div>
                 </td>
               </tr>
@@ -141,67 +141,71 @@ export default function ArticlesPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsGenerating(false)}
-              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-2xl glass-card rounded-[2.5rem] p-10 border-primary/30 shadow-[0_0_50px_-12px_rgba(255,100,50,0.25)]"
+              className="relative w-full max-w-2xl bg-card rounded-[3rem] p-12 border-primary/20 shadow-2xl overflow-hidden"
             >
+               <div className="absolute top-0 right-0 p-12 opacity-5 translate-x-1/2 -translate-y-1/2">
+                   <BrainCircuit className="w-64 h-64 text-primary" />
+               </div>
+
               <button 
                 onClick={() => setIsGenerating(false)}
-                className="absolute right-8 top-8 text-zinc-500 hover:text-white transition-colors"
+                className="absolute right-10 top-10 text-muted-foreground hover:text-foreground transition-all"
               >
-                <X className="w-6 h-6" />
+                <X className="w-7 h-7" />
               </button>
 
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center animate-pulse shadow-lg shadow-primary/20">
-                  <BrainCircuit className="w-8 h-8 text-white" />
+              <div className="flex items-center gap-6 mb-10 relative z-10">
+                <div className="w-16 h-16 rounded-2.5xl bg-primary flex items-center justify-center animate-pulse shadow-2xl shadow-primary/30">
+                  <BrainCircuit className="w-10 h-10 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight">AI Content Engine</h2>
-                  <p className="text-zinc-500">Optimizing for GEO, SEO, and Entity Discovery.</p>
+                  <h2 className="text-3xl font-black tracking-tight text-foreground uppercase italic tracking-tighter">AI Content Engine</h2>
+                  <p className="text-muted-foreground font-medium uppercase text-[10px] tracking-widest italic">Optimizing for GEO, SEO, and Entity Discovery.</p>
                 </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-8 relative z-10">
                  <div>
-                   <label className="block text-sm font-bold text-zinc-400 mb-3 ml-1">What is your article topic or primary keyword?</label>
+                   <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-4 ml-1">What is your article topic or primary keyword?</label>
                    <div className="relative group">
-                     <Wand2 className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary opacity-50 group-focus-within:opacity-100 transition-opacity" />
+                     <Wand2 className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-primary opacity-50 group-focus-within:opacity-100 transition-all scale-90 group-focus-within:scale-100" />
                      <input 
                        autoFocus
                        type="text" 
                        value={topic}
                        onChange={(e) => setTopic(e.target.value)}
-                       placeholder="e.g. The impact of generative AI on SaaS marketing in 2026"
-                       className="w-full bg-zinc-950 border-2 border-white/5 rounded-2xl pl-12 pr-6 py-4 text-lg focus:outline-none focus:border-primary/50 transition-all font-medium text-white placeholder:text-zinc-700"
+                       placeholder="e.g. The impact of generative AI on SaaS marketing"
+                       className="w-full bg-secondary border-2 border-border/20 rounded-[1.5rem] pl-16 pr-8 py-5 text-xl focus:outline-none focus:border-primary/50 transition-all font-black text-foreground placeholder:text-muted-foreground/30 shadow-inner italic tracking-tight"
                      />
                    </div>
                  </div>
 
-                 <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-white/5 border border-white/5 p-4 rounded-xl">
-                       <span className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Structure</span>
-                       <span className="text-xs font-semibold text-white">2,500+ Words, 8+ FAQs</span>
+                 <div className="grid grid-cols-2 gap-6">
+                    <div className="bg-secondary/40 border border-border/40 p-6 rounded-3xl shadow-sm">
+                       <span className="block text-[8px] font-black text-muted-foreground uppercase tracking-widest italic mb-3">Structure</span>
+                       <span className="text-sm font-black text-foreground italic uppercase">2,500+ Words, 8+ FAQs</span>
                     </div>
-                    <div className="bg-white/5 border border-white/5 p-4 rounded-xl">
-                       <span className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Goal</span>
-                       <span className="text-xs font-semibold text-white">Target AI Search Citations</span>
+                    <div className="bg-secondary/40 border border-border/40 p-6 rounded-3xl shadow-sm">
+                       <span className="block text-[8px] font-black text-muted-foreground uppercase tracking-widest italic mb-3">Goal</span>
+                       <span className="text-sm font-black text-foreground italic uppercase tracking-widest">Target Citations</span>
                     </div>
                  </div>
 
-                 <div className="pt-4 flex flex-col gap-4">
+                 <div className="pt-6 flex flex-col gap-6">
                    <button 
                      onClick={handleGenerate}
-                     className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-5 rounded-2xl text-lg shadow-xl shadow-primary/20 flex items-center justify-center gap-3 transition-all active:scale-95"
+                     className="w-full bg-primary hover:bg-primary/95 text-white font-black py-6 rounded-[1.5rem] text-xl shadow-2xl shadow-primary/40 flex items-center justify-center gap-4 transition-all active:scale-95 uppercase italic tracking-widest"
                    >
-                     <Rocket className="w-6 h-6" />
+                     <Rocket className="w-7 h-7" />
                      <span>Forge Article Pipeline</span>
                    </button>
-                   <p className="text-center text-[10px] text-zinc-600 px-8">
+                   <p className="text-center text-[10px] text-muted-foreground px-12 font-medium leading-relaxed italic">
                      This will generate a GEO-optimized MDX payload, inject 7 JSON-LD schemas, and prepare the content for redistribution. Estimated time: 45s.
                    </p>
                  </div>
