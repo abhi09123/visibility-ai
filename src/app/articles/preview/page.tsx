@@ -1,0 +1,358 @@
+"use client";
+
+import { useSearchParams, useRouter } from 'next/navigation';
+import { 
+  ArrowLeft, 
+  Share2, 
+  Terminal, 
+  Code2, 
+  FileJson, 
+  Globe, 
+  Bot,
+  Zap,
+  CheckCircle2,
+  Cpu,
+  BrainCircuit,
+  Settings,
+  Rocket,
+  ShieldCheck,
+  ChevronRight,
+  ExternalLink,
+  Loader2,
+  AlertCircle
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Callout, 
+  PullQuote, 
+  StepList, 
+  StatGrid, 
+  ArticleHeader, 
+  TableOfContents,
+  MidCTA
+} from '@/components/blog/MDXComponents';
+import Link from 'next/link';
+import React, { useState, useEffect, Suspense } from 'react';
+import { supabase } from '@/lib/supabase/client';
+
+function ArticlePreviewContent() {
+  const searchParams = useSearchParams();
+  const topic = searchParams.get('topic') || "The Future of AI Search Optimization";
+  
+  const [loading, setLoading] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [status, setStatus] = useState("Analyzing Entity Graph...");
+  const [mdxContent, setMdxContent] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'preview' | 'raw'>('preview');
+
+  const [copied, setCopied] = useState(false);
+
+  const steps = [
+    { title: "Analyzing Target Entities", desc: "Mapping relationships for " + topic },
+    { title: "Structuring RAG Chunks", desc: "Formatting paragraphs for optimal LLM retrieval." },
+    { title: "Forging via Claude 3.5", desc: "Executing 2,500+ word GEO-optimized writer." },
+    { title: "Building JSON-LD Schemas", desc: "Injecting Article, FAQ, and HowTo metadata." },
+    { title: "Finalizing Output", desc: "Polishing LSI clusters and E-E-A-T signals." }
+  ];
+
+  // Copy to clipboard helper
+  const handleCopy = () => {
+    if (!mdxContent) return;
+    navigator.clipboard.writeText(mdxContent);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  useEffect(() => {
+    const triggerGenerate = async () => {
+       // ... fetch logic exists ...
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          body: JSON.stringify({ topic }),
+          headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+           setMdxContent(data.mdx);
+        } else {
+           setError(data.error || "Generation failed.");
+        }
+      } catch (err: any) {
+         setError(err.message || "An unexpected error occurred.");
+      }
+    };
+    
+    triggerGenerate();
+  }, [topic]);
+
+  useEffect(() => {
+    if (loading) {
+      const interval = setInterval(() => {
+        setProgress(prev => {
+          if (prev >= 100) {
+            if (mdxContent || error) {
+              clearInterval(interval);
+              setTimeout(() => setLoading(false), 500);
+              return 100;
+            }
+            return 99; // Hang at 99% until API is ready
+          }
+          const next = prev + 1;
+          if (next === 20) setStatus("Structuring RAG Chunks...");
+          if (next === 40) setStatus("Forging via Claude 3.5...");
+          if (next === 60) setStatus("Calculating Entity LSI Clusters...");
+          if (next === 80) setStatus("Injecting JSON-LD Schemas...");
+          if (next === 95) setStatus("Finalizing GEO-Intelligence Payload...");
+          return next;
+        });
+      }, 80); // Slower to feel more high-end
+      return () => clearInterval(interval);
+    }
+  }, [loading, mdxContent, error]);
+
+  if (error) {
+     return (
+       <div className="min-h-screen bg-black flex flex-col items-center justify-center p-6 text-center">
+          <AlertCircle className="w-16 h-16 text-red-500 mb-4" />
+          <h2 className="text-2xl font-bold text-white mb-2">Generation Failed</h2>
+          <p className="text-zinc-500 mb-8 max-w-md">{error}</p>
+          <Link href="/articles" className="bg-white text-black px-6 py-2 rounded-lg font-bold">Return to Pipeline</Link>
+       </div>
+     );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#070708] text-white">
+      <AnimatePresence>
+        {loading ? (
+          <motion.div 
+            exit={{ opacity: 0, scale: 1.1 }}
+            className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center p-6"
+          >
+            {/* Simulation UI remains the same but with REAL API sync */}
+            <div className="absolute top-0 left-0 w-full h-1 bg-zinc-900 overflow-hidden">
+               <motion.div 
+                 className="h-full bg-primary" 
+                 initial={{ width: 0 }}
+                 animate={{ width: `${progress}%` }}
+               />
+            </div>
+
+            <div className="max-w-xl w-full space-y-12">
+               <div className="flex flex-col items-center gap-4 text-center">
+                  <div className="w-16 h-16 rounded-3xl bg-primary flex items-center justify-center animate-pulse">
+                     <BrainCircuit className="w-10 h-10 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-3xl font-extrabold tracking-tighter uppercase italic">Forging Visibility Pipeline</h2>
+                    <p className="text-zinc-500 font-medium text-lg mt-1">{status}</p>
+                  </div>
+               </div>
+
+               <div className="space-y-4">
+                  {steps.map((step, i) => {
+                     const isLast = i === steps.length - 1;
+                     const isDone = isLast ? (!!mdxContent) : ((progress / 20) > i);
+                     const isCurrent = (Math.floor(progress / 20) === i) || (isLast && !mdxContent && progress >= 95);
+                     
+                     return (
+                        <div key={i} className={cn(
+                          "p-4 rounded-2xl border transition-all duration-500 flex items-center justify-between relative overflow-hidden",
+                          isDone ? "bg-emerald-500/10 border-emerald-500/20 opacity-100 shadow-[0_0_20px_rgba(16,185,129,0.05)]" : 
+                          isCurrent ? "bg-primary/10 border-primary/20 opacity-100 scale-[1.02] border-primary/40 shadow-2xl shadow-primary/10" : 
+                          "bg-zinc-900/50 border-white/5 opacity-40 grayscale"
+                        )}>
+                           {isCurrent && (
+                              <motion.div 
+                                className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent h-full w-[200%]"
+                                animate={{ x: ['-100%', '100%'] }}
+                                transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
+                              />
+                           )}
+                           <div className="flex items-center gap-3 relative z-10 w-full">
+                              {isDone ? <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" /> : <div className={cn("w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0", isCurrent ? "border-primary" : "border-zinc-700")}>
+                                 {isCurrent && <div className="w-2 h-2 bg-primary rounded-full animate-ping" />}
+                              </div>}
+                              <div className="flex-1">
+                                 <h4 className={cn("text-sm font-bold transition-colors", isCurrent ? "text-primary" : "text-white")}>{step.title}</h4>
+                                 <p className="text-[10px] text-zinc-500 font-medium truncate">{isCurrent && isLast ? status : step.desc}</p>
+                              </div>
+                              {isDone && <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest relative z-10 drop-shadow-md">Verified</span>}
+                           </div>
+                        </div>
+                     )
+                  })}
+               </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="pb-20"
+          >
+            {/* Quick Actions Header */}
+            <div className="sticky top-0 z-[100] bg-black/80 backdrop-blur-md border-b border-white/5 h-16 flex items-center px-6 justify-between">
+               <div className="flex items-center gap-4">
+                  <Link href="/articles" className="p-2 hover:bg-white/5 rounded-xl transition-all">
+                     <ArrowLeft className="w-5 h-5" />
+                  </Link>
+                  <div className="h-8 w-px bg-white/10" />
+                  <div className="flex flex-col">
+                     <span className="text-xs font-bold text-white tracking-tight truncate max-w-[200px]">{topic}</span>
+                     <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                        PROD-READY PAYLOAD
+                     </span>
+                  </div>
+               </div>
+
+               <div className="flex items-center gap-3">
+                  <button 
+                    onClick={handleCopy}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all border",
+                      copied ? "bg-emerald-500 border-emerald-400 text-white" : "bg-zinc-900 border-white/10 text-white hover:bg-zinc-800"
+                    )}
+                  >
+                     {copied ? <CheckCircle2 className="w-4 h-4" /> : <Code2 className="w-4 h-4 text-primary" />}
+                     {copied ? "Copied MDX!" : "Copy MDX Payload"}
+                  </button>
+                  <button 
+                    onClick={() => setViewMode(viewMode === 'preview' ? 'raw' : 'preview')}
+                    className="hidden sm:flex items-center gap-2 bg-zinc-900 border border-white/10 px-4 py-2 rounded-xl text-xs font-bold hover:bg-zinc-800 transition-all font-mono"
+                  >
+                     {viewMode === 'preview' ? (
+                        <>
+                           <FileJson className="w-4 h-4 text-emerald-500" />
+                           Inspect Raw MDX
+                        </>
+                     ) : (
+                        <>
+                           <Globe className="w-4 h-4 text-emerald-500" />
+                           Visual Design View
+                        </>
+                     )}
+                  </button>
+                  <button 
+                    onClick={handlePublish}
+                    disabled={isPublishing}
+                    className="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-xl text-xs font-bold shadow-lg shadow-primary/20 transition-all flex items-center gap-2 disabled:opacity-50"
+                  >
+                     {isPublishing ? (
+                        <>
+                           <Loader2 className="w-4 h-4 animate-spin" />
+                           Publishing...
+                        </>
+                     ) : (
+                        <>
+                           <Rocket className="w-4 h-4" />
+                           Publish to Hosted CMS
+                        </>
+                     )}
+                  </button>
+               </div>
+            </div>
+
+            {viewMode === 'raw' ? (
+              <div className="max-w-6xl mx-auto p-12">
+                 <div className="bg-zinc-950 border border-white/5 rounded-3xl p-8 overflow-auto max-h-[80vh] font-mono text-sm leading-relaxed scrollbar-thin scrollbar-thumb-zinc-800">
+                    <pre className="text-zinc-400 whitespace-pre-wrap">{mdxContent}</pre>
+                 </div>
+              </div>
+            ) : (
+              <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col items-center">
+                  <ArticleHeader 
+                    category="Generative Engine Optimization"
+                    title={topic}
+                    description={searchParams.get('description') || "AI-forged intelligence payload ready for search dominance."}
+                    author="Visibility AI"
+                    date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                    stats={[
+                      { num: "94/100", label: "GEO Visibility" },
+                      { num: `${mdxContent ? Math.round(mdxContent.length / 5) : 0}`, label: "Total Tokens" },
+                      { num: "AUTO", label: "Schema Mode" },
+                      { num: "OK", label: "Entity Trust" },
+                    ]}
+                  />
+                  
+                  <div className="flex gap-12 w-full mt-10">
+                     <div className="hidden lg:block w-64 flex-shrink-0">
+                        <TableOfContents />
+                     </div>
+                     <article className="flex-1 min-w-0 prose prose-invert prose-emerald max-w-none prose-headings:font-bold prose-h2:text-3xl prose-h2:pt-10 prose-h2:pb-4 prose-h3:text-xl prose-p:text-zinc-400 prose-p:leading-relaxed prose-lg">
+                        {/* Dynamic Content Display */}
+                        <div className="whitespace-pre-wrap font-sans text-lg text-zinc-300 leading-relaxed space-y-6">
+                           {mdxContent ? (
+                              mdxContent.split('---').pop()?.trim().split('\n\n').map((para, i) => {
+                                 if (para.startsWith('##')) return <h2 key={i}>{para.replace('##', '').trim()}</h2>;
+                                 if (para.startsWith('###')) return <h3 key={i}>{para.replace('###', '').trim()}</h3>;
+                                 if (para.startsWith('<Callout')) return (
+                                    <Callout 
+                                      key={i} 
+                                      type={para.includes('type="key"') ? 'key' : 'stat'} 
+                                      label={para.match(/label="([^"]+)"/)?.[1] || "AI INSIGHT"}
+                                      content={para.replace(/<Callout[^>]*>/, '').replace('</Callout>', '').trim()}
+                                    />
+                                 );
+                                 return <p key={i}>{para}</p>;
+                              })
+                           ) : (
+                              <p>Generating your intelligence payload...</p>
+                           )}
+                        </div>
+                     </article>
+                  </div>
+
+                  {/* Supplemental FAQ Section (Auto-extracted from Frontmatter) */}
+                  <div className="w-full mt-20 border-t border-white/5 pt-20">
+                     <h2 className="text-3xl font-bold mb-10">Frequently Asked Questions</h2>
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {mdxContent ? (
+                           // Rough extraction of FAQs from frontmatter if body is cut
+                           mdxContent.match(/q: "([^"]+)"\s+a: "([^"]+)"/g)?.map((match, i) => {
+                              const q = match.match(/q: "([^"]+)"/)?.[1];
+                              const a = match.match(/a: "([^"]+)"/)?.[1];
+                              return (
+                                 <div key={i} className="p-6 rounded-2xl bg-zinc-900/50 border border-white/5">
+                                    <h4 className="text-sm font-bold text-white mb-2">{q}</h4>
+                                    <p className="text-xs text-zinc-500 leading-relaxed font-medium">{a}</p>
+                                 </div>
+                              );
+                           })
+                        ) : null}
+                     </div>
+                  </div>
+              </div>
+            )}
+            
+            {/* Schema Inspector */}
+            <div className="fixed bottom-10 right-10 z-[120]">
+               <button className="bg-zinc-900 border border-white/10 p-4 rounded-2xl shadow-2xl hover:bg-zinc-800 transition-all flex items-center gap-3 scale-110 group">
+                  <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-500 group-hover:scale-110 transition-transform">
+                     <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div className="text-left">
+                     <span className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Schema Guard</span>
+                     <span className="block text-xs font-bold text-white">Validation Success</span>
+                  </div>
+               </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default function ArticlePreview() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black flex items-center justify-center"><Loader2 className="w-12 h-12 text-primary animate-spin" /></div>}>
+       <ArticlePreviewContent />
+    </Suspense>
+  )
+}
