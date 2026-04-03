@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 import { DashboardShell } from "@/components/DashboardShell";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 export const metadata: Metadata = {
   title: "Visibility AI | Content Operating System",
@@ -27,12 +28,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full">
-        <DashboardShell>
-          {children}
-        </DashboardShell>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+          <DashboardShell>
+            {children}
+          </DashboardShell>
+        </ThemeProvider>
       </body>
     </html>
   );
