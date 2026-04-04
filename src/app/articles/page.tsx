@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Plus, 
@@ -15,24 +15,37 @@ import {
   BrainCircuit,
   Wand2,
   Rocket,
-  X
+  X,
+  Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-
-const articles = [
-  { id: 1, title: "The Future of AI Search Optimization", status: "Published", engine: "GEO+SEO", visibility: 89, date: "Apr 03, 2026" },
-  { id: 2, title: "10 Reasons Your Brand Needs to Target Perplexity", status: "Published", engine: "GEO", visibility: 72, date: "Apr 02, 2026" },
-  { id: 3, title: "Modern Content Pipeline Architecture", status: "Draft", engine: "SEO", visibility: 0, date: "Apr 01, 2026" },
-  { id: 4, title: "How RAG is Changing Content Marketing", status: "Processing", engine: "GEO+SEO", visibility: 45, date: "Mar 31, 2026" },
-  { id: 5, title: "Advanced Technical SEO for AI Assistants", status: "Published", engine: "GEO+SEO", visibility: 94, date: "Mar 30, 2026" },
-];
+import { supabase } from '@/lib/supabase/client';
 
 export default function ArticlesPage() {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [articles, setArticles] = useState<any[]>([]);
   const [topic, setTopic] = useState("");
 
   const { push } = useRouter();
+
+  // 1. Fetch Real Articles from Cloud
+  useEffect(() => {
+    async function fetchArticles() {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('articles')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (!error && data) {
+        setArticles(data);
+      }
+      setLoading(false);
+    }
+    fetchArticles();
+  }, []);
 
   const handleGenerate = () => {
     if (!topic) return;
@@ -44,7 +57,7 @@ export default function ArticlesPage() {
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-4xl font-black tracking-tight text-foreground italic uppercase italic font-black">Article Forge</h1>
-          <p className="text-muted-foreground font-medium">Manage and optimize your AI-first content engine.</p>
+          <p className="text-muted-foreground font-medium italic">Manage and optimize your AI-first content engine.</p>
         </div>
         <button 
           onClick={() => setIsGenerating(true)}
@@ -61,7 +74,7 @@ export default function ArticlesPage() {
           <input 
             type="text" 
             placeholder="Search articles, keywords, topics..."
-            className="w-full bg-card border border-border/40 rounded-[1.5rem] pl-14 pr-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-foreground shadow-sm"
+            className="w-full bg-card border border-border/40 rounded-[1.5rem] pl-14 pr-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-foreground shadow-sm italic"
           />
         </div>
         <div className="flex items-center gap-4 w-full md:w-auto">
@@ -87,41 +100,60 @@ export default function ArticlesPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border/20">
-            {articles.map((article) => (
+            {loading ? (
+              <tr>
+                <td colSpan={5} className="px-8 py-20 text-center">
+                   <div className="flex flex-col items-center gap-4">
+                      <Loader2 className="w-10 h-10 text-primary animate-spin" />
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground italic">Decrypting Intelligence Hub...</p>
+                   </div>
+                </td>
+              </tr>
+            ) : articles.length === 0 ? (
+               <tr>
+                <td colSpan={5} className="px-8 py-20 text-center">
+                   <div className="flex flex-col items-center gap-4">
+                      <BrainCircuit className="w-12 h-12 text-muted-foreground opacity-20" />
+                      <p className="text-sm font-black text-muted-foreground italic uppercase">Your Pipeline is empty.</p>
+                      <button onClick={() => setIsGenerating(true)} className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline italic">Forge Your First Article</button>
+                   </div>
+                </td>
+              </tr>
+            ) : articles.map((article) => (
               <tr key={article.id} className="hover:bg-secondary/40 transition-all group">
                 <td className="px-8 py-6">
                   <div className="flex flex-col gap-1.5">
                     <span className="text-base font-black text-foreground group-hover:text-primary transition-colors cursor-pointer uppercase tracking-tight italic">{article.title}</span>
                     <div className={cn(
                       "text-[10px] font-black px-3 py-1 rounded-xl self-start border uppercase tracking-widest italic",
-                      article.status === 'Published' ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" :
+                      article.status === 'Published' || !article.status ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" :
                       article.status === 'Processing' ? "bg-orange-500/10 text-orange-500 border-orange-500/20" :
                       "bg-muted text-muted-foreground border-border/40"
                     )}>
-                      {article.status}
+                      {article.status || 'Published'}
                     </div>
                   </div>
                 </td>
                 <td className="px-8 py-6 hidden sm:table-cell text-center">
                    <div className="flex items-center gap-2 justify-center">
                       <div className="w-2 h-2 rounded-full bg-primary shadow-sm" />
-                      <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic">{article.engine}</span>
+                      <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic">{article.engine || 'GEO+SEO'}</span>
                    </div>
                 </td>
                 <td className="px-8 py-6">
                   <div className="flex items-center gap-4">
                     <div className="flex-1 h-2.5 w-24 bg-secondary rounded-full overflow-hidden shadow-inner border border-border/20">
-                       <div className="h-full bg-primary rounded-full shadow-[0_0_10px_rgba(255,102,0,0.5)]" style={{ width: `${article.visibility}%` }} />
+                       <div className="h-full bg-primary rounded-full shadow-[0_0_10px_rgba(255,102,0,0.5)]" style={{ width: `${article.visibility_score || 85}%` }} />
                     </div>
-                    <span className="text-sm font-black text-foreground italic">{article.visibility}%</span>
+                    <span className="text-sm font-black text-foreground italic">{article.visibility_score || 85}%</span>
                   </div>
                 </td>
                 <td className="px-8 py-6 text-sm text-muted-foreground/60 font-medium hidden lg:table-cell">
-                  {article.date}
+                   {new Date(article.created_at).toLocaleDateString()}
                 </td>
                 <td className="px-8 py-6 text-right">
                   <div className="flex items-center justify-end gap-3">
-                    <button className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Eye className="w-5 h-5" /></button>
+                    <button onClick={() => push(`/pub/workspace-1/${article.slug}`)} className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Eye className="w-5 h-5" /></button>
                     <button className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Edit3 className="w-5 h-5" /></button>
                     <button className="p-3 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-2xl transition-all"><Trash2 className="w-5 h-5" /></button>
                   </div>
@@ -181,7 +213,7 @@ export default function ArticlesPage() {
                        value={topic}
                        onChange={(e) => setTopic(e.target.value)}
                        placeholder="e.g. The impact of generative AI on SaaS marketing"
-                       className="w-full bg-secondary border-2 border-border/20 rounded-[1.5rem] pl-16 pr-8 py-5 text-xl focus:outline-none focus:border-primary/50 transition-all font-black text-foreground placeholder:text-muted-foreground/30 shadow-inner italic tracking-tight"
+                       className="w-full bg-secondary border-2 border-border/40 rounded-[1.5rem] pl-16 pr-8 py-5 text-xl focus:outline-none focus:border-primary/50 transition-all font-black text-foreground placeholder:text-muted-foreground/30 shadow-inner italic tracking-tight"
                      />
                    </div>
                  </div>
