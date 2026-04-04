@@ -43,12 +43,12 @@ export default function ArticlesPage() {
     <div className="space-y-10 relative">
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-4xl font-black tracking-tight text-foreground italic uppercase italic font-black">Content Pipeline</h1>
+          <h1 className="text-4xl font-black tracking-tight text-foreground italic uppercase italic font-black">Article Forge</h1>
           <p className="text-muted-foreground font-medium">Manage and optimize your AI-first content engine.</p>
         </div>
         <button 
           onClick={() => setIsGenerating(true)}
-          className="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-2.5xl text-sm font-black flex items-center gap-3 self-start transition-all shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] uppercase italic tracking-widest"
+          className="bg-primary hover:bg-primary/95 text-white px-8 py-4 rounded-2.5xl text-sm font-black flex items-center gap-3 self-start transition-all shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] uppercase italic tracking-widest relative z-10"
         >
           <Sparkles className="w-5 h-5" />
           <span>Generate New Article</span>
