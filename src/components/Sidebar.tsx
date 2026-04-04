@@ -85,10 +85,10 @@ export function Sidebar() {
       {/* Quick Action */}
       {!collapsed && (
         <div className="px-4 mb-6">
-          <button className="w-full bg-primary hover:bg-primary/90 text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 font-semibold text-sm transition-all shadow-lg shadow-primary/10">
+          <Link href="/articles" className="w-full bg-primary hover:bg-primary/95 text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 font-black text-sm transition-all shadow-xl shadow-primary/20 uppercase italic tracking-widest">
             <Plus className="w-4 h-4" />
             <span>Create Article</span>
-          </button>
+          </Link>
         </div>
       )}
 
