@@ -1,28 +1,50 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { generateArticle } from '@/lib/ai/writer';
+import { generateArticle } from "@/lib/ai/writer";
+import { NextResponse } from "next/server";
 
-export async function POST(req: NextRequest) {
+export async function POST(req: Request) {
   try {
-    const { topic } = await req.json();
+    const { 
+      topic, 
+      persona, 
+      intent, 
+      cluster_type 
+    } = await req.json();
+
     const apiKey = process.env.OPENROUTER_API_KEY;
 
-    if (!topic) {
-      return NextResponse.json({ error: 'Topic is required' }, { status: 400 });
-    }
-
     if (!apiKey) {
-      return NextResponse.json({ error: 'OpenRouter API key is not configured' }, { status: 500 });
+       console.error("OpenRouter API key missing in environment variables.");
+       return NextResponse.json({ 
+         success: false, 
+         error: "API Key not configured in environment" 
+       }, { status: 500 });
     }
 
-    const mdxContent = await generateArticle({ topic, apiKey });
+    if (!topic) {
+       return NextResponse.json({ 
+         success: false, 
+         error: "Topic is required" 
+       }, { status: 400 });
+    }
+
+    const mdx = await generateArticle({ 
+      topic, 
+      apiKey,
+      persona,
+      intent,
+      cluster_type
+    });
 
     return NextResponse.json({ 
-       success: true, 
-       mdx: mdxContent 
+      success: true, 
+      mdx 
     });
 
   } catch (error: any) {
-    console.error('Generation failed:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+     console.error("Generation API Error:", error);
+     return NextResponse.json({ 
+       success: false, 
+       error: error.message || "Internal server error during generation" 
+     }, { status: 500 });
   }
 }

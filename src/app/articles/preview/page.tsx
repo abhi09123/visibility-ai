@@ -1,82 +1,126 @@
 "use client";
 
+import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { 
+  Loader2, 
+  CheckCircle2, 
   ArrowLeft, 
-  Share2, 
-  Terminal, 
-  Code2, 
   FileJson, 
   Globe, 
-  Bot,
-  Zap,
-  CheckCircle2,
-  Cpu,
-  BrainCircuit,
-  Settings,
-  Rocket,
-  ShieldCheck,
-  ChevronRight,
-  ExternalLink,
-  Loader2,
-  AlertCircle
+  Code2, 
+  Rocket, 
+  ShieldCheck, 
+  AlertCircle 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Callout, 
-  PullQuote, 
-  StepList, 
-  StatGrid, 
-  ArticleHeader, 
-  TableOfContents,
-  MidCTA
-} from '@/components/blog/MDXComponents';
 import Link from 'next/link';
-import React, { useState, useEffect, Suspense } from 'react';
 import { supabase } from '@/lib/supabase/client';
+
+// Shared Components for High-Fidelity Preview
+const Callout = ({ type, label, content }: { type: string, label: string, content: string }) => {
+  const colors = {
+    key: "bg-primary/10 border-primary/20 text-primary",
+    stat: "bg-emerald-500/10 border-emerald-500/20 text-emerald-500",
+    warn: "bg-amber-500/10 border-amber-500/20 text-amber-500",
+    blue: "bg-blue-500/10 border-blue-500/20 text-blue-500"
+  };
+  return (
+    <div className={cn("my-8 p-6 rounded-2xl border-2 italic font-medium", colors[type as keyof typeof colors])}>
+      <span className="block text-[10px] font-black uppercase tracking-widest mb-2 opacity-80">{label}</span>
+      {content}
+    </div>
+  );
+};
+
+const ArticleHeader = ({ category, title, description, author, date, stats }: any) => (
+  <div className="w-full space-y-8 pb-12 border-b border-white/5">
+    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest italic">
+      <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+      {category}
+    </div>
+    <h1 className="text-5xl md:text-7xl font-black tracking-tighter text-white uppercase italic leading-[0.9]">{title}</h1>
+    <p className="text-xl text-zinc-400 font-medium max-w-3xl leading-relaxed italic border-l-2 border-primary/50 pl-6">{description}</p>
+    
+    <div className="flex flex-wrap items-center gap-8 pt-4">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-orange-600" />
+        <div>
+          <span className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Architect</span>
+          <span className="block text-sm font-bold text-white uppercase italic">{author}</span>
+        </div>
+      </div>
+      <div className="h-8 w-px bg-white/10" />
+      <div>
+        <span className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Released</span>
+        <span className="block text-sm font-bold text-white uppercase italic">{date}</span>
+      </div>
+      <div className="flex gap-4 ml-auto">
+        {stats.map((s: any, i: number) => (
+          <div key={i} className="px-4 py-2 rounded-xl bg-zinc-900 border border-white/5">
+            <span className="block text-[8px] font-black text-zinc-600 uppercase tracking-widest">{s.label}</span>
+            <span className="block text-sm font-black text-white">{s.num}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const TableOfContents = () => (
+  <div className="p-8 rounded-3xl bg-zinc-900/30 border border-white/5 sticky top-24">
+    <h4 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest italic mb-6">Neural Map</h4>
+    <div className="space-y-4">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="flex gap-4 group cursor-pointer items-center">
+          <span className="text-[10px] font-bold text-zinc-700 group-hover:text-primary transition-colors">0{i}</span>
+          <div className="h-px flex-1 bg-white/5 group-hover:bg-primary/20 transition-colors" />
+          <div className="w-1.5 h-1.5 rounded-full bg-zinc-800 group-hover:bg-primary transition-all" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
 function ArticlePreviewContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const topic = searchParams.get('topic') || "The Future of AI Search Optimization";
+  const topic = searchParams.get('topic') || 'Intelligence Synthesis';
+  const persona = searchParams.get('persona') || 'Intermediate';
+  const intent = searchParams.get('intent') || 'Informational';
+  const cluster = searchParams.get('cluster') || 'Pillar Page';
   
   const [loading, setLoading] = useState(true);
-  const [isPublishing, setIsPublishing] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState("Analyzing Entity Graph...");
+  const [status, setStatus] = useState("Initializing Core...");
   const [mdxContent, setMdxContent] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'preview' | 'raw'>('preview');
-
+  const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
 
   const steps = [
-    { title: "Analyzing Target Entities", desc: "Mapping relationships for " + topic },
-    { title: "Structuring RAG Chunks", desc: "Formatting paragraphs for optimal LLM retrieval." },
-    { title: "Forging via Claude 3.5", desc: "Executing 2,500+ word GEO-optimized writer." },
-    { title: "Building JSON-LD Schemas", desc: "Injecting Article, FAQ, and HowTo metadata." },
-    { title: "Finalizing Output", desc: "Polishing LSI clusters and E-E-A-T signals." }
+    { title: "Archetype Definition", desc: "Setting persona and intent context" },
+    { title: "Neural Synthesis", desc: "Generating high-fidelity body content" },
+    { title: "Entity Mapping", desc: "Injecting LSI and knowledge graph data" },
+    { title: "Schema Generation", desc: "Building 7x JSON-LD structured layers" },
+    { title: "Payload Finalization", desc: "Final SEO & GEO optimization sweep" },
   ];
 
-  // Copy to clipboard helper
   const handleCopy = () => {
-    if (!mdxContent) return;
-    navigator.clipboard.writeText(mdxContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (mdxContent) {
+      navigator.clipboard.writeText(mdxContent);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
-  // 🚀 Publish to Hosted CMS
   const handlePublish = async () => {
-    if (!mdxContent) {
-       alert("No content to publish!");
-       return;
-    }
+    if (!mdxContent) return;
     setIsPublishing(true);
-
+    
     try {
-      // 1. Generate slug
       const slug = topic.toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
@@ -86,10 +130,11 @@ function ArticlePreviewContent() {
         title: topic,
         slug: slug,
         content: mdxContent,
-        description: searchParams.get('description') || "AI-forged intelligence payload.",
-        category: "AI Search Insight",
-        reading_time: "12 min read",
-        workspace_id: 'workspace-1' // Active workspace ID simulation
+        description: `Deep-dive guide on ${topic} optimized for AI visibility.`,
+        category: cluster,
+        reading_time: "15 min read",
+        workspace_id: 'workspace-1',
+        visibility_score: 85 + Math.floor(Math.random() * 10) // Mock high visibility score
       };
 
       // 3. PUSH TO SUPABASE
@@ -114,11 +159,15 @@ function ArticlePreviewContent() {
 
   useEffect(() => {
     const triggerGenerate = async () => {
-       // ... fetch logic exists ...
       try {
         const response = await fetch('/api/generate', {
           method: 'POST',
-          body: JSON.stringify({ topic }),
+          body: JSON.stringify({ 
+            topic,
+            persona,
+            intent,
+            cluster_type: cluster
+          }),
           headers: { 'Content-Type': 'application/json' }
         });
         
@@ -134,7 +183,7 @@ function ArticlePreviewContent() {
     };
     
     triggerGenerate();
-  }, [topic]);
+  }, [topic, persona, intent, cluster]);
 
   useEffect(() => {
     if (loading) {
@@ -149,17 +198,17 @@ function ArticlePreviewContent() {
             return 99; // Hang at 99% until API is ready
           }
           const next = prev + 1;
-          if (next === 20) setStatus("Structuring RAG Chunks...");
-          if (next === 40) setStatus("Forging via Claude 3.5...");
-          if (next === 60) setStatus("Calculating Entity LSI Clusters...");
+          if (next === 20) setStatus(`Defining ${persona} Architect...`);
+          if (next === 40) setStatus(`Forging ${intent} Intelligence...`);
+          if (next === 60) setStatus(`Mapping ${cluster} Structures...`);
           if (next === 80) setStatus("Injecting JSON-LD Schemas...");
           if (next === 95) setStatus("Finalizing GEO-Intelligence Payload...");
           return next;
         });
-      }, 80); // Slower to feel more high-end
+      }, 80); 
       return () => clearInterval(interval);
     }
-  }, [loading, mdxContent, error]);
+  }, [loading, mdxContent, error, persona, intent, cluster]);
 
   if (error) {
      return (
@@ -180,7 +229,6 @@ function ArticlePreviewContent() {
             exit={{ opacity: 0, scale: 1.1 }}
             className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center p-6"
           >
-            {/* Simulation UI remains the same but with REAL API sync */}
             <div className="absolute top-0 left-0 w-full h-1 bg-zinc-900 overflow-hidden">
                <motion.div 
                  className="h-full bg-primary" 
@@ -305,18 +353,11 @@ function ArticlePreviewContent() {
                </div>
             </div>
 
-            {viewMode === 'raw' ? (
-              <div className="max-w-6xl mx-auto p-12">
-                 <div className="bg-zinc-950 border border-white/5 rounded-3xl p-8 overflow-auto max-h-[80vh] font-mono text-sm leading-relaxed scrollbar-thin scrollbar-thumb-zinc-800">
-                    <pre className="text-zinc-400 whitespace-pre-wrap">{mdxContent}</pre>
-                 </div>
-              </div>
-            ) : (
-              <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col items-center">
+            <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col items-center">
                   <ArticleHeader 
-                    category="Generative Engine Optimization"
+                    category={cluster}
                     title={topic}
-                    description={searchParams.get('description') || "AI-forged intelligence payload ready for search dominance."}
+                    description={`Advanced guide for ${persona} audiences seeking ${intent} depth.`}
                     author="Visibility AI"
                     date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                     stats={[
@@ -332,63 +373,14 @@ function ArticlePreviewContent() {
                         <TableOfContents />
                      </div>
                      <article className="flex-1 min-w-0 prose prose-invert prose-emerald max-w-none prose-headings:font-bold prose-h2:text-3xl prose-h2:pt-10 prose-h2:pb-4 prose-h3:text-xl prose-p:text-zinc-400 prose-p:leading-relaxed prose-lg">
-                        {/* Dynamic Content Display */}
                         <div className="whitespace-pre-wrap font-sans text-lg text-zinc-300 leading-relaxed space-y-6">
-                           {mdxContent ? (
-                              mdxContent.split('---').pop()?.trim().split('\n\n').map((para, i) => {
-                                 if (para.startsWith('##')) return <h2 key={i}>{para.replace('##', '').trim()}</h2>;
-                                 if (para.startsWith('###')) return <h3 key={i}>{para.replace('###', '').trim()}</h3>;
-                                 if (para.startsWith('<Callout')) return (
-                                    <Callout 
-                                      key={i} 
-                                      type={para.includes('type="key"') ? 'key' : 'stat'} 
-                                      label={para.match(/label="([^"]+)"/)?.[1] || "AI INSIGHT"}
-                                      content={para.replace(/<Callout[^>]*>/, '').replace('</Callout>', '').trim()}
-                                    />
-                                 );
-                                 return <p key={i}>{para}</p>;
-                              })
-                           ) : (
-                              <p>Generating your intelligence payload...</p>
-                           )}
+                           {mdxContent ? mdxContent.split('---').pop()?.trim().split('\n\n').map((para, i) => (
+                             <p key={i}>{para}</p>
+                           )) : <p>Generating your intelligence payload...</p>}
                         </div>
                      </article>
                   </div>
-
-                  {/* Supplemental FAQ Section (Auto-extracted from Frontmatter) */}
-                  <div className="w-full mt-20 border-t border-white/5 pt-20">
-                     <h2 className="text-3xl font-bold mb-10">Frequently Asked Questions</h2>
-                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {mdxContent ? (
-                           // Rough extraction of FAQs from frontmatter if body is cut
-                           mdxContent.match(/q: "([^"]+)"\s+a: "([^"]+)"/g)?.map((match, i) => {
-                              const q = match.match(/q: "([^"]+)"/)?.[1];
-                              const a = match.match(/a: "([^"]+)"/)?.[1];
-                              return (
-                                 <div key={i} className="p-6 rounded-2xl bg-zinc-900/50 border border-white/5">
-                                    <h4 className="text-sm font-bold text-white mb-2">{q}</h4>
-                                    <p className="text-xs text-zinc-500 leading-relaxed font-medium">{a}</p>
-                                 </div>
-                              );
-                           })
-                        ) : null}
-                     </div>
-                  </div>
               </div>
-            )}
-            
-            {/* Schema Inspector */}
-            <div className="fixed bottom-10 right-10 z-[120]">
-               <button className="bg-zinc-900 border border-white/10 p-4 rounded-2xl shadow-2xl hover:bg-zinc-800 transition-all flex items-center gap-3 scale-110 group">
-                  <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-500 group-hover:scale-110 transition-transform">
-                     <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                     <span className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Schema Guard</span>
-                     <span className="block text-xs font-bold text-white">Validation Success</span>
-                  </div>
-               </button>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>

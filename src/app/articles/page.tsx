@@ -16,7 +16,10 @@ import {
   Wand2,
   Rocket,
   X,
-  Loader2
+  Loader2,
+  Users,
+  Target,
+  Layers
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,11 +29,15 @@ export default function ArticlesPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [loading, setLoading] = useState(true);
   const [articles, setArticles] = useState<any[]>([]);
+  
+  // New Generation Parameters
   const [topic, setTopic] = useState("");
+  const [persona, setPersona] = useState("Intermediate");
+  const [intent, setIntent] = useState("Informational");
+  const [clusterType, setClusterType] = useState("Pillar Page");
 
   const { push } = useRouter();
 
-  // 1. Fetch Real Articles from Cloud
   useEffect(() => {
     async function fetchArticles() {
       setLoading(true);
@@ -49,14 +56,20 @@ export default function ArticlesPage() {
 
   const handleGenerate = () => {
     if (!topic) return;
-    push(`/articles/preview?topic=${encodeURIComponent(topic)}`);
+    const query = new URLSearchParams({
+      topic,
+      persona,
+      intent,
+      cluster: clusterType
+    }).toString();
+    push(`/articles/preview?${query}`);
   };
 
   return (
     <div className="space-y-10 relative">
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-4xl font-black tracking-tight text-foreground italic uppercase italic font-black">Article Forge</h1>
+          <h1 className="text-4xl font-black tracking-tight text-foreground italic uppercase font-black">Article Forge</h1>
           <p className="text-muted-foreground font-medium italic">Manage and optimize your AI-first content engine.</p>
         </div>
         <button 
@@ -114,7 +127,7 @@ export default function ArticlesPage() {
                 <td colSpan={5} className="px-8 py-20 text-center">
                    <div className="flex flex-col items-center gap-4">
                       <BrainCircuit className="w-12 h-12 text-muted-foreground opacity-20" />
-                      <p className="text-sm font-black text-muted-foreground italic uppercase">Your Pipeline is empty.</p>
+                      <p className="text-sm font-black text-muted-foreground italic uppercase">Your Pipeline is silent.</p>
                       <button onClick={() => setIsGenerating(true)} className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline italic">Forge Your First Article</button>
                    </div>
                 </td>
@@ -179,68 +192,125 @@ export default function ArticlesPage() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-2xl bg-card rounded-[3rem] p-12 border border-border pb-16 shadow-[0_0_100px_-20px_rgba(0,0,0,0.3)] dark:shadow-[0_0_50px_-12px_rgba(255,100,50,0.25)] overflow-hidden"
+              className="relative w-full max-w-2xl bg-card rounded-[3rem] p-10 border border-border pb-16 shadow-[0_0_100px_-20px_rgba(0,0,0,0.3)] dark:shadow-[0_0_50px_-12px_rgba(255,100,50,0.25)] overflow-hidden flex flex-col max-h-[90vh]"
             >
-               <div className="absolute top-0 right-0 p-12 opacity-5 translate-x-1/2 -translate-y-1/2">
-                   <BrainCircuit className="w-64 h-64 text-primary" />
-               </div>
+              {/* Decorative Background Icon */}
+              <div className="absolute top-0 right-0 p-12 opacity-5 translate-x-1/2 -translate-y-1/2 pointer-events-none">
+                  <BrainCircuit className="w-64 h-64 text-primary" />
+              </div>
 
+              {/* Close Button */}
               <button 
                 onClick={() => setIsGenerating(false)}
-                className="absolute right-10 top-10 text-muted-foreground hover:text-foreground transition-all"
+                className="absolute right-8 top-8 text-muted-foreground hover:text-foreground transition-all z-20"
               >
-                <X className="w-7 h-7" />
+                <X className="w-6 h-6" />
               </button>
 
-              <div className="flex items-center gap-6 mb-10 relative z-10">
-                <div className="w-16 h-16 rounded-2.5xl bg-primary flex items-center justify-center animate-pulse shadow-2xl shadow-primary/30">
-                  <BrainCircuit className="w-10 h-10 text-white" />
+              {/* Header */}
+              <div className="flex items-center gap-6 mb-8 relative z-10">
+                <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center animate-pulse shadow-2xl shadow-primary/30">
+                  <BrainCircuit className="w-8 h-8 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-3xl font-black tracking-tight text-foreground uppercase italic tracking-tighter">AI Content Engine</h2>
-                  <p className="text-muted-foreground font-medium uppercase text-[10px] tracking-widest italic">Optimizing for GEO, SEO, and Entity Discovery.</p>
+                  <h2 className="text-2xl font-black tracking-tight text-foreground uppercase italic">Article Forge v2</h2>
+                  <p className="text-muted-foreground font-medium uppercase text-[10px] tracking-widest italic">Configuring Neural Parameters...</p>
                 </div>
               </div>
 
-              <div className="space-y-8 relative z-10">
+              {/* Form Content - Scrollable if needed */}
+              <div className="flex-1 overflow-y-auto pr-2 space-y-8 relative z-10 custom-scrollbar">
+                 {/* Topic Input */}
                  <div>
-                   <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-4 ml-1">What is your article topic or primary keyword?</label>
-                   <div className="relative group">
-                     <Wand2 className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-primary opacity-50 group-focus-within:opacity-100 transition-all scale-90 group-focus-within:scale-100" />
-                     <input 
-                       autoFocus
-                       type="text" 
-                       value={topic}
-                       onChange={(e) => setTopic(e.target.value)}
-                       placeholder="e.g. The impact of generative AI on SaaS marketing"
-                       className="w-full bg-secondary border-2 border-border/40 rounded-[1.5rem] pl-16 pr-8 py-5 text-xl focus:outline-none focus:border-primary/50 transition-all font-black text-foreground placeholder:text-muted-foreground/30 shadow-inner italic tracking-tight"
-                     />
+                   <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                     <Wand2 className="w-3 h-3 text-primary" />
+                     Primary Topic / Keyword
+                   </label>
+                   <input 
+                     autoFocus
+                     type="text" 
+                     value={topic}
+                     onChange={(e) => setTopic(e.target.value)}
+                     placeholder="The future of SEO in 2026..."
+                     className="w-full bg-secondary border border-border/40 rounded-2xl px-6 py-4 text-lg focus:outline-none focus:border-primary/50 transition-all font-bold text-foreground placeholder:text-muted-foreground/30 shadow-inner italic"
+                   />
+                 </div>
+
+                 {/* Advanced Parameters Grid */}
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                    {/* Persona Selector */}
+                    <div>
+                      <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                        <Users className="w-3 h-3 text-primary" />
+                        Target Audience
+                      </label>
+                      <select 
+                        value={persona}
+                        onChange={(e) => setPersona(e.target.value)}
+                        className="w-full bg-secondary border border-border/40 rounded-xl px-4 py-3 text-sm font-bold text-foreground focus:outline-none focus:border-primary/50 italic appearance-none"
+                      >
+                        <option>Beginner</option>
+                        <option>Intermediate</option>
+                        <option>Expert</option>
+                      </select>
+                    </div>
+
+                    {/* Intent Selector */}
+                    <div>
+                      <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                        <Target className="w-3 h-3 text-primary" />
+                        Search Intent
+                      </label>
+                      <select 
+                        value={intent}
+                        onChange={(e) => setIntent(e.target.value)}
+                        className="w-full bg-secondary border border-border/40 rounded-xl px-4 py-3 text-sm font-bold text-foreground focus:outline-none focus:border-primary/50 italic appearance-none"
+                      >
+                        <option>Informational</option>
+                        <option>Commercial</option>
+                        <option>Transactional</option>
+                        <option>Navigational</option>
+                      </select>
+                    </div>
+                 </div>
+
+                 {/* Cluster Selection */}
+                 <div>
+                   <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                     <Layers className="w-3 h-3 text-primary" />
+                     Content Hierarchy
+                   </label>
+                   <div className="grid grid-cols-2 gap-4">
+                      {['Pillar Page', 'Cluster Post'].map((type) => (
+                        <button
+                          key={type}
+                          onClick={() => setClusterType(type)}
+                          className={cn(
+                            "px-6 py-4 rounded-xl border font-black text-[10px] uppercase tracking-widest italic transition-all",
+                            clusterType === type 
+                              ? "bg-primary text-white border-primary shadow-lg shadow-primary/20" 
+                              : "bg-secondary border-border/40 text-muted-foreground hover:border-primary/20"
+                          )}
+                        >
+                          {type}
+                        </button>
+                      ))}
                    </div>
                  </div>
+              </div>
 
-                 <div className="grid grid-cols-2 gap-6">
-                    <div className="bg-secondary/40 border border-border/40 p-6 rounded-3xl shadow-sm">
-                       <span className="block text-[8px] font-black text-muted-foreground uppercase tracking-widest italic mb-3">Structure</span>
-                       <span className="text-sm font-black text-foreground italic uppercase">2,500+ Words, 8+ FAQs</span>
-                    </div>
-                    <div className="bg-secondary/40 border border-border/40 p-6 rounded-3xl shadow-sm">
-                       <span className="block text-[8px] font-black text-muted-foreground uppercase tracking-widest italic mb-3">Goal</span>
-                       <span className="text-sm font-black text-foreground italic uppercase tracking-widest">Target Citations</span>
-                    </div>
-                 </div>
-
-                 <div className="pt-6 flex flex-col gap-6">
-                   <button 
-                     onClick={handleGenerate}
-                     className="w-full bg-primary hover:bg-primary/95 text-white font-black py-6 rounded-[1.5rem] text-xl shadow-2xl shadow-primary/40 flex items-center justify-center gap-4 transition-all active:scale-95 uppercase italic tracking-widest"
-                   >
-                     <Rocket className="w-7 h-7" />
-                     <span>Forge Article Pipeline</span>
-                   </button>
-                   <p className="text-center text-[10px] text-muted-foreground px-12 font-medium leading-relaxed italic">
-                     This will generate a GEO-optimized MDX payload, inject 7 JSON-LD schemas, and prepare the content for redistribution. Estimated time: 45s.
-                   </p>
-                 </div>
+              {/* Footer Actions */}
+              <div className="pt-10 flex flex-col gap-4 relative z-10">
+                <button 
+                  onClick={handleGenerate}
+                  className="w-full bg-primary hover:bg-primary/95 text-white font-black py-4 rounded-2xl text-base shadow-xl shadow-primary/30 flex items-center justify-center gap-3 transition-all active:scale-95 uppercase italic tracking-widest"
+                >
+                  <Rocket className="w-5 h-5" />
+                  <span>Forge Intelligence Payload</span>
+                </button>
+                <p className="text-center text-[9px] text-muted-foreground px-12 font-bold uppercase tracking-wider leading-relaxed italic">
+                  Configuring Claude 3.5 Sonnet Optimization Layer
+                </p>
               </div>
             </motion.div>
           </div>
