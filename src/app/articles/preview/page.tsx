@@ -11,7 +11,8 @@ import {
   Code2, 
   Rocket, 
   ShieldCheck, 
-  AlertCircle 
+  AlertCircle,
+  BrainCircuit 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
