@@ -12,14 +12,22 @@ import {
   Loader2,
   Trash2,
   MoreHorizontal,
-  Info
+  Info,
+  Eye,
+  CheckCircle2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabase/client';
+import Link from 'next/link';
+import { TEMPLATE_REGISTRY, TEMPLATE_IDS } from '@/modules/templates';
+import type { TemplateId } from '@/modules/templates';
 
 export default function BrandingHub() {
   const [isSaving, setIsSaving] = useState(false);
+
+  // Template State
+  const [templateId, setTemplateId] = useState<TemplateId>('editorial');
 
   // Whitelabeling State
   const [brandColor, setBrandColor] = useState("#FF6600");
@@ -54,6 +62,7 @@ export default function BrandingHub() {
         setHeaderColor(data.header_color || "#ffffff");
         setBrandName(data.brand_name || "Visibility AI Agency");
         setLogoPreview(data.logo_url);
+        if (data.template_id) setTemplateId(data.template_id);
         if (data.menu_config) setMenuItems(data.menu_config);
         
         // Load Footer Data
@@ -69,6 +78,7 @@ export default function BrandingHub() {
     setIsSaving(true);
     const config = { 
       id: 'workspace-1',
+      template_id: templateId,
       brand_color: brandColor, 
       header_color: headerColor,
       brand_name: brandName, 
@@ -113,6 +123,69 @@ export default function BrandingHub() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-8 space-y-12">
+
+            {/* ═══ TEMPLATE SELECTOR — First section ═══ */}
+            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl relative overflow-hidden group border">
+                <div className="absolute top-0 right-0 p-12 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <Layout className="w-32 h-32 text-primary" />
+                </div>
+
+                <div className="flex items-center justify-between mb-12 relative z-10">
+                    <div>
+                        <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Blog Template</h2>
+                        <p className="text-muted-foreground text-sm font-medium">Choose the layout structure for your hosted blog. All branding settings apply to the selected template.</p>
+                    </div>
+                    <Link
+                        href="/preview-templates"
+                        target="_blank"
+                        className="bg-primary/10 text-primary border border-primary/20 px-6 py-4 rounded-2xl text-[10px] font-black tracking-widest hover:bg-primary hover:text-white transition-all uppercase italic shadow-lg shadow-primary/5 flex items-center gap-3"
+                    >
+                        <Eye className="w-4 h-4" />
+                        Live Preview
+                    </Link>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
+                    {TEMPLATE_IDS.map((id) => {
+                        const t = TEMPLATE_REGISTRY[id];
+                        const isActive = templateId === id;
+                        return (
+                            <button
+                                key={id}
+                                onClick={() => setTemplateId(id)}
+                                className={cn(
+                                    "relative p-8 rounded-[2rem] border-2 text-left transition-all group/card",
+                                    isActive
+                                        ? "border-primary bg-primary/5 shadow-xl shadow-primary/10"
+                                        : "border-border/40 bg-card hover:border-primary/30 hover:shadow-lg"
+                                )}
+                            >
+                                {/* Mini wireframe thumbnail */}
+                                <div className="mb-6 aspect-[4/3] rounded-xl bg-secondary border border-border/40 overflow-hidden p-3">
+                                    <TemplateThumbnail id={id} isActive={isActive} />
+                                </div>
+
+                                <h4 className={cn(
+                                    "text-base font-black uppercase tracking-tight italic",
+                                    isActive ? "text-primary" : "text-foreground"
+                                )}>
+                                    {t.name}
+                                </h4>
+                                <p className="text-[10px] text-muted-foreground mt-2 leading-relaxed font-medium">
+                                    {t.description}
+                                </p>
+
+                                {isActive && (
+                                    <div className="absolute top-4 right-4 w-7 h-7 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/30">
+                                        <CheckCircle2 className="w-4 h-4 text-white" />
+                                    </div>
+                                )}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
             {/* Visual Identity Section */}
             <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl relative overflow-hidden group border">
                 <div className="absolute top-0 right-0 p-12 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -397,6 +470,62 @@ export default function BrandingHub() {
                 </div>
              </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Mini wireframe thumbnails for template cards */
+function TemplateThumbnail({ id, isActive }: { id: TemplateId; isActive: boolean }) {
+  const bar = isActive ? 'bg-primary/40' : 'bg-muted-foreground/20';
+  const block = isActive ? 'bg-primary/20' : 'bg-muted-foreground/10';
+
+  if (id === 'editorial') {
+    return (
+      <div className="w-full h-full flex flex-col gap-1.5">
+        <div className={`h-2 w-full rounded-sm ${bar}`} />
+        <div className={`flex-1 rounded-md ${block}`} />
+        <div className="grid grid-cols-3 gap-1 flex-1">
+          <div className={`rounded-sm ${block}`} />
+          <div className={`rounded-sm ${block}`} />
+          <div className={`rounded-sm ${block}`} />
+        </div>
+      </div>
+    );
+  }
+
+  if (id === 'magazine') {
+    return (
+      <div className="w-full h-full flex flex-col gap-1.5">
+        <div className={`h-2 w-full rounded-sm ${bar}`} />
+        <div className="grid grid-cols-2 gap-1 flex-[2]">
+          <div className={`rounded-md ${block}`} />
+          <div className="flex flex-col gap-1">
+            <div className={`flex-1 rounded-sm ${block}`} />
+            <div className={`flex-1 rounded-sm ${block}`} />
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-1 flex-1">
+          <div className={`rounded-sm ${block}`} />
+          <div className={`rounded-sm ${block}`} />
+          <div className={`rounded-sm ${block}`} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-full flex flex-col gap-1.5 px-3">
+      <div className={`h-2 w-2/3 mx-auto rounded-sm ${bar}`} />
+      <div className="flex-1 flex flex-col gap-2 justify-center">
+        <div className={`h-1.5 w-full rounded-sm ${bar}`} />
+        <div className={`h-1 w-4/5 rounded-sm ${block}`} />
+        <div className="h-2" />
+        <div className={`h-1.5 w-full rounded-sm ${bar}`} />
+        <div className={`h-1 w-3/5 rounded-sm ${block}`} />
+        <div className="h-2" />
+        <div className={`h-1.5 w-full rounded-sm ${bar}`} />
+        <div className={`h-1 w-4/5 rounded-sm ${block}`} />
       </div>
     </div>
   );
