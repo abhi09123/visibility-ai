@@ -1,102 +1,105 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Palette,
-  Layout,
-  Plus,
-  Save,
-  Rocket,
-  ShieldCheck,
-  Globe,
-  Loader2,
-  Trash2,
-  MoreHorizontal,
-  Info,
-  Eye,
-  CheckCircle2
-} from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabase/client';
-import Link from 'next/link';
-import { TEMPLATE_REGISTRY, TEMPLATE_IDS } from '@/modules/templates';
-import type { TemplateId } from '@/modules/templates';
+import { resolveTemplate, TEMPLATE_REGISTRY, TEMPLATE_IDS } from '@/modules/templates';
+import { MOCK_ARTICLES } from '@/modules/templates/shared/mock-data';
+import type { TemplateId, WorkspaceConfig, MenuItem } from '@/modules/templates/shared/types';
+import {
+  Palette,
+  Plus,
+  Trash2,
+  Eye,
+  Monitor,
+  Tablet,
+  Smartphone,
+  Rocket,
+  Loader2,
+  Save,
+  Upload,
+  CheckCircle2,
+} from 'lucide-react';
+
+type DeviceMode = 'desktop' | 'tablet' | 'mobile';
+type ViewMode = 'index' | 'article';
+
+const DEFAULT_MENU: MenuItem[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Resources', href: '#' },
+  { label: 'About', href: '#' },
+];
+
+const DEFAULT_FOOTER_LINKS: MenuItem[] = [
+  { label: 'Terms', href: '#' },
+  { label: 'Privacy', href: '#' },
+  { label: 'Contact', href: '#' },
+];
+
+const COLOR_PRESETS = [
+  '#FF6600', '#007AFF', '#10B981', '#8B5CF6',
+  '#EF4444', '#F59E0B', '#EC4899', '#06B6D4',
+  '#1E1E1E', '#6366F1', '#14B8A6', '#F97316',
+];
 
 export default function BrandingHub() {
   const [isSaving, setIsSaving] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [device, setDevice] = useState<DeviceMode>('desktop');
+  const [previewView, setPreviewView] = useState<ViewMode>('index');
 
-  // Template State
+  // Branding state
   const [templateId, setTemplateId] = useState<TemplateId>('editorial');
-
-  // Whitelabeling State
-  const [brandColor, setBrandColor] = useState("#FF6600");
-  const [headerColor, setHeaderColor] = useState("#ffffff");
-  const [brandName, setBrandName] = useState("Visibility AI Agency");
+  const [brandColor, setBrandColor] = useState('#FF6600');
+  const [headerColor, setHeaderColor] = useState('#ffffff');
+  const [brandName, setBrandName] = useState('Visibility AI Agency');
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
-  const [menuItems, setMenuItems] = useState([
-    { label: 'Home', href: '/' },
-    { label: 'Resources', href: '#' },
-    { label: 'About', href: '#' }
-  ]);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>(DEFAULT_MENU);
+  const [footerText, setFooterText] = useState('Empowering brands via Generative Engine Optimization.');
+  const [footerLinks, setFooterLinks] = useState<MenuItem[]>(DEFAULT_FOOTER_LINKS);
 
-  // Footer Specific State
-  const [footerText, setFooterText] = useState("Empowering brands via Generative Engine Optimization.");
-  const [footerLinks, setFooterLinks] = useState([
-    { label: 'Terms', href: '#' },
-    { label: 'Privacy', href: '#' },
-    { label: 'Contact', href: '#' }
-  ]);
-
-  // 1. Fetch Branding from Cloud on mount
+  // Load from Supabase
   useEffect(() => {
-    async function loadBranding() {
-      const { data, error } = await supabase
+    async function load() {
+      const { data } = await supabase
         .from('workspaces')
         .select('*')
         .eq('id', 'workspace-1')
         .single();
-      
-      if (!error && data) {
-        setBrandColor(data.brand_color || "#FF6600");
-        setHeaderColor(data.header_color || "#ffffff");
-        setBrandName(data.brand_name || "Visibility AI Agency");
-        setLogoPreview(data.logo_url);
+
+      if (data) {
         if (data.template_id) setTemplateId(data.template_id);
+        setBrandColor(data.brand_color || '#FF6600');
+        setHeaderColor(data.header_color || '#ffffff');
+        setBrandName(data.brand_name || 'Visibility AI Agency');
+        setLogoPreview(data.logo_url);
         if (data.menu_config) setMenuItems(data.menu_config);
-        
-        // Load Footer Data
         if (data.footer_text) setFooterText(data.footer_text);
         if (data.footer_config) setFooterLinks(data.footer_config);
       }
+      setLoaded(true);
     }
-    loadBranding();
+    load();
   }, []);
 
-  // 2. Persistence handler - Cloud Handshake
-  const saveWorkspaceConfig = async () => {
+  // Save to Supabase
+  const save = async () => {
     setIsSaving(true);
-    const config = { 
-      id: 'workspace-1',
-      template_id: templateId,
-      brand_color: brandColor, 
-      header_color: headerColor,
-      brand_name: brandName, 
-      logo_url: logoPreview,
-      menu_config: menuItems,
-      footer_text: footerText,
-      footer_config: footerLinks
-    };
-
     const { error } = await supabase
       .from('workspaces')
-      .upsert([config], { onConflict: 'id' });
+      .upsert([{
+        id: 'workspace-1',
+        template_id: templateId,
+        brand_color: brandColor,
+        header_color: headerColor,
+        brand_name: brandName,
+        logo_url: logoPreview,
+        menu_config: menuItems,
+        footer_text: footerText,
+        footer_config: footerLinks,
+      }], { onConflict: 'id' });
 
-    if (!error) {
-      alert("🚀 GLOBAL BRANDING SYNCED! Your Hosted Blog is now updated.");
-    } else {
-      alert("❌ Cloud Sync Failed: " + error.message);
-    }
+    alert(error ? `❌ Cloud Sync Failed: ${error.message}` : '🚀 GLOBAL BRANDING SYNCED! Your Hosted Blog is now updated.');
     setIsSaving(false);
   };
 
@@ -109,424 +112,400 @@ export default function BrandingHub() {
     }
   };
 
+  const updateMenuItem = (idx: number, field: keyof MenuItem, value: string) => {
+    const updated = [...menuItems];
+    updated[idx] = { ...updated[idx], [field]: value };
+    setMenuItems(updated);
+  };
+
+  const updateFooterLink = (idx: number, field: keyof MenuItem, value: string) => {
+    const updated = [...footerLinks];
+    updated[idx] = { ...updated[idx], [field]: value };
+    setFooterLinks(updated);
+  };
+
+  // Build workspace config for live preview
+  const workspace: WorkspaceConfig = {
+    id: 'workspace-1',
+    template_id: templateId,
+    brand_color: brandColor,
+    header_color: headerColor,
+    brand_name: brandName,
+    logo_url: logoPreview,
+    font_family: 'inter',
+    motto: footerText,
+    menu_config: menuItems,
+    footer_text: footerText,
+    footer_config: footerLinks,
+  };
+
+  const template = resolveTemplate(templateId);
+
+  const deviceWidths: Record<DeviceMode, string> = {
+    desktop: '100%',
+    tablet: '768px',
+    mobile: '375px',
+  };
+
   return (
-    <div className="max-w-7xl mx-auto space-y-12 pb-20">
-      <section>
-        <div className="flex items-center gap-4 mb-2">
-            <div className="w-12 h-12 rounded-2.5xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20 shadow-xl shadow-primary/10 transition-transform hover:scale-105">
-                <Palette className="w-7 h-7" />
-            </div>
-            <h1 className="text-4xl font-black tracking-tight text-foreground uppercase italic tracking-tighter">Agency Branding Hub</h1>
-        </div>
-        <p className="text-muted-foreground max-w-2xl leading-relaxed font-medium">Design your client's front-end experience. Customize your logo, color palette, header, and footer for the hosted blog solution.</p>
-      </section>
+    <div className="fixed inset-0 z-[999] bg-zinc-950 text-white flex flex-col">
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-8 space-y-12">
-
-            {/* ═══ TEMPLATE SELECTOR — First section ═══ */}
-            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl relative overflow-hidden group border">
-                <div className="absolute top-0 right-0 p-12 opacity-10 group-hover:opacity-20 transition-opacity">
-                    <Layout className="w-32 h-32 text-primary" />
-                </div>
-
-                <div className="flex items-center justify-between mb-12 relative z-10">
-                    <div>
-                        <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Blog Template</h2>
-                        <p className="text-muted-foreground text-sm font-medium">Choose the layout structure for your hosted blog. All branding settings apply to the selected template.</p>
-                    </div>
-                    <Link
-                        href="/preview-templates"
-                        target="_blank"
-                        className="bg-primary/10 text-primary border border-primary/20 px-6 py-4 rounded-2xl text-[10px] font-black tracking-widest hover:bg-primary hover:text-white transition-all uppercase italic shadow-lg shadow-primary/5 flex items-center gap-3"
-                    >
-                        <Eye className="w-4 h-4" />
-                        Live Preview
-                    </Link>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
-                    {TEMPLATE_IDS.map((id) => {
-                        const t = TEMPLATE_REGISTRY[id];
-                        const isActive = templateId === id;
-                        return (
-                            <button
-                                key={id}
-                                onClick={() => setTemplateId(id)}
-                                className={cn(
-                                    "relative p-8 rounded-[2rem] border-2 text-left transition-all group/card",
-                                    isActive
-                                        ? "border-primary bg-primary/5 shadow-xl shadow-primary/10"
-                                        : "border-border/40 bg-card hover:border-primary/30 hover:shadow-lg"
-                                )}
-                            >
-                                {/* Mini wireframe thumbnail */}
-                                <div className="mb-6 aspect-[4/3] rounded-xl bg-secondary border border-border/40 overflow-hidden p-3">
-                                    <TemplateThumbnail id={id} isActive={isActive} />
-                                </div>
-
-                                <h4 className={cn(
-                                    "text-base font-black uppercase tracking-tight italic",
-                                    isActive ? "text-primary" : "text-foreground"
-                                )}>
-                                    {t.name}
-                                </h4>
-                                <p className="text-[10px] text-muted-foreground mt-2 leading-relaxed font-medium">
-                                    {t.description}
-                                </p>
-
-                                {isActive && (
-                                    <div className="absolute top-4 right-4 w-7 h-7 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/30">
-                                        <CheckCircle2 className="w-4 h-4 text-white" />
-                                    </div>
-                                )}
-                            </button>
-                        );
-                    })}
-                </div>
-            </div>
-
-            {/* Visual Identity Section */}
-            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl relative overflow-hidden group border">
-                <div className="absolute top-0 right-0 p-12 opacity-10 group-hover:opacity-20 transition-opacity">
-                    <Palette className="w-32 h-32 text-primary" />
-                </div>
-                
-                <div className="flex items-center gap-8 mb-16 pb-12 border-b border-border/20 relative z-10">
-                    <div className="w-24 h-24 rounded-3xl bg-secondary border border-border/40 flex items-center justify-center relative group/logo overflow-hidden shadow-2xl">
-                        {logoPreview ? (
-                            <img src={logoPreview} alt="Logo Preview" className="w-full h-full object-contain p-3" />
-                        ) : (
-                            <Plus className="w-10 h-10 text-primary animate-pulse" />
-                        )}
-                        <input 
-                            type="file" 
-                            className="absolute inset-0 opacity-0 cursor-pointer z-20"
-                            onChange={handleLogoUpload}
-                            accept="image/*"
-                        />
-                        <div className="absolute inset-0 bg-background/80 backdrop-blur-md flex items-center justify-center opacity-0 group-hover/logo:opacity-100 transition-opacity pointer-events-none">
-                            <span className="text-[10px] font-black text-foreground tracking-widest uppercase italic">Update Logo</span>
-                        </div>
-                    </div>
-                    <div>
-                        <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Visual Identity</h2>
-                        <p className="text-muted-foreground text-sm font-medium">Define your primary brand marks and master color palette.</p>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12 relative z-10">
-                    <div className="space-y-8">
-                        <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-4 px-1 italic">Master Brand Color</label>
-                            <div className="flex items-center gap-4 bg-secondary border border-border/40 p-2 rounded-2.5xl h-20 shadow-inner">
-                                <div className="relative w-14 h-14 shrink-0">
-                                    <div className="w-full h-full rounded-2xl shadow-2xl border border-border/40 ring-4 ring-background" style={{ backgroundColor: brandColor }} />
-                                    <input 
-                                        type="color" 
-                                        value={brandColor}
-                                        onChange={(e) => setBrandColor(e.target.value)}
-                                        className="absolute inset-0 opacity-0 cursor-pointer w-full h-full" 
-                                    />
-                                </div>
-                                <input 
-                                    type="text" 
-                                    value={brandColor} 
-                                    onChange={(e) => setBrandColor(e.target.value)}
-                                    className="bg-transparent text-lg font-mono text-foreground focus:outline-none w-full font-black px-4 uppercase tracking-tighter" 
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-4 px-1 italic">Navigation Header BG</label>
-                            <div className="flex items-center gap-4 bg-secondary border border-border/40 p-2 rounded-2.5xl h-20 shadow-inner">
-                                <div className="relative w-14 h-14 shrink-0">
-                                    <div className="w-full h-full rounded-2xl shadow-2xl border border-border/40 ring-4 ring-background" style={{ backgroundColor: headerColor }} />
-                                    <input 
-                                        type="color" 
-                                        value={headerColor}
-                                        onChange={(e) => setHeaderColor(e.target.value)}
-                                        className="absolute inset-0 opacity-0 cursor-pointer w-full h-full" 
-                                    />
-                                </div>
-                                <input 
-                                    type="text" 
-                                    value={headerColor} 
-                                    onChange={(e) => setHeaderColor(e.target.value)}
-                                    className="bg-transparent text-lg font-mono text-foreground focus:outline-none w-full font-black px-4 uppercase tracking-tighter" 
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="space-y-8">
-                         <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-4 px-1 italic">Agency Name</label>
-                            <input 
-                                type="text" 
-                                value={brandName} 
-                                onChange={(e) => setBrandName(e.target.value)}
-                                className="w-full h-20 bg-secondary border border-border/40 rounded-2.5xl px-8 text-xl font-black text-foreground focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all shadow-inner italic" 
-                            />
-                        </div>
-                        <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-4 px-1 italic">Typography Choice</label>
-                            <div className="h-20 bg-secondary border border-border/40 rounded-2.5xl flex items-center px-8 shadow-inner overflow-hidden">
-                                <select className="w-full bg-transparent text-sm font-black text-foreground focus:outline-none appearance-none cursor-pointer uppercase italic">
-                                    <option className="bg-background">INTER (MODERN SANS)</option>
-                                    <option className="bg-background">OUTFIT (PREMIUM GEOMETRIC)</option>
-                                    <option className="bg-background">PLAYFAIR (LUXURY SERIF)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Navigation Layout Editor */}
-            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl bg-secondary/5 border">
-                 <div className="flex items-center justify-between mb-12 px-2">
-                    <div>
-                        <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Navigation Engine (Header)</h2>
-                        <p className="text-muted-foreground text-sm font-medium">Configure the main menu links for your hosted blog ecosystem.</p>
-                    </div>
-                    <button 
-                        onClick={() => setMenuItems([...menuItems, { label: 'New Link', href: '#' }])}
-                        className="bg-primary/10 text-primary border border-primary/20 px-8 py-4 rounded-2xl text-[10px] font-black tracking-widest hover:bg-primary hover:text-white transition-all uppercase italic shadow-lg shadow-primary/5"
-                    >
-                        + Add Header Link
-                    </button>
-                 </div>
-
-                 <div className="space-y-4">
-                    {menuItems.map((item, idx) => (
-                        <motion.div 
-                            layout
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            key={idx} 
-                            className="flex items-center gap-6 group bg-card p-6 rounded-[2rem] border border-border/40 hover:border-primary/20 transition-all shadow-sm"
-                        >
-                            <div className="w-14 h-14 rounded-2xl bg-secondary border border-border/40 flex items-center justify-center text-muted-foreground font-black italic text-lg shadow-inner">
-                                {idx + 1}
-                            </div>
-                            <div className="flex-1 grid grid-cols-2 gap-10">
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest italic">Link Label</label>
-                                    <input 
-                                        type="text" 
-                                        value={item.label}
-                                        onChange={(e) => {
-                                            const newMenu = [...menuItems];
-                                            newMenu[idx].label = e.target.value;
-                                            setMenuItems(newMenu);
-                                        }}
-                                        className="w-full bg-transparent text-base font-black text-foreground focus:outline-none italic uppercase tracking-tight"
-                                    />
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest text-right block pr-1 italic">Destination URL</label>
-                                    <input 
-                                        type="text" 
-                                        value={item.href}
-                                        onChange={(e) => {
-                                            const newMenu = [...menuItems];
-                                            newMenu[idx].href = e.target.value;
-                                            setMenuItems(newMenu);
-                                        }}
-                                        className="w-full bg-transparent text-xs font-mono text-primary focus:outline-none text-right font-bold"
-                                    />
-                                </div>
-                            </div>
-                            <button 
-                                onClick={() => setMenuItems(menuItems.filter((_, i) => i !== idx))}
-                                className="p-4 text-muted-foreground hover:text-red-500 transition-all transform hover:scale-110"
-                            >
-                                <Trash2 className="w-6 h-6" />
-                            </button>
-                        </motion.div>
-                    ))}
-                 </div>
-            </div>
-
-            {/* Footer Customization Section */}
-            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl bg-secondary/5 border relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-                    <Info className="w-32 h-32 text-primary" />
-                </div>
-                
-                 <div className="flex items-center justify-between mb-12 px-2 relative z-10">
-                    <div>
-                        <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Footer Architecture</h2>
-                        <p className="text-muted-foreground text-sm font-medium">Define your mission statement and secondary site navigation.</p>
-                    </div>
-                    <button 
-                        onClick={() => setFooterLinks([...footerLinks, { label: 'New Footer Link', href: '#' }])}
-                        className="bg-primary/10 text-primary border border-primary/20 px-8 py-4 rounded-2xl text-[10px] font-black tracking-widest hover:bg-primary hover:text-white transition-all uppercase italic shadow-lg shadow-primary/5"
-                    >
-                        + Add Footer Link
-                    </button>
-                 </div>
-
-                 <div className="space-y-10 relative z-10">
-                    <div>
-                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-4 px-1 italic">Footer Copyright / Mission Text</label>
-                        <textarea 
-                            value={footerText}
-                            onChange={(e) => setFooterText(e.target.value)}
-                            rows={3}
-                            className="w-full bg-secondary border border-border/40 rounded-2.5xl p-8 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all shadow-inner leading-relaxed italic"
-                            placeholder="Empowering brands via Generative Engine Optimization..."
-                        />
-                    </div>
-
-                    <div className="space-y-4">
-                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block px-1 italic">Support & Legal Links</label>
-                        {footerLinks.map((link, idx) => (
-                            <div key={idx} className="flex items-center gap-6 bg-card p-6 rounded-[2rem] border border-border/40 group shadow-sm transition-all hover:border-primary/20">
-                                <div className="flex-1 grid grid-cols-2 gap-10">
-                                    <input 
-                                        type="text" 
-                                        value={link.label}
-                                        onChange={(e) => {
-                                            const newLinks = [...footerLinks];
-                                            newLinks[idx].label = e.target.value;
-                                            setFooterLinks(newLinks);
-                                        }}
-                                        className="bg-transparent text-base font-black text-foreground focus:outline-none italic uppercase tracking-tight"
-                                        placeholder="Label"
-                                    />
-                                    <input 
-                                        type="text" 
-                                        value={link.href}
-                                        onChange={(e) => {
-                                            const newLinks = [...footerLinks];
-                                            newLinks[idx].href = e.target.value;
-                                            setFooterLinks(newLinks);
-                                        }}
-                                        className="bg-transparent text-xs font-mono text-primary focus:outline-none text-right font-bold"
-                                        placeholder="URL"
-                                    />
-                                </div>
-                                <button 
-                                    onClick={() => setFooterLinks(footerLinks.filter((_, i) => i !== idx))}
-                                    className="p-4 text-muted-foreground hover:text-red-500 transition-all"
-                                >
-                                    <Trash2 className="w-5 h-5" />
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                 </div>
-            </div>
+      {/* ── Top Toolbar ── */}
+      <div className="shrink-0 h-14 bg-zinc-900/95 backdrop-blur-xl border-b border-white/5 flex items-center px-6 justify-between">
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <Palette className="w-4 h-4 text-orange-500" />
+            <span className="text-sm font-bold tracking-tight">Branding Studio</span>
+          </div>
+          <div className="h-5 w-px bg-white/10" />
+          <span className="text-xs text-zinc-500 font-medium">
+            {template.name} Template
+          </span>
         </div>
 
-        <div className="lg:col-span-4 space-y-8">
-             {/* Sticky Control Panel */}
-             <div className="sticky top-24 space-y-8">
-                <div className="glass-card rounded-[2.5rem] p-10 border-border/40 shadow-2xl bg-primary/5 relative overflow-hidden border">
-                    <div className="absolute top-0 right-0 p-8 opacity-5">
-                         <Rocket className="w-32 h-32 text-primary" />
-                    </div>
+        <div className="flex items-center gap-3">
+          {/* Device Toggle */}
+          <div className="flex bg-zinc-800 rounded-lg p-0.5 gap-0.5">
+            {([
+              { id: 'desktop', icon: Monitor },
+              { id: 'tablet', icon: Tablet },
+              { id: 'mobile', icon: Smartphone },
+            ] as const).map(({ id, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => setDevice(id)}
+                className={cn(
+                  'p-1.5 rounded-md transition-all',
+                  device === id ? 'bg-zinc-700 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                )}
+              >
+                <Icon className="w-4 h-4" />
+              </button>
+            ))}
+          </div>
 
-                    <h3 className="text-lg font-black text-foreground italic mb-8 uppercase tracking-widest relative z-10">Deployment Engine</h3>
-                    <div className="space-y-8 mb-12 relative z-10">
-                        <div className="flex items-center gap-4">
-                            <div className={cn("w-3 h-3 rounded-full shadow-[0_0_15px_rgba(34,197,94,0.5)]", "bg-emerald-500")} />
-                            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic">Supabase Cloud Connected</span>
-                        </div>
-                        <div className="flex items-center gap-4">
-                            <div className="w-3 h-3 bg-primary rounded-full animate-pulse shadow-[0_0_15px_rgba(255,102,0,0.5)]" />
-                            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic tracking-tighter">Identity Services Active</span>
-                        </div>
-                    </div>
+          <div className="h-5 w-px bg-white/10" />
 
-                    <button 
-                        onClick={saveWorkspaceConfig}
-                        disabled={isSaving}
-                        className="w-full bg-primary hover:bg-primary/95 text-white font-black px-8 py-7 rounded-2.5xl text-base shadow-2xl shadow-primary/40 flex items-center justify-center gap-4 transition-all active:scale-95 group disabled:opacity-50 relative z-10 uppercase italic tracking-widest"
-                    >
-                        {isSaving ? (
-                            <Loader2 className="w-6 h-6 animate-spin" />
-                        ) : (
-                            <Rocket className="w-6 h-6 group-hover:-translate-y-1 transition-transform" />
-                        )}
-                        {isSaving ? "Syncing Identity..." : "Save Identity"}
-                    </button>
-                    
-                    <button className="w-full mt-4 text-muted-foreground hover:text-foreground text-[10px] font-black uppercase tracking-widest transition-colors py-4 italic">Discard Local Changes</button>
+          {/* View Toggle */}
+          <div className="flex bg-zinc-800 rounded-lg p-0.5 gap-0.5">
+            <button
+              onClick={() => setPreviewView('index')}
+              className={cn(
+                'px-3 py-1.5 rounded-md text-xs font-bold transition-all',
+                previewView === 'index' ? 'bg-zinc-700 text-white' : 'text-zinc-500 hover:text-zinc-300'
+              )}
+            >
+              Blog Index
+            </button>
+            <button
+              onClick={() => setPreviewView('article')}
+              className={cn(
+                'px-3 py-1.5 rounded-md text-xs font-bold transition-all',
+                previewView === 'article' ? 'bg-zinc-700 text-white' : 'text-zinc-500 hover:text-zinc-300'
+              )}
+            >
+              Article Page
+            </button>
+          </div>
+
+          <div className="h-5 w-px bg-white/10" />
+
+          {/* Save Button */}
+          <button
+            onClick={save}
+            disabled={isSaving}
+            className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-5 py-2 rounded-lg text-xs font-bold transition-all disabled:opacity-50 shadow-lg shadow-orange-500/20"
+          >
+            {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Rocket className="w-3.5 h-3.5" />}
+            {isSaving ? 'Saving...' : 'Save & Deploy'}
+          </button>
+        </div>
+      </div>
+
+      {/* ── Main Area ── */}
+      <div className="flex flex-1 overflow-hidden">
+
+        {/* ── Left Controls Panel ── */}
+        <div className="w-80 shrink-0 bg-zinc-900 border-r border-white/5 p-5 space-y-6 overflow-y-auto">
+
+          {/* Template */}
+          <Section label="Template">
+            <div className="space-y-2">
+              {TEMPLATE_IDS.map((id) => {
+                const t = TEMPLATE_REGISTRY[id];
+                const active = templateId === id;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => setTemplateId(id)}
+                    className={cn(
+                      'w-full text-left p-3 rounded-xl border transition-all',
+                      active
+                        ? 'border-orange-500/50 bg-orange-500/10'
+                        : 'border-white/5 bg-white/[0.02] hover:border-white/10'
+                    )}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className={cn('text-xs font-bold', active ? 'text-orange-500' : 'text-white')}>
+                        {t.name}
+                      </span>
+                      {active && <div className="w-2 h-2 rounded-full bg-orange-500" />}
+                    </div>
+                    <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">{t.description}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </Section>
+
+          <Divider />
+
+          {/* Logo */}
+          <Section label="Logo">
+            <div className="flex items-center gap-3">
+              <div className="relative w-14 h-14 rounded-xl bg-zinc-800 border border-white/5 flex items-center justify-center overflow-hidden shrink-0 group">
+                {logoPreview ? (
+                  <img src={logoPreview} alt="Logo" className="w-full h-full object-contain p-2" />
+                ) : (
+                  <Upload className="w-5 h-5 text-zinc-600" />
+                )}
+                <input
+                  type="file"
+                  className="absolute inset-0 opacity-0 cursor-pointer"
+                  onChange={handleLogoUpload}
+                  accept="image/*"
+                />
+                <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                  <Upload className="w-4 h-4 text-white" />
                 </div>
+              </div>
+              <div className="flex-1">
+                <p className="text-[10px] text-zinc-500 leading-relaxed">
+                  {logoPreview ? 'Click to replace' : 'Upload logo image'}
+                </p>
+                {logoPreview && (
+                  <button
+                    onClick={() => setLogoPreview(null)}
+                    className="text-[10px] text-red-500 hover:text-red-400 font-bold mt-1"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+          </Section>
 
-                <div className="bg-secondary border border-border/40 rounded-[2.5rem] p-10 shadow-sm">
-                    <div className="flex items-center gap-4 mb-6">
-                        <ShieldCheck className="w-6 h-6 text-emerald-500" />
-                        <h4 className="text-[10px] font-black text-foreground uppercase italic tracking-widest">Active Security</h4>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground font-medium leading-relaxed mb-8 italic">Your full header/footer configuration is protected by Row Level Security (RLS) on the Supabase Global Edge.</p>
-                    <div className="h-1.5 bg-background rounded-full overflow-hidden shadow-inner">
-                        <div className="w-full h-full bg-emerald-500/40" />
-                    </div>
+          <Divider />
+
+          {/* Brand Identity */}
+          <Section label="Brand Identity">
+            <FieldLabel>Brand Name</FieldLabel>
+            <input
+              type="text"
+              value={brandName}
+              onChange={(e) => setBrandName(e.target.value)}
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-orange-500/50 transition-colors"
+            />
+
+            <FieldLabel>Brand Color</FieldLabel>
+            <ColorPicker value={brandColor} onChange={setBrandColor} />
+
+            <FieldLabel>Header Background</FieldLabel>
+            <ColorPicker value={headerColor} onChange={setHeaderColor} />
+          </Section>
+
+          {/* Color Presets */}
+          <Section label="Color Presets">
+            <div className="grid grid-cols-6 gap-2">
+              {COLOR_PRESETS.map((color) => (
+                <button
+                  key={color}
+                  onClick={() => setBrandColor(color)}
+                  className={cn(
+                    'w-full aspect-square rounded-lg border-2 transition-all hover:scale-110',
+                    brandColor === color ? 'border-white scale-110' : 'border-transparent'
+                  )}
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+            </div>
+          </Section>
+
+          <Divider />
+
+          {/* Header Menu */}
+          <Section label="Header Menu">
+            <div className="space-y-2">
+              {menuItems.map((item: MenuItem, idx: number) => (
+                <div key={idx} className="flex items-center gap-2 bg-zinc-800 border border-white/5 rounded-lg p-2">
+                  <div className="flex-1 space-y-1">
+                    <input
+                      type="text"
+                      value={item.label}
+                      onChange={(e) => updateMenuItem(idx, 'label', e.target.value)}
+                      placeholder="Label"
+                      className="w-full bg-transparent text-xs font-bold text-white focus:outline-none placeholder:text-zinc-600"
+                    />
+                    <input
+                      type="text"
+                      value={item.href}
+                      onChange={(e) => updateMenuItem(idx, 'href', e.target.value)}
+                      placeholder="/url"
+                      className="w-full bg-transparent text-[10px] font-mono text-zinc-500 focus:outline-none placeholder:text-zinc-700"
+                    />
+                  </div>
+                  <button
+                    onClick={() => setMenuItems(menuItems.filter((_: MenuItem, i: number) => i !== idx))}
+                    className="p-1.5 text-zinc-600 hover:text-red-500 transition-colors shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-             </div>
+              ))}
+            </div>
+            <AddButton onClick={() => setMenuItems([...menuItems, { label: 'New Link', href: '#' }])} label="Add Menu Link" />
+          </Section>
+
+          <Divider />
+
+          {/* Footer */}
+          <Section label="Footer">
+            <FieldLabel>Footer Text</FieldLabel>
+            <textarea
+              value={footerText}
+              onChange={(e) => setFooterText(e.target.value)}
+              rows={2}
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-xs text-white focus:outline-none focus:border-orange-500/50 transition-colors resize-none leading-relaxed"
+            />
+
+            <FieldLabel>Footer Links</FieldLabel>
+            <div className="space-y-2">
+              {footerLinks.map((link: MenuItem, idx: number) => (
+                <div key={idx} className="flex items-center gap-2 bg-zinc-800 border border-white/5 rounded-lg p-2">
+                  <div className="flex-1 space-y-1">
+                    <input
+                      type="text"
+                      value={link.label}
+                      onChange={(e) => updateFooterLink(idx, 'label', e.target.value)}
+                      placeholder="Label"
+                      className="w-full bg-transparent text-xs font-bold text-white focus:outline-none placeholder:text-zinc-600"
+                    />
+                    <input
+                      type="text"
+                      value={link.href}
+                      onChange={(e) => updateFooterLink(idx, 'href', e.target.value)}
+                      placeholder="/url"
+                      className="w-full bg-transparent text-[10px] font-mono text-zinc-500 focus:outline-none placeholder:text-zinc-700"
+                    />
+                  </div>
+                  <button
+                    onClick={() => setFooterLinks(footerLinks.filter((_: MenuItem, i: number) => i !== idx))}
+                    className="p-1.5 text-zinc-600 hover:text-red-500 transition-colors shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <AddButton onClick={() => setFooterLinks([...footerLinks, { label: 'New Link', href: '#' }])} label="Add Footer Link" />
+          </Section>
+
+          {/* Status */}
+          <div className="bg-zinc-800/50 border border-white/5 rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+              <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Supabase Connected</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full bg-orange-500 animate-pulse shadow-[0_0_8px_rgba(255,102,0,0.5)]" />
+              <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Live Preview Active</span>
+            </div>
+          </div>
+
+          <div className="h-8" />
+        </div>
+
+        {/* ── Right Preview Area ── */}
+        <div className="flex-1 overflow-auto bg-zinc-950 flex justify-center p-6">
+          {!loaded ? (
+            <div className="flex items-center justify-center flex-1">
+              <Loader2 className="w-8 h-8 text-orange-500 animate-spin" />
+            </div>
+          ) : (
+            <div
+              className="bg-white rounded-xl overflow-hidden shadow-2xl shadow-black/50 transition-all duration-300 h-fit"
+              style={{ width: deviceWidths[device], maxWidth: '100%' }}
+            >
+              {previewView === 'index' ? (
+                <template.BlogIndex
+                  workspace={workspace}
+                  articles={MOCK_ARTICLES}
+                  workspaceId={workspace.id}
+                />
+              ) : (
+                <template.ArticlePage
+                  workspace={workspace}
+                  article={MOCK_ARTICLES[0]}
+                  workspaceId={workspace.id}
+                />
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-/** Mini wireframe thumbnails for template cards */
-function TemplateThumbnail({ id, isActive }: { id: TemplateId; isActive: boolean }) {
-  const bar = isActive ? 'bg-primary/40' : 'bg-muted-foreground/20';
-  const block = isActive ? 'bg-primary/20' : 'bg-muted-foreground/10';
+// ── Reusable components ──
 
-  if (id === 'editorial') {
-    return (
-      <div className="w-full h-full flex flex-col gap-1.5">
-        <div className={`h-2 w-full rounded-sm ${bar}`} />
-        <div className={`flex-1 rounded-md ${block}`} />
-        <div className="grid grid-cols-3 gap-1 flex-1">
-          <div className={`rounded-sm ${block}`} />
-          <div className={`rounded-sm ${block}`} />
-          <div className={`rounded-sm ${block}`} />
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'magazine') {
-    return (
-      <div className="w-full h-full flex flex-col gap-1.5">
-        <div className={`h-2 w-full rounded-sm ${bar}`} />
-        <div className="grid grid-cols-2 gap-1 flex-[2]">
-          <div className={`rounded-md ${block}`} />
-          <div className="flex flex-col gap-1">
-            <div className={`flex-1 rounded-sm ${block}`} />
-            <div className={`flex-1 rounded-sm ${block}`} />
-          </div>
-        </div>
-        <div className="grid grid-cols-3 gap-1 flex-1">
-          <div className={`rounded-sm ${block}`} />
-          <div className={`rounded-sm ${block}`} />
-          <div className={`rounded-sm ${block}`} />
-        </div>
-      </div>
-    );
-  }
-
+function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="w-full h-full flex flex-col gap-1.5 px-3">
-      <div className={`h-2 w-2/3 mx-auto rounded-sm ${bar}`} />
-      <div className="flex-1 flex flex-col gap-2 justify-center">
-        <div className={`h-1.5 w-full rounded-sm ${bar}`} />
-        <div className={`h-1 w-4/5 rounded-sm ${block}`} />
-        <div className="h-2" />
-        <div className={`h-1.5 w-full rounded-sm ${bar}`} />
-        <div className={`h-1 w-3/5 rounded-sm ${block}`} />
-        <div className="h-2" />
-        <div className={`h-1.5 w-full rounded-sm ${bar}`} />
-        <div className={`h-1 w-4/5 rounded-sm ${block}`} />
-      </div>
+    <div className="space-y-3">
+      <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest">{label}</label>
+      {children}
     </div>
+  );
+}
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mt-4 mb-1.5">{children}</p>;
+}
+
+function Divider() {
+  return <div className="h-px bg-white/5" />;
+}
+
+function ColorPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex items-center gap-3 bg-zinc-800 border border-white/5 rounded-lg p-1.5">
+      <div className="relative w-8 h-8 shrink-0">
+        <div className="w-full h-full rounded-md border border-white/10" style={{ backgroundColor: value }} />
+        <input
+          type="color"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="absolute inset-0 opacity-0 cursor-pointer"
+        />
+      </div>
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="bg-transparent text-xs font-mono text-white focus:outline-none flex-1 uppercase"
+      />
+    </div>
+  );
+}
+
+function AddButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed border-white/10 text-[10px] font-bold text-zinc-500 hover:text-orange-500 hover:border-orange-500/30 transition-all mt-2"
+    >
+      <Plus className="w-3 h-3" />
+      {label}
+    </button>
   );
 }
