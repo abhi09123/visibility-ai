@@ -1,15 +1,29 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import Head from 'next/head';
 import { ChevronLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { TemplateArticlePageProps } from '@/modules/templates/shared/types';
 import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
+import ArticleHead from '@/modules/templates/shared/ArticleHead';
+import RelatedArticles from '@/modules/templates/shared/RelatedArticles';
+import Breadcrumb from '@/modules/templates/shared/Breadcrumb';
+import PillarClusterBanner from '@/modules/templates/shared/PillarClusterBanner';
+import AuthorCard from '@/modules/templates/shared/AuthorCard';
+import { parseArticleContent } from '@/modules/templates/shared/frontmatter';
 import EditorialLayout from './Layout';
 
 export default function EditorialArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
   const [scrollProgress, setScrollProgress] = useState(0);
+  const parsed = useMemo(() => parseArticleContent(article.content), [article.content]);
+
+  // Extract H2 headings from body for dynamic TOC
+  const headings = useMemo(() => {
+    const matches = parsed.body.match(/^##\s+(.+)$/gm);
+    return matches ? matches.map(h => h.replace(/^##\s+/, '')) : [];
+  }, [parsed.body]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -22,6 +36,9 @@ export default function EditorialArticlePage({ workspace, article, workspaceId }
 
   return (
     <EditorialLayout workspace={workspace}>
+      {/* SEO Head */}
+      <ArticleHead article={article} workspace={workspace} frontmatter={parsed.frontmatter} jsonLdSchemas={parsed.jsonLdSchemas} />
+
       {/* Scroll Progress */}
       <div
         className="fixed top-20 left-0 h-1 z-[60] transition-all duration-300"
@@ -29,13 +46,13 @@ export default function EditorialArticlePage({ workspace, article, workspaceId }
       />
 
       <div className="max-w-4xl mx-auto py-12 px-6">
-        <Link
-          href={`/pub/${workspaceId}`}
-          className="flex items-center gap-2 text-xs font-black text-zinc-400 hover:text-zinc-900 transition-colors mb-12 uppercase tracking-widest"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back to Resources
-        </Link>
+        <Breadcrumb
+          workspaceId={workspaceId}
+          brandName={workspace.brand_name}
+          category={article.category}
+          articleTitle={article.title}
+          brandColor={workspace.brand_color}
+        />
 
         {/* Hero */}
         <header className="space-y-10 mb-20 border-b border-zinc-100 pb-20">
@@ -81,7 +98,7 @@ export default function EditorialArticlePage({ workspace, article, workspaceId }
           <aside className="lg:w-64 shrink-0 hidden lg:block h-fit sticky top-32">
             <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-6 px-4">In this guide</h3>
             <nav className="space-y-3">
-              {['Core Intelligence', 'Strategic Framework', 'Technical Signals', 'Entity Hub', 'FAQs'].map((heading, i) => (
+              {(headings.length > 0 ? headings.slice(0, 8) : ['Core Intelligence', 'Strategic Framework', 'Technical Signals', 'Entity Hub', 'FAQs']).map((heading, i) => (
                 <div
                   key={i}
                   className={cn(
@@ -111,7 +128,13 @@ export default function EditorialArticlePage({ workspace, article, workspaceId }
               </p>
             </div>
 
-            <ArticleRenderer content={article.content} workspace={workspace} article={article} />
+            <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} />
+
+            <ArticleRenderer content={parsed.body} workspace={workspace} article={article} />
+
+            <AuthorCard workspace={workspace} />
+
+            <RelatedArticles currentArticle={article} workspace={workspace} workspaceId={workspaceId} />
           </div>
         </div>
       </div>

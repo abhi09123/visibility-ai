@@ -1,0 +1,149 @@
+"use client";
+
+import React from 'react';
+import type { WorkspaceConfig, Article } from './types';
+import type { ArticleFrontmatter } from './frontmatter';
+
+interface ArticleHeadProps {
+  article: Article;
+  workspace: WorkspaceConfig;
+  frontmatter: ArticleFrontmatter;
+  jsonLdSchemas: string[];
+}
+
+export default function ArticleHead({ article, workspace, frontmatter, jsonLdSchemas }: ArticleHeadProps) {
+  const title = frontmatter.title || article.title;
+  const description = frontmatter.description || article.description;
+  const domain = workspace.domain || 'visibility-ai.com';
+  const canonical = frontmatter.canonical || `https://${domain}/blog/${article.slug}`;
+  const robots = frontmatter.robots || 'index, follow';
+  const author = frontmatter.author || `${workspace.brand_name} Team`;
+  const publishedAt = frontmatter.publishedAt || article.published_at;
+  const updatedAt = frontmatter.updatedAt || publishedAt;
+  const image = frontmatter.featuredImage?.src || '';
+  const imageAlt = frontmatter.featuredImage?.alt || title;
+  const locale = workspace.locale || 'en_US';
+  const twitterHandle = workspace.twitter_handle || '';
+
+  // FAQ schema from frontmatter
+  const faqSchema = frontmatter.faqs && frontmatter.faqs.length > 0 ? JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": frontmatter.faqs.map((faq) => ({
+      "@type": "Question",
+      "name": faq.q,
+      "acceptedAnswer": { "@type": "Answer", "text": faq.a },
+    })),
+  }) : null;
+
+  // Article schema with Person author
+  const authorSchema = workspace.author_name ? {
+    "@type": "Person",
+    "name": workspace.author_name,
+    ...(workspace.author_image ? { "image": workspace.author_image } : {}),
+    ...(workspace.author_url ? { "url": workspace.author_url } : {}),
+    ...(workspace.twitter_handle ? { "sameAs": [`https://twitter.com/${workspace.twitter_handle.replace('@', '')}`] } : {}),
+  } : { "@type": "Organization", "name": author };
+
+  const articleSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": title,
+    "description": description,
+    "url": canonical,
+    "author": authorSchema,
+    "publisher": {
+      "@type": "Organization",
+      "name": workspace.brand_name,
+      "url": `https://${domain}`,
+    },
+    "datePublished": publishedAt,
+    "dateModified": updatedAt,
+    "mainEntityOfPage": { "@type": "WebPage", "@id": canonical },
+    ...(image ? { "image": image } : {}),
+  });
+
+  // Breadcrumb schema
+  const breadcrumbSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": `https://${domain}` },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": `https://${domain}/blog` },
+      { "@type": "ListItem", "position": 3, "name": article.category, "item": `https://${domain}/blog?category=${encodeURIComponent(article.category)}` },
+      { "@type": "ListItem", "position": 4, "name": title },
+    ],
+  });
+
+  const allSchemas = [
+    ...jsonLdSchemas,
+    articleSchema,
+    breadcrumbSchema,
+    ...(faqSchema ? [faqSchema] : []),
+  ];
+
+  return (
+    <>
+      {/* Page title */}
+      <title>{title} | {workspace.brand_name}</title>
+
+      {/* Core meta */}
+      <meta name="description" content={description} />
+      <meta name="robots" content={`${robots}, max-snippet:-1, max-image-preview:large, max-video-preview:-1`} />
+      <meta name="author" content={author} />
+
+      {/* Canonical + hreflang */}
+      <link rel="canonical" href={canonical} />
+      <link rel="alternate" hrefLang={locale.replace('_', '-').toLowerCase()} href={canonical} />
+      <link rel="alternate" hrefLang="x-default" href={canonical} />
+
+      {/* Open Graph */}
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:type" content="article" />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:site_name" content={workspace.brand_name} />
+      <meta property="og:locale" content={locale} />
+      {image && <meta property="og:image" content={image} />}
+      {image && <meta property="og:image:alt" content={imageAlt} />}
+      {image && <meta property="og:image:width" content={String(frontmatter.featuredImage?.width || 1200)} />}
+      {image && <meta property="og:image:height" content={String(frontmatter.featuredImage?.height || 630)} />}
+
+      {/* Twitter Card */}
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      {image && <meta name="twitter:image" content={image} />}
+      {twitterHandle && <meta name="twitter:site" content={twitterHandle} />}
+      {twitterHandle && <meta name="twitter:creator" content={twitterHandle} />}
+
+      {/* Pinterest Rich Pins */}
+      <meta property="og:rich_attachment" content="true" />
+
+      {/* Article meta */}
+      <meta property="article:published_time" content={publishedAt} />
+      <meta property="article:modified_time" content={updatedAt} />
+      <meta property="article:author" content={author} />
+      <meta property="article:section" content={article.category} />
+      {article.tags && article.tags.map((tag: string, i: number) => (
+        <meta key={`tag-${i}`} property="article:tag" content={tag} />
+      ))}
+
+      {/* JSON-LD Schemas */}
+      {allSchemas.map((schema, i) => {
+        try {
+          JSON.parse(schema);
+          return (
+            <script
+              key={i}
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: schema }}
+            />
+          );
+        } catch {
+          return null;
+        }
+      })}
+    </>
+  );
+}

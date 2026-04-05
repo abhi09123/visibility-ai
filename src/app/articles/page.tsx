@@ -44,6 +44,9 @@ export default function ArticlesPage() {
   const [ctaText, setCtaText] = useState("");
   const [ctaLink, setCtaLink] = useState("");
   const [secondaryKeywords, setSecondaryKeywords] = useState("");
+  const [tags, setTags] = useState("");
+  const [parentPillar, setParentPillar] = useState("");
+  const [pillarArticles, setPillarArticles] = useState<any[]>([]);
 
   const { push } = useRouter();
 
@@ -57,6 +60,7 @@ export default function ArticlesPage() {
       
       if (!error && data) {
         setArticles(data);
+        setPillarArticles(data.filter((a: any) => a.cluster_type === 'Pillar Page'));
       }
       setLoading(false);
     }
@@ -75,6 +79,8 @@ export default function ArticlesPage() {
       ctaText,
       ctaLink,
       keywords: secondaryKeywords,
+      tags,
+      parentPillar,
     }).toString();
     push(`/articles/preview?${query}`);
   };
@@ -393,6 +399,43 @@ export default function ArticlesPage() {
                    </div>
                    <p className="text-[9px] text-muted-foreground/40 italic font-medium">Appears as a styled CTA block at ~60% scroll depth in the published article. Leave blank to use branding defaults.</p>
                  </div>
+
+                 {/* Tags */}
+                 <div>
+                   <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                     <Hash className="w-3 h-3 text-primary" />
+                     Tags
+                   </label>
+                   <input 
+                     type="text" 
+                     value={tags}
+                     onChange={(e) => setTags(e.target.value)}
+                     placeholder="seo, ai-search, geo, content-strategy..."
+                     className="w-full bg-secondary border border-border/40 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:border-primary/50 transition-all font-medium text-foreground placeholder:text-muted-foreground/30 shadow-inner italic"
+                   />
+                   <p className="text-[9px] text-muted-foreground/40 italic font-medium mt-2 ml-1">Comma-separated. Used for filtering and article:tag meta.</p>
+                 </div>
+
+                 {/* Pillar Parent (only for Cluster Posts) */}
+                 {clusterType === 'Cluster Post' && pillarArticles.length > 0 && (
+                   <div>
+                     <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                       <Link2 className="w-3 h-3 text-primary" />
+                       Link to Pillar Page
+                     </label>
+                     <select
+                       value={parentPillar}
+                       onChange={(e) => setParentPillar(e.target.value)}
+                       className="w-full bg-secondary border border-border/40 rounded-xl px-4 py-3 text-sm font-bold text-foreground focus:outline-none focus:border-primary/50 italic appearance-none"
+                     >
+                       <option value="">None (Standalone)</option>
+                       {pillarArticles.map((a: any) => (
+                         <option key={a.slug} value={a.slug}>{a.title}</option>
+                       ))}
+                     </select>
+                     <p className="text-[9px] text-muted-foreground/40 italic font-medium mt-2 ml-1">Links this cluster post to a pillar page for topical authority.</p>
+                   </div>
+                 )}
               </div>
 
               {/* Footer Actions */}

@@ -1,0 +1,154 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
+import { supabase } from '@/lib/supabase/client';
+
+interface ContentAuditProps {
+  content: string;
+  topic: string;
+  targetWordCount: string;
+}
+
+interface AuditItem {
+  label: string;
+  status: 'pass' | 'warn' | 'fail';
+  detail: string;
+}
+
+export default function ContentAudit({ content, topic, targetWordCount }: ContentAuditProps) {
+  const [duplicates, setDuplicates] = useState<string[]>([]);
+  const [items, setItems] = useState<AuditItem[]>([]);
+
+  useEffect(() => {
+    if (!content) return;
+
+    const body = content.split('---').pop()?.trim() || content;
+    const words = body.split(/\s+/).filter(Boolean);
+    const wordCount = words.length;
+
+    // Parse target
+    const target = targetWordCount.includes('1,000') ? 1000 : targetWordCount.includes('4,000') ? 4000 : 2500;
+    const wcRatio = wordCount / target;
+
+    // Readability — Flesch-Kincaid approximation
+    const sentences = body.split(/[.!?]+/).filter((s) => s.trim().length > 0);
+    const avgWordsPerSentence = wordCount / Math.max(sentences.length, 1);
+    const syllables = words.reduce((sum, w) => sum + countSyllables(w), 0);
+    const avgSyllablesPerWord = syllables / Math.max(wordCount, 1);
+    const fleschScore = 206.835 - 1.015 * avgWordsPerSentence - 84.6 * avgSyllablesPerWord;
+    const readabilityGrade = fleschScore > 60 ? 'pass' : fleschScore > 40 ? 'warn' : 'fail';
+
+    // Keyword presence
+    const topicLower = topic.toLowerCase();
+    const bodyLower = body.toLowerCase();
+    const keywordCount = bodyLower.split(topicLower).length - 1;
+    const keywordDensity = ((keywordCount * topicLower.split(/\s+/).length) / Math.max(wordCount, 1)) * 100;
+
+    // H2 count
+    const h2Count = (body.match(/^##\s+/gm) || []).length;
+
+    // FAQ check
+    const hasFAQ = body.toLowerCase().includes('faq') || body.includes('?');
+
+    // Build audit items
+    const auditItems: AuditItem[] = [
+      {
+        label: 'Word Count',
+        status: wcRatio >= 0.85 ? 'pass' : wcRatio >= 0.6 ? 'warn' : 'fail',
+        detail: `${wordCount.toLocaleString()} words (target: ${target.toLocaleString()})`,
+      },
+      {
+        label: 'Readability',
+        status: readabilityGrade as 'pass' | 'warn' | 'fail',
+        detail: `Flesch score: ${Math.round(fleschScore)} — ${fleschScore > 60 ? 'Easy to read' : fleschScore > 40 ? 'Moderate' : 'Difficult'}`,
+      },
+      {
+        label: 'Primary Keyword',
+        status: keywordCount >= 3 ? 'pass' : keywordCount >= 1 ? 'warn' : 'fail',
+        detail: `"${topic}" appears ${keywordCount}x (${keywordDensity.toFixed(1)}% density)`,
+      },
+      {
+        label: 'Heading Structure',
+        status: h2Count >= 4 ? 'pass' : h2Count >= 2 ? 'warn' : 'fail',
+        detail: `${h2Count} H2 sections found`,
+      },
+      {
+        label: 'FAQ Section',
+        status: hasFAQ ? 'pass' : 'warn',
+        detail: hasFAQ ? 'FAQ content detected' : 'No FAQ section found',
+      },
+      {
+        label: 'Avg Sentence Length',
+        status: avgWordsPerSentence <= 20 ? 'pass' : avgWordsPerSentence <= 28 ? 'warn' : 'fail',
+        detail: `${Math.round(avgWordsPerSentence)} words/sentence`,
+      },
+    ];
+
+    setItems(auditItems);
+
+    // Check for duplicates
+    async function checkDuplicates() {
+      const { data } = await supabase
+        .from('articles')
+        .select('title, slug')
+        .ilike('title', `%${topic.split(' ').slice(0, 3).join('%')}%`);
+
+      if (data && data.length > 0) {
+        setDuplicates(data.map((a: any) => a.title));
+      }
+    }
+    checkDuplicates();
+  }, [content, topic, targetWordCount]);
+
+  if (items.length === 0) return null;
+
+  const passCount = items.filter((i) => i.status === 'pass').length;
+  const score = Math.round((passCount / items.length) * 100);
+
+  return (
+    <div className="bg-zinc-900/50 border border-white/5 rounded-2xl p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Content Audit</h4>
+        <span className={`text-sm font-black ${score >= 80 ? 'text-emerald-500' : score >= 50 ? 'text-amber-500' : 'text-red-500'}`}>
+          {score}%
+        </span>
+      </div>
+
+      <div className="space-y-2">
+        {items.map((item) => (
+          <div key={item.label} className="flex items-center gap-3 py-1.5">
+            {item.status === 'pass' && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
+            {item.status === 'warn' && <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />}
+            {item.status === 'fail' && <XCircle className="w-4 h-4 text-red-500 shrink-0" />}
+            <div className="flex-1 min-w-0">
+              <span className="text-xs font-bold text-white">{item.label}</span>
+              <span className="text-[10px] text-zinc-500 ml-2">{item.detail}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {duplicates.length > 0 && (
+        <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 mt-3">
+          <div className="flex items-center gap-2 mb-2">
+            <AlertTriangle className="w-4 h-4 text-amber-500" />
+            <span className="text-xs font-bold text-amber-500 uppercase tracking-widest">Similar Articles Found</span>
+          </div>
+          {duplicates.map((title, i) => (
+            <p key={i} className="text-xs text-amber-400/80 truncate">• {title}</p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function countSyllables(word: string): number {
+  word = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (word.length <= 3) return 1;
+  word = word.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '');
+  word = word.replace(/^y/, '');
+  const matches = word.match(/[aeiouy]{1,2}/g);
+  return matches ? matches.length : 1;
+}

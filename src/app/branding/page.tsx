@@ -59,6 +59,12 @@ export default function BrandingHub() {
   const [footerColor, setFooterColor] = useState('#09090b');
   const [footerLinkColor, setFooterLinkColor] = useState('#a1a1aa');
   const [brandName, setBrandName] = useState('Visibility AI Agency');
+  const [domain, setDomain] = useState('visibility-ai.com');
+  const [locale, setLocale] = useState('en_US');
+  const [twitterHandle, setTwitterHandle] = useState('');
+  const [authorName, setAuthorName] = useState('');
+  const [authorBio, setAuthorBio] = useState('');
+  const [authorImage, setAuthorImage] = useState('');
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>(DEFAULT_MENU);
   const [footerText, setFooterText] = useState('Empowering brands via Generative Engine Optimization.');
@@ -84,6 +90,12 @@ export default function BrandingHub() {
         setFooterColor(data.footer_color || '#09090b');
         setFooterLinkColor(data.footer_link_color || '#a1a1aa');
         setBrandName(data.brand_name || 'Visibility AI Agency');
+        setDomain(data.domain || 'visibility-ai.com');
+        setLocale(data.locale || 'en_US');
+        setTwitterHandle(data.twitter_handle || '');
+        setAuthorName(data.author_name || '');
+        setAuthorBio(data.author_bio || '');
+        setAuthorImage(data.author_image || '');
         setLogoPreview(data.logo_url);
         if (data.menu_config) setMenuItems(data.menu_config);
         if (data.footer_text) setFooterText(data.footer_text);
@@ -111,6 +123,12 @@ export default function BrandingHub() {
         footer_color: footerColor,
         footer_link_color: footerLinkColor,
         brand_name: brandName,
+        domain: domain,
+        locale: locale,
+        twitter_handle: twitterHandle,
+        author_name: authorName,
+        author_bio: authorBio,
+        author_image: authorImage,
         logo_url: logoPreview,
         menu_config: menuItems,
         footer_text: footerText,
@@ -158,6 +176,13 @@ export default function BrandingHub() {
     logo_url: logoPreview,
     font_family: 'inter',
     motto: footerText,
+    domain: domain,
+    locale: locale,
+    twitter_handle: twitterHandle,
+    author_name: authorName,
+    author_bio: authorBio,
+    author_image: authorImage,
+    author_url: '',
     menu_config: menuItems,
     footer_text: footerText,
     footer_config: footerLinks,
@@ -329,6 +354,58 @@ export default function BrandingHub() {
               value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
               className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-orange-500/50 transition-colors"
+            />
+
+            <FieldLabel>Domain</FieldLabel>
+            <input
+              type="text"
+              value={domain}
+              onChange={(e) => setDomain(e.target.value)}
+              placeholder="yourbrand.com"
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-xs font-mono text-zinc-400 focus:outline-none focus:border-orange-500/50 transition-colors"
+            />
+
+            <FieldLabel>Twitter Handle</FieldLabel>
+            <input
+              type="text"
+              value={twitterHandle}
+              onChange={(e) => setTwitterHandle(e.target.value)}
+              placeholder="@yourbrand"
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-xs font-mono text-zinc-400 focus:outline-none focus:border-orange-500/50 transition-colors"
+            />
+
+            <FieldLabel>Locale</FieldLabel>
+            <select
+              value={locale}
+              onChange={(e) => setLocale(e.target.value)}
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-orange-500/50 transition-colors appearance-none"
+            >
+              <option value="en_US">English (US)</option>
+              <option value="en_GB">English (UK)</option>
+              <option value="es_ES">Spanish</option>
+              <option value="fr_FR">French</option>
+              <option value="de_DE">German</option>
+              <option value="pt_BR">Portuguese (BR)</option>
+              <option value="ja_JP">Japanese</option>
+              <option value="ar_SA">Arabic</option>
+            </select>
+
+            <FieldLabel>Author Name</FieldLabel>
+            <input
+              type="text"
+              value={authorName}
+              onChange={(e) => setAuthorName(e.target.value)}
+              placeholder="Jane Smith"
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-orange-500/50 transition-colors"
+            />
+
+            <FieldLabel>Author Bio</FieldLabel>
+            <textarea
+              value={authorBio}
+              onChange={(e) => setAuthorBio(e.target.value)}
+              rows={3}
+              placeholder="Head of Content Strategy with 10+ years in SEO..."
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-xs text-white focus:outline-none focus:border-orange-500/50 transition-colors resize-none leading-relaxed"
             />
 
             <FieldLabel>Brand Color</FieldLabel>

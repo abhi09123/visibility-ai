@@ -1,14 +1,21 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import type { TemplateArticlePageProps } from '@/modules/templates/shared/types';
 import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
+import ArticleHead from '@/modules/templates/shared/ArticleHead';
+import RelatedArticles from '@/modules/templates/shared/RelatedArticles';
+import Breadcrumb from '@/modules/templates/shared/Breadcrumb';
+import PillarClusterBanner from '@/modules/templates/shared/PillarClusterBanner';
+import AuthorCard from '@/modules/templates/shared/AuthorCard';
+import { parseArticleContent } from '@/modules/templates/shared/frontmatter';
 import MinimalLayout from './Layout';
 
 export default function MinimalArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
   const [scrollProgress, setScrollProgress] = useState(0);
+  const parsed = useMemo(() => parseArticleContent(article.content), [article.content]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -21,6 +28,9 @@ export default function MinimalArticlePage({ workspace, article, workspaceId }: 
 
   return (
     <MinimalLayout workspace={workspace}>
+      {/* SEO Head */}
+      <ArticleHead article={article} workspace={workspace} frontmatter={parsed.frontmatter} jsonLdSchemas={parsed.jsonLdSchemas} />
+
       {/* Thin progress line */}
       <div
         className="fixed top-16 left-0 h-px z-[60] transition-all duration-300"
@@ -28,13 +38,13 @@ export default function MinimalArticlePage({ workspace, article, workspaceId }: 
       />
 
       <div className="pb-32">
-        <Link
-          href={`/pub/${workspaceId}`}
-          className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-zinc-900 transition-colors mb-16"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back
-        </Link>
+        <Breadcrumb
+          workspaceId={workspaceId}
+          brandName={workspace.brand_name}
+          category={article.category}
+          articleTitle={article.title}
+          brandColor={workspace.brand_color}
+        />
 
         {/* Article Header — Clean, typographic */}
         <header className="mb-16 space-y-6">
@@ -71,7 +81,13 @@ export default function MinimalArticlePage({ workspace, article, workspaceId }: 
 
         {/* Body — Maximum readability */}
         <article className="prose prose-zinc prose-lg prose-p:text-zinc-600 prose-p:leading-[1.8] prose-h2:text-2xl prose-h2:font-bold prose-h2:tracking-tight prose-h2:mt-16 prose-h2:mb-6 max-w-none">
-          <ArticleRenderer content={article.content} workspace={workspace} article={article} />
+          <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} />
+
+          <ArticleRenderer content={parsed.body} workspace={workspace} article={article} />
+
+          <AuthorCard workspace={workspace} />
+
+          <RelatedArticles currentArticle={article} workspace={workspace} workspaceId={workspaceId} />
         </article>
 
         {/* End */}

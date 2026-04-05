@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
+import ContentAudit from '@/modules/templates/shared/ContentAudit';
 
 // Shared Components for High-Fidelity Preview
 const Callout = ({ type, label, content }: { type: string, label: string, content: string }) => {
@@ -96,6 +97,8 @@ function ArticlePreviewContent() {
   const ctaText = searchParams.get('ctaText') || '';
   const ctaLink = searchParams.get('ctaLink') || '';
   const secondaryKeywords = searchParams.get('keywords') || '';
+  const tags = searchParams.get('tags') || '';
+  const parentPillar = searchParams.get('parentPillar') || '';
   
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
@@ -144,6 +147,9 @@ function ArticlePreviewContent() {
         visibility_score: 85 + Math.floor(Math.random() * 10),
         cta_text: ctaText || null,
         cta_link: ctaLink || null,
+        tags: tags ? tags.split(',').map((t: string) => t.trim()).filter(Boolean) : [],
+        cluster_type: cluster,
+        cluster_parent_slug: parentPillar || null,
       };
 
       // 3. PUSH TO SUPABASE
@@ -366,6 +372,13 @@ function ArticlePreviewContent() {
                   </button>
                </div>
             </div>
+
+            {/* Content Audit Panel */}
+            {mdxContent && (
+              <div className="max-w-6xl mx-auto px-6 pt-6">
+                <ContentAudit content={mdxContent} topic={topic} targetWordCount={wordCount} />
+              </div>
+            )}
 
             <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col items-center">
                   <ArticleHeader 

@@ -4,26 +4,35 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Clock, Rocket } from 'lucide-react';
 import type { TemplateBlogIndexProps, Article } from '@/modules/templates/shared/types';
+import { TagPills, TagFilter, filterByTag } from '@/modules/templates/shared/Tags';
+import { usePagination } from '@/modules/templates/shared/usePagination';
+import LoadMoreButton from '@/modules/templates/shared/LoadMore';
 import EditorialLayout from './Layout';
 
 export default function EditorialBlogIndex({ workspace, articles, workspaceId }: TemplateBlogIndexProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeTag, setActiveTag] = useState('');
 
   const filtered = useMemo(() => {
-    if (!searchQuery.trim()) return articles;
-    const q = searchQuery.toLowerCase();
-    return articles.filter((a: Article) =>
-      a.title.toLowerCase().includes(q) ||
-      a.description.toLowerCase().includes(q) ||
-      a.category.toLowerCase().includes(q)
-    );
-  }, [articles, searchQuery]);
+    let result = articles;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter((a: Article) =>
+        a.title.toLowerCase().includes(q) ||
+        a.description.toLowerCase().includes(q) ||
+        a.category.toLowerCase().includes(q)
+      );
+    }
+    return filterByTag(result, activeTag);
+  }, [articles, searchQuery, activeTag]);
+
+  const { visible, hasMore, remaining, loadMore } = usePagination(filtered);
 
   return (
     <EditorialLayout workspace={workspace} onSearch={setSearchQuery}>
       <div className="space-y-20">
 
-        {/* Featured Hero — Full-width card for latest article */}
+        {/* Featured Hero */}
         {filtered.length > 0 ? (
           <section className="relative group overflow-hidden rounded-2xl sm:rounded-[2.5rem] bg-zinc-900 aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] flex items-end p-6 sm:p-10 lg:p-12 text-white">
             <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 to-transparent z-10" />
@@ -62,27 +71,30 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
           </div>
         )}
 
-        {/* Category Bar */}
-        {filtered.length > 0 && (
-          <div className="flex items-center gap-4 sm:gap-10 border-b border-zinc-100 pb-8 overflow-x-auto">
-            {['All', ...new Set(filtered.map((a: Article) => a.category))].map((cat: string, i: number) => (
-              <span
-                key={cat}
-                className={
-                  i === 0
-                    ? "text-sm font-black text-black border-b-2 border-black pb-8"
-                    : "text-sm font-bold text-zinc-400 hover:text-zinc-900 cursor-pointer transition-colors"
-                }
-              >
-                {cat}
-              </span>
-            ))}
+        {/* Tag Filter + Category Bar */}
+        {articles.length > 0 && (
+          <div className="space-y-6">
+            <TagFilter articles={articles} activeTag={activeTag} onTagChange={setActiveTag} brandColor={workspace.brand_color} />
+            <div className="flex items-center gap-4 sm:gap-10 border-b border-zinc-100 pb-8 overflow-x-auto">
+              {['All', ...new Set(filtered.map((a: Article) => a.category))].map((cat: string, i: number) => (
+                <span
+                  key={cat}
+                  className={
+                    i === 0
+                      ? "text-sm font-black text-black border-b-2 border-black pb-8"
+                      : "text-sm font-bold text-zinc-400 hover:text-zinc-900 cursor-pointer transition-colors"
+                  }
+                >
+                  {cat}
+                </span>
+              ))}
+            </div>
           </div>
         )}
 
-        {/* Article Grid — Vertical cards with thumbnail placeholders */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 pb-20">
-          {filtered.map((article: Article) => (
+        {/* Article Grid */}
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+          {visible.map((article: Article) => (
             <Link key={article.id} href={`/pub/${workspaceId}/${article.slug}`} className="group">
               <div className="aspect-[16/10] bg-zinc-100 rounded-[2rem] overflow-hidden mb-6 relative">
                 <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" />
@@ -104,6 +116,7 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
                 <p className="text-sm text-zinc-500 leading-relaxed line-clamp-2">
                   {article.description}
                 </p>
+                <TagPills tags={article.tags} brandColor={workspace.brand_color} />
                 <div className="pt-2 flex items-center gap-2 text-xs font-black text-zinc-900 group-hover:gap-4 transition-all">
                   Read Full Insight
                   <ArrowRight className="w-4 h-4" style={{ color: workspace.brand_color }} />
@@ -112,6 +125,8 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
             </Link>
           ))}
         </section>
+
+        <LoadMoreButton hasMore={hasMore} remaining={remaining} onClick={loadMore} brandColor={workspace.brand_color} />
       </div>
     </EditorialLayout>
   );

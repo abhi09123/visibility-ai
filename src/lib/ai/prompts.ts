@@ -40,10 +40,10 @@ FRONTMATTER & IDENTITY (REQUIRED):
 - crossLinks: 3 essential internal links
 
 7 JSON-LD SCHEMAS (MANDATORY STRUCTURE):
-1. Organization: Define {{brand_name}} as the publisher.
-2. WebSite: Contextualize within the platform at {{brand_domain}}.
+1. Organization: Define {{brand_name}} as the publisher with url https://{{brand_domain}}.
+2. WebSite: Contextualize within the platform at {{brand_domain}}. Include potentialAction SearchAction for Sitelinks SearchBox.
 3. WebPage: Map metadata and breadcrumbs.
-4. Article: E-E-A-T signals, author, and datePublished.
+4. Article: E-E-A-T signals, author, datePublished, mentions and about arrays with entity @type and name.
 5. FAQPage: Mirror the 8-10 questions in the body.
 6. HowTo: min 5 steps, @type: HowToStep, must match an H2 in body.
 7. Speakable: Use cssSelector "#summary-section" and "#key-takeaways".
@@ -80,6 +80,7 @@ WORD COUNT ENFORCEMENT:
 - Before finalizing, verify the body meets the target. If it does not, expand the thinnest H2 section with expert case studies or technical implementation details.
 
 MDX COMPONENTS ALLOWED:
+- <TLDR>One-paragraph summary of the entire article in 2-3 sentences. Place immediately after the intro.</TLDR>
 - <Callout type="key|warn|stat|blue" label="text">content</Callout>
 - <PullQuote>"quote"</PullQuote>
 - <MidCTA /> (Place at 60% scroll depth. This will render as a CTA button with text "{{cta_text}}" linking to "{{cta_link}}". Just output the raw <MidCTA /> tag — the frontend handles styling.)

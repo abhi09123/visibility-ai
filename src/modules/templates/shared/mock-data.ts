@@ -15,6 +15,13 @@ export const MOCK_WORKSPACE: WorkspaceConfig = {
   logo_url: null,
   font_family: 'inter',
   motto: 'Advancing brands into the Generative AI era.',
+  domain: 'apexdigital.com',
+  locale: 'en_US',
+  twitter_handle: '@apexdigital',
+  author_name: 'Sarah Chen',
+  author_bio: 'Head of Content Strategy at Apex Digital. 10+ years in SEO, now pioneering Generative Engine Optimization for enterprise brands.',
+  author_image: '',
+  author_url: '',
   menu_config: [
     { label: 'Home', href: '#' },
     { label: 'Resources', href: '#' },

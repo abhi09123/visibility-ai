@@ -1,14 +1,21 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, Clock, Share2 } from 'lucide-react';
 import type { TemplateArticlePageProps } from '@/modules/templates/shared/types';
 import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
+import ArticleHead from '@/modules/templates/shared/ArticleHead';
+import RelatedArticles from '@/modules/templates/shared/RelatedArticles';
+import Breadcrumb from '@/modules/templates/shared/Breadcrumb';
+import PillarClusterBanner from '@/modules/templates/shared/PillarClusterBanner';
+import AuthorCard from '@/modules/templates/shared/AuthorCard';
+import { parseArticleContent } from '@/modules/templates/shared/frontmatter';
 import MagazineLayout from './Layout';
 
 export default function MagazineArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
   const [scrollProgress, setScrollProgress] = useState(0);
+  const parsed = useMemo(() => parseArticleContent(article.content), [article.content]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -21,6 +28,9 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
 
   return (
     <MagazineLayout workspace={workspace}>
+      {/* SEO Head */}
+      <ArticleHead article={article} workspace={workspace} frontmatter={parsed.frontmatter} jsonLdSchemas={parsed.jsonLdSchemas} />
+
       {/* Progress */}
       <div
         className="fixed top-16 left-0 h-0.5 z-[60] transition-all duration-300"
@@ -33,13 +43,13 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
           <div className="absolute inset-0 bg-zinc-800" />
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-zinc-900 to-transparent z-10" />
           <div className="relative z-20 max-w-4xl mx-auto px-6 pb-8 sm:pb-16 w-full space-y-3 sm:space-y-4">
-            <Link
-              href={`/pub/${workspaceId}`}
-              className="flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-white transition-colors mb-6"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              All Articles
-            </Link>
+            <Breadcrumb
+              workspaceId={workspaceId}
+              brandName={workspace.brand_name}
+              category={article.category}
+              articleTitle={article.title}
+              brandColor={workspace.brand_color}
+            />
             <span
               className="px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest text-white"
               style={{ backgroundColor: workspace.brand_color }}
@@ -81,7 +91,13 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
       {/* Article Body — Centered, no sidebar, immersive */}
       <article className="max-w-3xl mx-auto pb-40">
         <div className="prose prose-zinc lg:prose-lg prose-h2:text-3xl prose-h2:font-bold prose-p:text-zinc-600 prose-p:leading-relaxed max-w-none">
-          <ArticleRenderer content={article.content} workspace={workspace} article={article} />
+          <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} />
+
+          <ArticleRenderer content={parsed.body} workspace={workspace} article={article} />
+
+          <AuthorCard workspace={workspace} />
+
+          <RelatedArticles currentArticle={article} workspace={workspace} workspaceId={workspaceId} />
         </div>
 
         {/* Article Footer */}

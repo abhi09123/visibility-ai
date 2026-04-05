@@ -18,6 +18,13 @@ export interface WorkspaceConfig {
   logo_url: string | null;
   font_family: string;
   motto: string;
+  domain: string;
+  locale: string;
+  twitter_handle: string;
+  author_name: string;
+  author_bio: string;
+  author_image: string;
+  author_url: string;
   menu_config: MenuItem[];
   footer_text: string;
   footer_config: MenuItem[];
@@ -42,6 +49,9 @@ export interface Article {
   workspace_id: string;
   cta_text?: string;
   cta_link?: string;
+  tags?: string[];
+  cluster_type?: string;
+  cluster_parent_slug?: string;
 }
 
 // Supported template identifiers
