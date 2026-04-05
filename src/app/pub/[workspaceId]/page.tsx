@@ -77,6 +77,8 @@ export default function HostedBlogIndex() {
       logoUrl={workspace.logo_url}
       motto={workspace.motto}
       menuItems={workspace.menu_config}
+      footerText={workspace.footer_text}
+      footerLinks={workspace.footer_config}
     >
       <div className="space-y-20">
         

@@ -107,6 +107,8 @@ export default function HostedArticlePage() {
       logoUrl={workspace.logo_url}
       motto={workspace.motto}
       menuItems={workspace.menu_config}
+      footerText={workspace.footer_text}
+      footerLinks={workspace.footer_config}
     >
       {/* Scroll Progress Bar */}
       <div 

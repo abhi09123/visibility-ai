@@ -10,7 +10,9 @@ import {
   ShieldCheck,
   Globe,
   Loader2,
-  Trash2
+  Trash2,
+  MoreHorizontal,
+  Info
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -30,6 +32,14 @@ export default function BrandingHub() {
     { label: 'About', href: '#' }
   ]);
 
+  // Footer Specific State
+  const [footerText, setFooterText] = useState("Empowering brands via Generative Engine Optimization.");
+  const [footerLinks, setFooterLinks] = useState([
+    { label: 'Terms', href: '#' },
+    { label: 'Privacy', href: '#' },
+    { label: 'Contact', href: '#' }
+  ]);
+
   // 1. Fetch Branding from Cloud on mount
   useEffect(() => {
     async function loadBranding() {
@@ -45,6 +55,10 @@ export default function BrandingHub() {
         setBrandName(data.brand_name || "Visibility AI Agency");
         setLogoPreview(data.logo_url);
         if (data.menu_config) setMenuItems(data.menu_config);
+        
+        // Load Footer Data
+        if (data.footer_text) setFooterText(data.footer_text);
+        if (data.footer_config) setFooterLinks(data.footer_config);
       }
     }
     loadBranding();
@@ -59,7 +73,9 @@ export default function BrandingHub() {
       header_color: headerColor,
       brand_name: brandName, 
       logo_url: logoPreview,
-      menu_config: menuItems
+      menu_config: menuItems,
+      footer_text: footerText,
+      footer_config: footerLinks
     };
 
     const { error } = await supabase
@@ -92,13 +108,13 @@ export default function BrandingHub() {
             </div>
             <h1 className="text-4xl font-black tracking-tight text-foreground uppercase italic tracking-tighter">Agency Branding Hub</h1>
         </div>
-        <p className="text-muted-foreground max-w-2xl leading-relaxed font-medium">Design your client's front-end experience. Customize your logo, color palette, and navigation menus for the hosted blog solution.</p>
+        <p className="text-muted-foreground max-w-2xl leading-relaxed font-medium">Design your client's front-end experience. Customize your logo, color palette, header, and footer for the hosted blog solution.</p>
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-8 space-y-12">
             {/* Visual Identity Section */}
-            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl relative overflow-hidden group">
+            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl relative overflow-hidden group border">
                 <div className="absolute top-0 right-0 p-12 opacity-10 group-hover:opacity-20 transition-opacity">
                     <Palette className="w-32 h-32 text-primary" />
                 </div>
@@ -196,17 +212,17 @@ export default function BrandingHub() {
             </div>
 
             {/* Navigation Layout Editor */}
-            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl bg-secondary/5">
+            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl bg-secondary/5 border">
                  <div className="flex items-center justify-between mb-12 px-2">
                     <div>
-                        <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Navigation Engine</h2>
+                        <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Navigation Engine (Header)</h2>
                         <p className="text-muted-foreground text-sm font-medium">Configure the main menu links for your hosted blog ecosystem.</p>
                     </div>
                     <button 
                         onClick={() => setMenuItems([...menuItems, { label: 'New Link', href: '#' }])}
                         className="bg-primary/10 text-primary border border-primary/20 px-8 py-4 rounded-2xl text-[10px] font-black tracking-widest hover:bg-primary hover:text-white transition-all uppercase italic shadow-lg shadow-primary/5"
                     >
-                        + Add Custom Link
+                        + Add Header Link
                     </button>
                  </div>
 
@@ -260,12 +276,83 @@ export default function BrandingHub() {
                     ))}
                  </div>
             </div>
+
+            {/* Footer Customization Section */}
+            <div className="glass-card rounded-[3rem] p-12 border-border/40 shadow-2xl bg-secondary/5 border relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+                    <Info className="w-32 h-32 text-primary" />
+                </div>
+                
+                 <div className="flex items-center justify-between mb-12 px-2 relative z-10">
+                    <div>
+                        <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Footer Architecture</h2>
+                        <p className="text-muted-foreground text-sm font-medium">Define your mission statement and secondary site navigation.</p>
+                    </div>
+                    <button 
+                        onClick={() => setFooterLinks([...footerLinks, { label: 'New Footer Link', href: '#' }])}
+                        className="bg-primary/10 text-primary border border-primary/20 px-8 py-4 rounded-2xl text-[10px] font-black tracking-widest hover:bg-primary hover:text-white transition-all uppercase italic shadow-lg shadow-primary/5"
+                    >
+                        + Add Footer Link
+                    </button>
+                 </div>
+
+                 <div className="space-y-10 relative z-10">
+                    <div>
+                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-4 px-1 italic">Footer Copyright / Mission Text</label>
+                        <textarea 
+                            value={footerText}
+                            onChange={(e) => setFooterText(e.target.value)}
+                            rows={3}
+                            className="w-full bg-secondary border border-border/40 rounded-2.5xl p-8 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all shadow-inner leading-relaxed italic"
+                            placeholder="Empowering brands via Generative Engine Optimization..."
+                        />
+                    </div>
+
+                    <div className="space-y-4">
+                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block px-1 italic">Support & Legal Links</label>
+                        {footerLinks.map((link, idx) => (
+                            <div key={idx} className="flex items-center gap-6 bg-card p-6 rounded-[2rem] border border-border/40 group shadow-sm transition-all hover:border-primary/20">
+                                <div className="flex-1 grid grid-cols-2 gap-10">
+                                    <input 
+                                        type="text" 
+                                        value={link.label}
+                                        onChange={(e) => {
+                                            const newLinks = [...footerLinks];
+                                            newLinks[idx].label = e.target.value;
+                                            setFooterLinks(newLinks);
+                                        }}
+                                        className="bg-transparent text-base font-black text-foreground focus:outline-none italic uppercase tracking-tight"
+                                        placeholder="Label"
+                                    />
+                                    <input 
+                                        type="text" 
+                                        value={link.href}
+                                        onChange={(e) => {
+                                            const newLinks = [...footerLinks];
+                                            newLinks[idx].href = e.target.value;
+                                            setFooterLinks(newLinks);
+                                        }}
+                                        className="bg-transparent text-xs font-mono text-primary focus:outline-none text-right font-bold"
+                                        placeholder="URL"
+                                    />
+                                </div>
+                                <button 
+                                    onClick={() => setFooterLinks(footerLinks.filter((_, i) => i !== idx))}
+                                    className="p-4 text-muted-foreground hover:text-red-500 transition-all"
+                                >
+                                    <Trash2 className="w-5 h-5" />
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                 </div>
+            </div>
         </div>
 
         <div className="lg:col-span-4 space-y-8">
              {/* Sticky Control Panel */}
              <div className="sticky top-24 space-y-8">
-                <div className="glass-card rounded-[2.5rem] p-10 border-border/40 shadow-2xl bg-primary/5 relative overflow-hidden">
+                <div className="glass-card rounded-[2.5rem] p-10 border-border/40 shadow-2xl bg-primary/5 relative overflow-hidden border">
                     <div className="absolute top-0 right-0 p-8 opacity-5">
                          <Rocket className="w-32 h-32 text-primary" />
                     </div>
@@ -278,7 +365,7 @@ export default function BrandingHub() {
                         </div>
                         <div className="flex items-center gap-4">
                             <div className="w-3 h-3 bg-primary rounded-full animate-pulse shadow-[0_0_15px_rgba(255,102,0,0.5)]" />
-                            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic tracking-tighter">Article Forge Synchronized</span>
+                            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic tracking-tighter">Identity Services Active</span>
                         </div>
                     </div>
 
@@ -303,7 +390,7 @@ export default function BrandingHub() {
                         <ShieldCheck className="w-6 h-6 text-emerald-500" />
                         <h4 className="text-[10px] font-black text-foreground uppercase italic tracking-widest">Active Security</h4>
                     </div>
-                    <p className="text-[10px] text-muted-foreground font-medium leading-relaxed mb-8 italic">Your branding configuration is protected by Row Level Security (RLS) on the Supabase Global Edge.</p>
+                    <p className="text-[10px] text-muted-foreground font-medium leading-relaxed mb-8 italic">Your full header/footer configuration is protected by Row Level Security (RLS) on the Supabase Global Edge.</p>
                     <div className="h-1.5 bg-background rounded-full overflow-hidden shadow-inner">
                         <div className="w-full h-full bg-emerald-500/40" />
                     </div>

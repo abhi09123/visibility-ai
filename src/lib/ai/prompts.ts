@@ -62,4 +62,19 @@ MDX COMPONENTS ALLOWED:
 - <Callout type="key|warn|stat|blue" label="text">content</Callout>
 - <PullQuote>"quote"</PullQuote>
 - <MidCTA /> (Place at 60% scroll depth)
+
+HIERARCHY-SPECIFIC LOGIC:
+- If PILLAR PAGE: Cover the topic with 360-degree breadth. Every H2 should represent a major sub-category of the main topic. Structure as an ultimate guide/authority hub.
+- If CLUSTER POST: Go 10 layers deep on a SPECIFIC sub-topic. Provide granular, tactical implementation details that a broad pillar page would overlook.
+
+SEARCH INTENT ADAPTATION:
+- If INFORMATIONAL: Focus on clear definitions, "Why it matters," and historical context.
+- If COMMERCIAL: Focus on comparison tables, "Best of" lists, and criteria for selection.
+- If TRANSACTIONAL: Focus on "How-to" steps, ROI calculations, and implementation checklists.
+- If NAVIGATIONAL: Focus on specific tool reviews, brand entity mapping, and platform comparisons.
+
+AUDIENCE CALIBRATION:
+- If BEGINNER: Explain jargon, use analogies, and avoid overly complex technical architectures.
+- If INTERMEDIATE: Assume basic knowledge, focus on strategy, and provide mid-level technical tips.
+- If EXPERT: Code snippets (where relevant), high-level strategic theory, and advanced automation workflows. NO hand-holding.
 `;

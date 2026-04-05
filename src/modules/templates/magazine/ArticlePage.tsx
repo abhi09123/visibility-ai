@@ -1,0 +1,107 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { ChevronLeft, Clock, Share2 } from 'lucide-react';
+import type { TemplateArticlePageProps } from '@/modules/templates/shared/types';
+import MagazineLayout from './Layout';
+
+export default function MagazineArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      if (h > 0) setScrollProgress((window.scrollY / h) * 100);
+    };
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <MagazineLayout workspace={workspace}>
+      {/* Progress */}
+      <div
+        className="fixed top-16 left-0 h-0.5 z-[60] transition-all duration-300"
+        style={{ width: `${scrollProgress}%`, backgroundColor: workspace.brand_color }}
+      />
+
+      {/* Full-bleed Hero Banner */}
+      <div className="-mx-6 -mt-12 mb-16">
+        <div className="relative bg-zinc-900 aspect-[21/7] flex items-end overflow-hidden">
+          <div className="absolute inset-0 bg-zinc-800" />
+          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-zinc-900 to-transparent z-10" />
+          <div className="relative z-20 max-w-4xl mx-auto px-6 pb-16 w-full space-y-4">
+            <Link
+              href={`/pub/${workspaceId}`}
+              className="flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-white transition-colors mb-6"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              All Articles
+            </Link>
+            <span
+              className="px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest text-white"
+              style={{ backgroundColor: workspace.brand_color }}
+            >
+              {article.category}
+            </span>
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white leading-[1.1]">
+              {article.title}
+            </h1>
+            <p className="text-lg text-zinc-400 max-w-2xl leading-relaxed">{article.description}</p>
+
+            <div className="flex items-center gap-8 pt-6">
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm"
+                  style={{ backgroundColor: workspace.brand_color }}
+                >
+                  {workspace.brand_name.charAt(0)}
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-white">{workspace.brand_name}</p>
+                  <p className="text-xs text-zinc-500">
+                    {new Date(article.published_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                <Clock className="w-3.5 h-3.5" />
+                {article.reading_time}
+              </div>
+              <button className="ml-auto p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white">
+                <Share2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Article Body — Centered, no sidebar, immersive */}
+      <article className="max-w-3xl mx-auto pb-40">
+        <div className="prose prose-zinc lg:prose-lg prose-h2:text-3xl prose-h2:font-bold prose-p:text-zinc-600 prose-p:leading-relaxed max-w-none">
+          <div className="whitespace-pre-wrap text-zinc-700 leading-relaxed text-lg">
+            {article.content.split('---').pop()?.trim()}
+          </div>
+        </div>
+
+        {/* Article Footer */}
+        <div className="mt-20 pt-10 border-t border-zinc-200 flex items-center justify-between">
+          <Link
+            href={`/pub/${workspaceId}`}
+            className="text-sm font-bold hover:text-[var(--brand-primary)] transition-colors flex items-center gap-2"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back to all articles
+          </Link>
+          <button
+            className="text-white px-5 py-2.5 rounded-full text-xs font-bold transition-all"
+            style={{ backgroundColor: workspace.brand_color }}
+          >
+            Share this article
+          </button>
+        </div>
+      </article>
+    </MagazineLayout>
+  );
+}

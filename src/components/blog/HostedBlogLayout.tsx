@@ -23,6 +23,8 @@ interface HostedBlogLayoutProps {
   brandName?: string;
   motto?: string;
   menuItems?: Array<{ label: string; href: string }>;
+  footerText?: string;
+  footerLinks?: Array<{ label: string; href: string }>;
 }
 
 export default function HostedBlogLayout({ 
@@ -37,6 +39,12 @@ export default function HostedBlogLayout({
     { label: 'Resources', href: '#' },
     { label: 'Guides', href: '#' },
     { label: 'About', href: '#' }
+  ],
+  footerText,
+  footerLinks = [
+    { label: 'Sitemap', href: '#' },
+    { label: 'Privacy Policy', href: '#' },
+    { label: 'Terms of Service', href: '#' }
   ]
 }: HostedBlogLayoutProps) {
   
@@ -92,16 +100,16 @@ export default function HostedBlogLayout({
       {/* Dynamic Footer */}
       <footer className="bg-zinc-950 text-white pt-24 pb-12 mt-20">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 mb-20">
-            <div className="col-span-2 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 mb-20 border-b border-white/5 pb-20">
+            <div className="space-y-6">
               <div className="flex items-center gap-3">
                  <div className="w-10 h-10 rounded-xl bg-[var(--brand-primary)] flex items-center justify-center font-black text-xl">
                     {brandName.charAt(0)}
                  </div>
-                 <span className="text-2xl font-black tracking-tight">{brandName}</span>
+                 <span className="text-2xl font-black tracking-tight uppercase italic">{brandName}</span>
               </div>
-              <p className="text-zinc-400 max-w-sm leading-relaxed text-sm">
-                {motto}
+              <p className="text-zinc-400 max-w-sm leading-relaxed text-sm font-medium italic opacity-80">
+                {footerText || motto}
               </p>
               <div className="flex gap-4 pt-4">
                 {[1,2,3,4].map((i) => (
@@ -112,31 +120,35 @@ export default function HostedBlogLayout({
               </div>
             </div>
             
-            <div>
-              <h4 className="font-bold text-sm mb-6 uppercase tracking-widest text-[var(--brand-primary)]">Resources</h4>
-              <ul className="space-y-4">
-                {['Knowledge Hub', 'AI Case Studies', 'Strategy Guides', 'E-Books'].map((item) => (
-                   <li key={item} className="text-sm text-zinc-500 hover:text-white transition-colors cursor-pointer">{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-sm mb-6 uppercase tracking-widest text-[var(--brand-primary)]">Company</h4>
-              <ul className="space-y-4">
-                {['Our Mission', 'Careers', 'Privacy Policy', 'Contact'].map((item) => (
-                   <li key={item} className="text-sm text-zinc-500 hover:text-white transition-colors cursor-pointer">{item}</li>
-                ))}
-              </ul>
+            <div className="grid grid-cols-2 gap-8">
+                <div>
+                    <h4 className="font-black text-[10px] mb-6 uppercase tracking-widest text-[var(--brand-primary)] italic">Navigation</h4>
+                    <ul className="space-y-4">
+                        {menuItems.slice(0, 4).map((item, idx) => (
+                            <li key={idx}>
+                                <Link href={item.href} className="text-sm text-zinc-500 hover:text-white transition-colors">{item.label}</Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                <div>
+                <h4 className="font-black text-[10px] mb-6 uppercase tracking-widest text-white italic">Resources & Legal</h4>
+                <ul className="space-y-4">
+                    {footerLinks.map((item, idx) => (
+                    <li key={idx}>
+                        <Link href={item.href} className="text-sm text-zinc-500 hover:text-white transition-colors">{item.label}</Link>
+                    </li>
+                    ))}
+                </ul>
+                </div>
             </div>
           </div>
 
-          <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="pt-12 flex flex-col md:flex-row justify-between items-center gap-6">
             <p className="text-xs text-zinc-600 font-medium">© 2026 {brandName}. All rights reserved. Powered by <span className="text-white font-black italic">Visibility AI</span>.</p>
             <div className="flex items-center gap-8 text-xs text-zinc-600">
-               <span className="hover:text-white cursor-pointer transition-colors">Sitemap</span>
-               <span className="hover:text-white cursor-pointer transition-colors">Robots.txt</span>
-               <span className="hover:text-white cursor-pointer transition-colors">LLMS Content</span>
+               <span className="hover:text-white cursor-pointer transition-colors italic">GE Optimization v2.0</span>
+               <span className="hover:text-white cursor-pointer transition-colors italic uppercase tracking-widest font-black text-[10px]">Cloud Active</span>
             </div>
           </div>
         </div>

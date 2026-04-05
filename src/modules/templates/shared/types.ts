@@ -1,0 +1,68 @@
+// ============================================================
+// VISIBILITY AI — Template Module Types
+// All templates must conform to these interfaces.
+// ============================================================
+
+export interface WorkspaceConfig {
+  id: string;
+  template_id: TemplateId;
+  brand_name: string;
+  brand_color: string;
+  header_color: string;
+  logo_url: string | null;
+  font_family: string;
+  motto: string;
+  menu_config: MenuItem[];
+  footer_text: string;
+  footer_config: MenuItem[];
+}
+
+export interface MenuItem {
+  label: string;
+  href: string;
+}
+
+export interface Article {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  content: string;
+  category: string;
+  reading_time: string;
+  published_at: string;
+  created_at: string;
+  visibility_score?: number;
+  workspace_id: string;
+}
+
+// Supported template identifiers
+export type TemplateId = 'editorial' | 'magazine' | 'minimal';
+
+// Every template set must export components matching these signatures
+export interface TemplateLayoutProps {
+  workspace: WorkspaceConfig;
+  children: React.ReactNode;
+}
+
+export interface TemplateBlogIndexProps {
+  workspace: WorkspaceConfig;
+  articles: Article[];
+  workspaceId: string;
+}
+
+export interface TemplateArticlePageProps {
+  workspace: WorkspaceConfig;
+  article: Article;
+  workspaceId: string;
+}
+
+// A complete template set — what the registry stores per template
+export interface TemplateSet {
+  id: TemplateId;
+  name: string;
+  description: string;
+  Layout: React.ComponentType<TemplateLayoutProps>;
+  BlogIndex: React.ComponentType<TemplateBlogIndexProps>;
+  ArticlePage: React.ComponentType<TemplateArticlePageProps>;
+}
