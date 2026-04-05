@@ -19,7 +19,11 @@ import {
   Loader2,
   Users,
   Target,
-  Layers
+  Layers,
+  Volume2,
+  Hash,
+  MousePointerClick,
+  Link2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -35,6 +39,11 @@ export default function ArticlesPage() {
   const [persona, setPersona] = useState("Intermediate");
   const [intent, setIntent] = useState("Informational");
   const [clusterType, setClusterType] = useState("Pillar Page");
+  const [tone, setTone] = useState("Professional");
+  const [wordCount, setWordCount] = useState("~2,500 (Standard)");
+  const [ctaText, setCtaText] = useState("");
+  const [ctaLink, setCtaLink] = useState("");
+  const [secondaryKeywords, setSecondaryKeywords] = useState("");
 
   const { push } = useRouter();
 
@@ -60,7 +69,12 @@ export default function ArticlesPage() {
       topic,
       persona,
       intent,
-      cluster: clusterType
+      cluster: clusterType,
+      tone,
+      wordCount,
+      ctaText,
+      ctaLink,
+      keywords: secondaryKeywords,
     }).toString();
     push(`/articles/preview?${query}`);
   };
@@ -296,6 +310,88 @@ export default function ArticlesPage() {
                         </button>
                       ))}
                    </div>
+                 </div>
+
+                 {/* Tone & Word Count Row */}
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                    <div>
+                      <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                        <Volume2 className="w-3 h-3 text-primary" />
+                        Tone of Voice
+                      </label>
+                      <select 
+                        value={tone}
+                        onChange={(e) => setTone(e.target.value)}
+                        className="w-full bg-secondary border border-border/40 rounded-xl px-4 py-3 text-sm font-bold text-foreground focus:outline-none focus:border-primary/50 italic appearance-none"
+                      >
+                        <option>Professional</option>
+                        <option>Casual</option>
+                        <option>Technical</option>
+                        <option>Friendly</option>
+                        <option>Authoritative</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                        <Hash className="w-3 h-3 text-primary" />
+                        Word Count
+                      </label>
+                      <select 
+                        value={wordCount}
+                        onChange={(e) => setWordCount(e.target.value)}
+                        className="w-full bg-secondary border border-border/40 rounded-xl px-4 py-3 text-sm font-bold text-foreground focus:outline-none focus:border-primary/50 italic appearance-none"
+                      >
+                        <option>~1,000 (Short)</option>
+                        <option>~2,500 (Standard)</option>
+                        <option>~4,000 (Deep Dive)</option>
+                      </select>
+                    </div>
+                 </div>
+
+                 {/* Secondary Keywords */}
+                 <div>
+                   <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                     <Hash className="w-3 h-3 text-primary" />
+                     Secondary Keywords (Optional)
+                   </label>
+                   <input 
+                     type="text" 
+                     value={secondaryKeywords}
+                     onChange={(e) => setSecondaryKeywords(e.target.value)}
+                     placeholder="keyword1, keyword2, keyword3..."
+                     className="w-full bg-secondary border border-border/40 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:border-primary/50 transition-all font-medium text-foreground placeholder:text-muted-foreground/30 shadow-inner italic"
+                   />
+                 </div>
+
+                 {/* CTA Configuration */}
+                 <div className="bg-secondary/50 border border-border/40 rounded-2xl p-6 space-y-5">
+                   <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic flex items-center gap-2">
+                     <MousePointerClick className="w-3 h-3 text-primary" />
+                     In-Article Call to Action
+                   </label>
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <div>
+                       <label className="block text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2 ml-1">Button Text</label>
+                       <input 
+                         type="text" 
+                         value={ctaText}
+                         onChange={(e) => setCtaText(e.target.value)}
+                         placeholder="Book a Demo"
+                         className="w-full bg-background border border-border/40 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary/50 transition-all font-bold text-foreground placeholder:text-muted-foreground/20 italic"
+                       />
+                     </div>
+                     <div>
+                       <label className="block text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2 ml-1">Button Link</label>
+                       <input 
+                         type="text" 
+                         value={ctaLink}
+                         onChange={(e) => setCtaLink(e.target.value)}
+                         placeholder="https://..."
+                         className="w-full bg-background border border-border/40 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary/50 transition-all font-mono text-muted-foreground placeholder:text-muted-foreground/20"
+                       />
+                     </div>
+                   </div>
+                   <p className="text-[9px] text-muted-foreground/40 italic font-medium">Appears as a styled CTA block at ~60% scroll depth in the published article. Leave blank to use branding defaults.</p>
                  </div>
               </div>
 

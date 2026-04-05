@@ -91,12 +91,13 @@ export default function MagazineLayout({ workspace, children, onSearch }: Templa
                   <Search className="w-4 h-4" />
                 </button>
               )}
-              <button
-                className="ml-2 text-white px-5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:shadow-lg"
-                style={{ backgroundColor: workspace.brand_color }}
+              <Link
+                href={workspace.header_cta_url || '#'}
+                className="ml-2 text-white px-5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:opacity-90"
+                style={{ backgroundColor: workspace.header_cta_color || workspace.brand_color }}
               >
-                Subscribe
-              </button>
+                {workspace.header_cta_text || 'Subscribe'}
+              </Link>
             </nav>
           )}
 

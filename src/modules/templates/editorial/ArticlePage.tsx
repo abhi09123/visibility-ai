@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { TemplateArticlePageProps } from '@/modules/templates/shared/types';
+import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
 import EditorialLayout from './Layout';
 
 export default function EditorialArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
@@ -110,9 +111,7 @@ export default function EditorialArticlePage({ workspace, article, workspaceId }
               </p>
             </div>
 
-            <div className="whitespace-pre-wrap">
-              {article.content.split('---').pop()?.trim()}
-            </div>
+            <ArticleRenderer content={article.content} workspace={workspace} article={article} />
           </div>
         </div>
       </div>

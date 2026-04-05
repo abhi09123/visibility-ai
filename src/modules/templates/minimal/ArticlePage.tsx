@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import type { TemplateArticlePageProps } from '@/modules/templates/shared/types';
+import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
 import MinimalLayout from './Layout';
 
 export default function MinimalArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
@@ -70,9 +71,7 @@ export default function MinimalArticlePage({ workspace, article, workspaceId }: 
 
         {/* Body — Maximum readability */}
         <article className="prose prose-zinc prose-lg prose-p:text-zinc-600 prose-p:leading-[1.8] prose-h2:text-2xl prose-h2:font-bold prose-h2:tracking-tight prose-h2:mt-16 prose-h2:mb-6 max-w-none">
-          <div className="whitespace-pre-wrap text-zinc-600 leading-[1.8] text-[17px]">
-            {article.content.split('---').pop()?.trim()}
-          </div>
+          <ArticleRenderer content={article.content} workspace={workspace} article={article} />
         </article>
 
         {/* End */}

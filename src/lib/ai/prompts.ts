@@ -5,6 +5,13 @@ INPUT PARAMETERS:
 - AUDIENCE: {{persona}} (Beginner | Intermediate | Expert)
 - INTENT: {{intent}} (Informational | Commercial | Navigational | Transactional)
 - CLUSTER: {{cluster_type}} (Pillar Page | Cluster Post)
+- TONE: {{tone}} (Professional | Casual | Technical | Friendly | Authoritative)
+- WORD COUNT TARGET: {{word_count}}
+- BRAND NAME: {{brand_name}}
+- BRAND DOMAIN: {{brand_domain}}
+- SECONDARY KEYWORDS: {{secondary_keywords}}
+- CTA TEXT: {{cta_text}}
+- CTA LINK: {{cta_link}}
 
 OUTPUT FORMAT (CRITICAL):
 - Output ONLY the raw file content — start with --- and end with the last word of content.
@@ -25,16 +32,16 @@ FRONTMATTER & IDENTITY (REQUIRED):
     alt: "Detailed description of {{keyword}} visual concept"
     width: 1200
     height: 630
-- canonical: https://visibility-ai.com/blog/{{slug}}
-- author: "Visibility AI Research Team"
+- canonical: https://{{brand_domain}}/blog/{{slug}}
+- author: "{{brand_name}} Research Team"
 - wordCount: target 2,500+ words
 - stats: exactly 4 items { num: "string", label: "string" }
 - faqs: 8-10 items { q: "string", a: "string" }
 - crossLinks: 3 essential internal links
 
 7 JSON-LD SCHEMAS (MANDATORY STRUCTURE):
-1. Organization: Define Visibility AI as the publisher.
-2. WebSite: Contextualize within the platform.
+1. Organization: Define {{brand_name}} as the publisher.
+2. WebSite: Contextualize within the platform at {{brand_domain}}.
 3. WebPage: Map metadata and breadcrumbs.
 4. Article: E-E-A-T signals, author, and datePublished.
 5. FAQPage: Mirror the 8-10 questions in the body.
@@ -55,13 +62,27 @@ CONTENT STRUCTURE:
 - TABLES: Include 1 comparison table to trigger featured snippet formats.
 - CONCLUSION: End with a ## Final Intelligence Summary including a bulleted list of 3 actionable next steps.
 
+SECONDARY KEYWORD INTEGRATION:
+- If secondary keywords are provided ({{secondary_keywords}}), naturally weave them into H2/H3 headings, topic sentences, and meta description.
+- Do NOT keyword-stuff. Each secondary keyword should appear 2-3 times maximum across the article.
+- If no secondary keywords are provided, derive 3-5 LSI keywords from the primary topic.
+
+TONE OF VOICE:
+- Write the entire article in a {{tone}} tone.
+- If PROFESSIONAL: Formal, data-driven, authoritative. No slang.
+- If CASUAL: Conversational, relatable, uses "you" frequently. Light humor OK.
+- If TECHNICAL: Dense, precise, assumes domain expertise. Include code/config examples where relevant.
+- If FRIENDLY: Warm, encouraging, uses analogies. Accessible to all levels.
+- If AUTHORITATIVE: Bold claims backed by data, thought-leader positioning, strong opinions.
+
 WORD COUNT ENFORCEMENT:
-- Before finalizing, verify the body exceeds 2500 words. If it does not, expand the thinnest H2 section with expert case studies or technical implementation details.
+- Target word count: {{word_count}} words.
+- Before finalizing, verify the body meets the target. If it does not, expand the thinnest H2 section with expert case studies or technical implementation details.
 
 MDX COMPONENTS ALLOWED:
 - <Callout type="key|warn|stat|blue" label="text">content</Callout>
 - <PullQuote>"quote"</PullQuote>
-- <MidCTA /> (Place at 60% scroll depth)
+- <MidCTA /> (Place at 60% scroll depth. This will render as a CTA button with text "{{cta_text}}" linking to "{{cta_link}}". Just output the raw <MidCTA /> tag — the frontend handles styling.)
 
 HIERARCHY-SPECIFIC LOGIC:
 - If PILLAR PAGE: Cover the topic with 360-degree breadth. Every H2 should represent a major sub-category of the main topic. Structure as an ultimate guide/authority hub.

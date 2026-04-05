@@ -10,6 +10,9 @@ export interface WorkspaceConfig {
   brand_color: string;
   header_color: string;
   header_link_color: string;
+  header_cta_text: string;
+  header_cta_url: string;
+  header_cta_color: string;
   footer_color: string;
   footer_link_color: string;
   logo_url: string | null;
@@ -37,6 +40,8 @@ export interface Article {
   created_at: string;
   visibility_score?: number;
   workspace_id: string;
+  cta_text?: string;
+  cta_link?: string;
 }
 
 // Supported template identifiers

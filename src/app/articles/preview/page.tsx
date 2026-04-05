@@ -91,6 +91,11 @@ function ArticlePreviewContent() {
   const persona = searchParams.get('persona') || 'Intermediate';
   const intent = searchParams.get('intent') || 'Informational';
   const cluster = searchParams.get('cluster') || 'Pillar Page';
+  const tone = searchParams.get('tone') || 'Professional';
+  const wordCount = searchParams.get('wordCount') || '~2,500 (Standard)';
+  const ctaText = searchParams.get('ctaText') || '';
+  const ctaLink = searchParams.get('ctaLink') || '';
+  const secondaryKeywords = searchParams.get('keywords') || '';
   
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
@@ -133,10 +138,12 @@ function ArticlePreviewContent() {
         content: mdxContent,
         description: `Deep-dive guide on ${topic} optimized for AI visibility.`,
         category: cluster,
-        reading_time: "15 min read",
+        reading_time: wordCount.includes('1,000') ? '5 min read' : wordCount.includes('4,000') ? '20 min read' : '15 min read',
         workspace_id: 'workspace-1',
         published_at: new Date().toISOString(),
-        visibility_score: 85 + Math.floor(Math.random() * 10)
+        visibility_score: 85 + Math.floor(Math.random() * 10),
+        cta_text: ctaText || null,
+        cta_link: ctaLink || null,
       };
 
       // 3. PUSH TO SUPABASE
@@ -168,7 +175,12 @@ function ArticlePreviewContent() {
             topic,
             persona,
             intent,
-            cluster_type: cluster
+            cluster_type: cluster,
+            tone,
+            wordCount,
+            ctaText,
+            ctaLink,
+            secondaryKeywords,
           }),
           headers: { 'Content-Type': 'application/json' }
         });

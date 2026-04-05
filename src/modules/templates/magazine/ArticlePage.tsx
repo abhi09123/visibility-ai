@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, Clock, Share2 } from 'lucide-react';
 import type { TemplateArticlePageProps } from '@/modules/templates/shared/types';
+import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
 import MagazineLayout from './Layout';
 
 export default function MagazineArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
@@ -80,9 +81,7 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
       {/* Article Body — Centered, no sidebar, immersive */}
       <article className="max-w-3xl mx-auto pb-40">
         <div className="prose prose-zinc lg:prose-lg prose-h2:text-3xl prose-h2:font-bold prose-p:text-zinc-600 prose-p:leading-relaxed max-w-none">
-          <div className="whitespace-pre-wrap text-zinc-700 leading-relaxed text-lg">
-            {article.content.split('---').pop()?.trim()}
-          </div>
+          <ArticleRenderer content={article.content} workspace={workspace} article={article} />
         </div>
 
         {/* Article Footer */}

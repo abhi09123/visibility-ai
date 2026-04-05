@@ -53,6 +53,9 @@ export default function BrandingHub() {
   const [brandColor, setBrandColor] = useState('#FF6600');
   const [headerColor, setHeaderColor] = useState('#ffffff');
   const [headerLinkColor, setHeaderLinkColor] = useState('#71717a');
+  const [headerCtaText, setHeaderCtaText] = useState('Get Started');
+  const [headerCtaUrl, setHeaderCtaUrl] = useState('#');
+  const [headerCtaColor, setHeaderCtaColor] = useState('#18181b');
   const [footerColor, setFooterColor] = useState('#09090b');
   const [footerLinkColor, setFooterLinkColor] = useState('#a1a1aa');
   const [brandName, setBrandName] = useState('Visibility AI Agency');
@@ -75,6 +78,9 @@ export default function BrandingHub() {
         setBrandColor(data.brand_color || '#FF6600');
         setHeaderColor(data.header_color || '#ffffff');
         setHeaderLinkColor(data.header_link_color || '#71717a');
+        setHeaderCtaText(data.header_cta_text || 'Get Started');
+        setHeaderCtaUrl(data.header_cta_url || '#');
+        setHeaderCtaColor(data.header_cta_color || '#18181b');
         setFooterColor(data.footer_color || '#09090b');
         setFooterLinkColor(data.footer_link_color || '#a1a1aa');
         setBrandName(data.brand_name || 'Visibility AI Agency');
@@ -99,6 +105,9 @@ export default function BrandingHub() {
         brand_color: brandColor,
         header_color: headerColor,
         header_link_color: headerLinkColor,
+        header_cta_text: headerCtaText,
+        header_cta_url: headerCtaUrl,
+        header_cta_color: headerCtaColor,
         footer_color: footerColor,
         footer_link_color: footerLinkColor,
         brand_name: brandName,
@@ -140,6 +149,9 @@ export default function BrandingHub() {
     brand_color: brandColor,
     header_color: headerColor,
     header_link_color: headerLinkColor,
+    header_cta_text: headerCtaText,
+    header_cta_url: headerCtaUrl,
+    header_cta_color: headerCtaColor,
     footer_color: footerColor,
     footer_link_color: footerLinkColor,
     brand_name: brandName,
@@ -327,6 +339,29 @@ export default function BrandingHub() {
 
             <FieldLabel>Header Link Color</FieldLabel>
             <ColorPicker value={headerLinkColor} onChange={setHeaderLinkColor} />
+          </Section>
+
+          {/* Header CTA Button */}
+          <Section label="Header CTA Button">
+            <FieldLabel>Button Text</FieldLabel>
+            <input
+              type="text"
+              value={headerCtaText}
+              onChange={(e) => setHeaderCtaText(e.target.value)}
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-orange-500/50 transition-colors"
+            />
+
+            <FieldLabel>Button Link</FieldLabel>
+            <input
+              type="text"
+              value={headerCtaUrl}
+              onChange={(e) => setHeaderCtaUrl(e.target.value)}
+              placeholder="https://..."
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-xs font-mono text-zinc-400 focus:outline-none focus:border-orange-500/50 transition-colors"
+            />
+
+            <FieldLabel>Button Color</FieldLabel>
+            <ColorPicker value={headerCtaColor} onChange={setHeaderCtaColor} />
           </Section>
 
           {/* Color Presets */}

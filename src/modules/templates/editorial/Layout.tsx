@@ -89,9 +89,13 @@ export default function EditorialLayout({ workspace, children, onSearch }: Templ
                   <Search className="w-5 h-5" />
                 </button>
               )}
-              <button className="bg-zinc-900 text-white px-5 py-2.5 rounded-full text-xs font-bold hover:bg-[var(--brand-primary)] transition-all shadow-lg shadow-zinc-900/10">
-                Get Started
-              </button>
+              <Link
+                href={workspace.header_cta_url || '#'}
+                className="text-white px-5 py-2.5 rounded-full text-xs font-bold transition-all shadow-lg hover:opacity-90"
+                style={{ backgroundColor: workspace.header_cta_color || '#18181b' }}
+              >
+                {workspace.header_cta_text || 'Get Started'}
+              </Link>
             </nav>
           )}
 

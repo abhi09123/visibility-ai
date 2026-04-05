@@ -6,22 +6,45 @@ export interface GenerateArticleOptions {
   persona?: string;
   intent?: string;
   cluster_type?: string;
+  tone?: string;
+  word_count?: string;
+  brand_name?: string;
+  brand_domain?: string;
+  secondary_keywords?: string;
+  cta_text?: string;
+  cta_link?: string;
 }
 
-export async function generateArticle({ 
-  topic, 
-  apiKey, 
-  persona = "Intermediate", 
-  intent = "Informational", 
-  cluster_type = "Pillar Page" 
+export async function generateArticle({
+  topic,
+  apiKey,
+  persona = "Intermediate",
+  intent = "Informational",
+  cluster_type = "Pillar Page",
+  tone = "Professional",
+  word_count = "~2,500 (Standard)",
+  brand_name = "Visibility AI",
+  brand_domain = "visibility-ai.com",
+  secondary_keywords = "",
+  cta_text = "Get Started",
+  cta_link = "#",
 }: GenerateArticleOptions) {
-  
-  // 1. Dynamic Variable Injection
+
+  // Parse word count to a number for the prompt
+  const wcNum = word_count.includes("1,000") ? "1,000" : word_count.includes("4,000") ? "4,000" : "2,500";
+
   const prompt = ARTICLE_WRITER_PROMPT
     .replace(/{{keyword}}/g, topic)
     .replace(/{{persona}}/g, persona)
     .replace(/{{intent}}/g, intent)
     .replace(/{{cluster_type}}/g, cluster_type)
+    .replace(/{{tone}}/g, tone)
+    .replace(/{{word_count}}/g, wcNum)
+    .replace(/{{brand_name}}/g, brand_name)
+    .replace(/{{brand_domain}}/g, brand_domain)
+    .replace(/{{secondary_keywords}}/g, secondary_keywords || "None provided — derive LSI keywords from topic")
+    .replace(/{{cta_text}}/g, cta_text || "Get Started")
+    .replace(/{{cta_link}}/g, cta_link || "#")
     .replace(/{{slug}}/g, topic.toLowerCase().replace(/[^a-z0-9]+/g, '-'))
     .replace(/CURRENT_DATE/g, new Date().toISOString().split('T')[0])
     .replace(/NEXT_REVIEW_DATE/g, new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
@@ -35,13 +58,8 @@ export async function generateArticle({
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'anthropic/claude-3.5-sonnet', // Upgraded to latest sonnet
-      messages: [
-        {
-          role: 'user',
-          content: prompt,
-        }
-      ],
+      model: 'anthropic/claude-3.5-sonnet',
+      messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: 8192,
     }),
