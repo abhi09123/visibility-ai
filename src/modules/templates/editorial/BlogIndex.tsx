@@ -1,19 +1,31 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Clock, Rocket } from 'lucide-react';
 import type { TemplateBlogIndexProps, Article } from '@/modules/templates/shared/types';
 import EditorialLayout from './Layout';
 
 export default function EditorialBlogIndex({ workspace, articles, workspaceId }: TemplateBlogIndexProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    if (!searchQuery.trim()) return articles;
+    const q = searchQuery.toLowerCase();
+    return articles.filter((a: Article) =>
+      a.title.toLowerCase().includes(q) ||
+      a.description.toLowerCase().includes(q) ||
+      a.category.toLowerCase().includes(q)
+    );
+  }, [articles, searchQuery]);
+
   return (
-    <EditorialLayout workspace={workspace}>
+    <EditorialLayout workspace={workspace} onSearch={setSearchQuery}>
       <div className="space-y-20">
 
         {/* Featured Hero — Full-width card for latest article */}
-        {articles.length > 0 ? (
-          <section className="relative group overflow-hidden rounded-[2.5rem] bg-zinc-900 aspect-[21/9] flex items-end p-12 text-white">
+        {filtered.length > 0 ? (
+          <section className="relative group overflow-hidden rounded-2xl sm:rounded-[2.5rem] bg-zinc-900 aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] flex items-end p-6 sm:p-10 lg:p-12 text-white">
             <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 to-transparent z-10" />
             <div className="relative z-20 max-w-2xl space-y-4">
               <span
@@ -22,22 +34,22 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
               >
                 Featured Insight
               </span>
-              <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
-                {articles[0].title}
+              <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight">
+                {filtered[0].title}
               </h1>
-              <p className="text-zinc-400 text-lg line-clamp-2 leading-relaxed">
-                {articles[0].description}
+              <p className="text-zinc-400 text-base sm:text-lg line-clamp-2 leading-relaxed hidden sm:block">
+                {filtered[0].description}
               </p>
-              <div className="pt-4 flex items-center gap-6">
+              <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
                 <Link
-                  href={`/pub/${workspaceId}/${articles[0].slug}`}
+                  href={`/pub/${workspaceId}/${filtered[0].slug}`}
                   className="bg-white text-black px-8 py-3 rounded-full text-sm font-black hover:opacity-90 transition-all active:scale-95"
                 >
                   Read the Guide
                 </Link>
                 <div className="flex items-center gap-2 text-xs font-bold text-zinc-400">
                   <Clock className="w-4 h-4" />
-                  <span>{articles[0].reading_time}</span>
+                  <span>{filtered[0].reading_time}</span>
                 </div>
               </div>
             </div>
@@ -51,9 +63,9 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
         )}
 
         {/* Category Bar */}
-        {articles.length > 0 && (
-          <div className="flex items-center gap-10 border-b border-zinc-100 pb-8">
-            {['All', ...new Set(articles.map((a: Article) => a.category))].map((cat: string, i: number) => (
+        {filtered.length > 0 && (
+          <div className="flex items-center gap-4 sm:gap-10 border-b border-zinc-100 pb-8 overflow-x-auto">
+            {['All', ...new Set(filtered.map((a: Article) => a.category))].map((cat: string, i: number) => (
               <span
                 key={cat}
                 className={
@@ -70,7 +82,7 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
 
         {/* Article Grid — Vertical cards with thumbnail placeholders */}
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 pb-20">
-          {articles.map((article: Article) => (
+          {filtered.map((article: Article) => (
             <Link key={article.id} href={`/pub/${workspaceId}/${article.slug}`} className="group">
               <div className="aspect-[16/10] bg-zinc-100 rounded-[2rem] overflow-hidden mb-6 relative">
                 <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" />

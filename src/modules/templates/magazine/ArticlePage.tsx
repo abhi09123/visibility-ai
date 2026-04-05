@@ -27,11 +27,11 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
       />
 
       {/* Full-bleed Hero Banner */}
-      <div className="-mx-6 -mt-12 mb-16">
-        <div className="relative bg-zinc-900 aspect-[21/7] flex items-end overflow-hidden">
+      <div className="-mx-6 -mt-12 mb-8 sm:mb-16">
+        <div className="relative bg-zinc-900 aspect-[4/3] sm:aspect-[16/7] lg:aspect-[21/7] flex items-end overflow-hidden">
           <div className="absolute inset-0 bg-zinc-800" />
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-zinc-900 to-transparent z-10" />
-          <div className="relative z-20 max-w-4xl mx-auto px-6 pb-16 w-full space-y-4">
+          <div className="relative z-20 max-w-4xl mx-auto px-6 pb-8 sm:pb-16 w-full space-y-3 sm:space-y-4">
             <Link
               href={`/pub/${workspaceId}`}
               className="flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-white transition-colors mb-6"
@@ -45,12 +45,12 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
             >
               {article.category}
             </span>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white leading-[1.1]">
+            <h1 className="text-2xl sm:text-4xl md:text-6xl font-bold tracking-tight text-white leading-[1.1]">
               {article.title}
             </h1>
-            <p className="text-lg text-zinc-400 max-w-2xl leading-relaxed">{article.description}</p>
+            <p className="text-base sm:text-lg text-zinc-400 max-w-2xl leading-relaxed hidden sm:block">{article.description}</p>
 
-            <div className="flex items-center gap-8 pt-6">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-8 pt-4 sm:pt-6">
               <div className="flex items-center gap-3">
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm"
@@ -69,7 +69,7 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
                 <Clock className="w-3.5 h-3.5" />
                 {article.reading_time}
               </div>
-              <button className="ml-auto p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white">
+              <button className="sm:ml-auto p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white hidden sm:block">
                 <Share2 className="w-4 h-4" />
               </button>
             </div>

@@ -1,11 +1,30 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Menu, Mail } from 'lucide-react';
+import { Search, Menu, Mail, X } from 'lucide-react';
 import type { TemplateLayoutProps, MenuItem } from '@/modules/templates/shared/types';
 
-export default function MagazineLayout({ workspace, children }: TemplateLayoutProps) {
+export default function MagazineLayout({ workspace, children, onSearch }: TemplateLayoutProps) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchOpen && inputRef.current) inputRef.current.focus();
+  }, [searchOpen]);
+
+  const handleChange = (val: string) => {
+    setQuery(val);
+    onSearch?.(val);
+  };
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setQuery('');
+    onSearch?.('');
+  };
+
   const style = {
     '--brand-primary': workspace.brand_color,
     '--header-bg': workspace.header_color,
@@ -17,13 +36,12 @@ export default function MagazineLayout({ workspace, children }: TemplateLayoutPr
   return (
     <div style={style} className="min-h-screen bg-zinc-50 text-zinc-900 selection:bg-[var(--brand-primary)] selection:text-white">
 
-      {/* Header — Pill-style nav, left logo, modern geometric */}
       <header
         className="sticky top-0 z-50 backdrop-blur-xl border-b border-zinc-200/60"
         style={{ backgroundColor: 'var(--header-bg)' }}
       >
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="#" className="flex items-center gap-2.5">
+          <Link href="#" className="flex items-center gap-2.5 shrink-0">
             {workspace.logo_url ? (
               <img src={workspace.logo_url} alt={workspace.brand_name} className="h-7 w-auto" />
             ) : (
@@ -34,44 +52,72 @@ export default function MagazineLayout({ workspace, children }: TemplateLayoutPr
                 {workspace.brand_name.charAt(0)}
               </div>
             )}
-            <span className="font-bold text-lg tracking-tight">{workspace.brand_name}</span>
+            {!searchOpen && (
+              <span className="font-bold text-lg tracking-tight">{workspace.brand_name}</span>
+            )}
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1">
-            {workspace.menu_config.map((item: MenuItem, i: number) => (
-              <Link
-                key={i}
-                href={item.href}
-                className="text-sm font-medium hover:text-zinc-900 hover:bg-zinc-100 px-4 py-2 rounded-full transition-all"
-                style={{ color: 'var(--header-link)' }}
+          {searchOpen ? (
+            <div className="flex-1 mx-4 flex items-center gap-3 bg-zinc-100 rounded-full px-4 py-2 max-w-lg">
+              <Search className="w-4 h-4 text-zinc-400 shrink-0" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => handleChange(e.target.value)}
+                onKeyDown={(e) => e.key === 'Escape' && closeSearch()}
+                placeholder="Search articles..."
+                className="flex-1 bg-transparent text-sm text-zinc-900 focus:outline-none placeholder:text-zinc-400"
+              />
+              <button onClick={closeSearch} className="p-1 text-zinc-400 hover:text-zinc-900 transition-colors">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <nav className="hidden md:flex items-center gap-1">
+              {workspace.menu_config.map((item: MenuItem, i: number) => (
+                <Link
+                  key={i}
+                  href={item.href}
+                  className="text-sm font-medium hover:text-zinc-900 hover:bg-zinc-100 px-4 py-2 rounded-full transition-all"
+                  style={{ color: 'var(--header-link)' }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <div className="w-px h-5 bg-zinc-200 mx-2" />
+              {onSearch && (
+                <button onClick={() => setSearchOpen(true)} className="p-2 text-zinc-400 hover:text-zinc-900 rounded-full hover:bg-zinc-100 transition-all">
+                  <Search className="w-4 h-4" />
+                </button>
+              )}
+              <button
+                className="ml-2 text-white px-5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:shadow-lg"
+                style={{ backgroundColor: workspace.brand_color }}
               >
-                {item.label}
-              </Link>
-            ))}
-            <div className="w-px h-5 bg-zinc-200 mx-2" />
-            <button className="p-2 text-zinc-400 hover:text-zinc-900 rounded-full hover:bg-zinc-100 transition-all">
-              <Search className="w-4 h-4" />
-            </button>
-            <button
-              className="ml-2 text-white px-5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:shadow-lg"
-              style={{ backgroundColor: workspace.brand_color }}
-            >
-              Subscribe
-            </button>
-          </nav>
+                Subscribe
+              </button>
+            </nav>
+          )}
 
-          <button className="md:hidden p-2">
-            <Menu className="w-5 h-5" />
-          </button>
+          {!searchOpen && (
+            <div className="flex md:hidden items-center gap-1">
+              {onSearch && (
+                <button onClick={() => setSearchOpen(true)} className="p-2 text-zinc-400">
+                  <Search className="w-4 h-4" />
+                </button>
+              )}
+              <button className="p-2">
+                <Menu className="w-5 h-5" />
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
-      {/* Content */}
       <main className="max-w-7xl mx-auto px-6 py-12">{children}</main>
 
-      {/* Footer — 2-column with newsletter CTA */}
       <footer className="text-white mt-20" style={{ backgroundColor: 'var(--footer-bg)' }}>
-        {/* Newsletter Band */}
         <div className="border-b border-white/10">
           <div className="max-w-7xl mx-auto px-6 py-16 flex flex-col md:flex-row items-center justify-between gap-8">
             <div>
@@ -94,7 +140,6 @@ export default function MagazineLayout({ workspace, children }: TemplateLayoutPr
             </div>
           </div>
         </div>
-
         <div className="max-w-7xl mx-auto px-6 py-12 flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="flex items-center gap-3">
             <div
@@ -105,7 +150,6 @@ export default function MagazineLayout({ workspace, children }: TemplateLayoutPr
             </div>
             <span className="font-bold text-sm">{workspace.brand_name}</span>
           </div>
-
           <div className="flex items-center gap-6">
             {workspace.footer_config.map((item: MenuItem, i: number) => (
               <Link key={i} href={item.href} className="text-xs hover:text-white transition-colors" style={{ color: 'var(--footer-link)' }}>
@@ -113,7 +157,6 @@ export default function MagazineLayout({ workspace, children }: TemplateLayoutPr
               </Link>
             ))}
           </div>
-
           <p className="text-xs text-zinc-600">
             © {new Date().getFullYear()} {workspace.brand_name}. Powered by <span className="text-white font-bold">Visibility AI</span>.
           </p>

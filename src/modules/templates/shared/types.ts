@@ -46,6 +46,8 @@ export type TemplateId = 'editorial' | 'magazine' | 'minimal';
 export interface TemplateLayoutProps {
   workspace: WorkspaceConfig;
   children: React.ReactNode;
+  onSearch?: (query: string) => void;
+  showSearch?: boolean;
 }
 
 export interface TemplateBlogIndexProps {

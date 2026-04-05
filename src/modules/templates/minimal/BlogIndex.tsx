@@ -1,14 +1,26 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Rocket } from 'lucide-react';
 import type { TemplateBlogIndexProps, Article } from '@/modules/templates/shared/types';
 import MinimalLayout from './Layout';
 
 export default function MinimalBlogIndex({ workspace, articles, workspaceId }: TemplateBlogIndexProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    if (!searchQuery.trim()) return articles;
+    const q = searchQuery.toLowerCase();
+    return articles.filter((a: Article) =>
+      a.title.toLowerCase().includes(q) ||
+      a.description.toLowerCase().includes(q) ||
+      a.category.toLowerCase().includes(q)
+    );
+  }, [articles, searchQuery]);
+
   return (
-    <MinimalLayout workspace={workspace}>
+    <MinimalLayout workspace={workspace} onSearch={setSearchQuery}>
       <div className="space-y-16">
 
         {/* Page Header — Simple text */}
@@ -18,15 +30,15 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId }: T
         </div>
 
         {/* Article List — Text-only rows, no images */}
-        {articles.length > 0 ? (
+        {filtered.length > 0 ? (
           <div className="divide-y divide-zinc-100">
-            {articles.map((article: Article) => (
+            {filtered.map((article: Article) => (
               <Link
                 key={article.id}
                 href={`/pub/${workspaceId}/${article.slug}`}
                 className="block py-10 group"
               >
-                <div className="flex items-center gap-3 text-xs text-zinc-400 mb-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-zinc-400 mb-3">
                   <span className="font-medium" style={{ color: workspace.brand_color }}>
                     {article.category}
                   </span>
@@ -35,7 +47,7 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId }: T
                   <span className="w-1 h-1 bg-zinc-300 rounded-full" />
                   <span>{article.reading_time}</span>
                 </div>
-                <h2 className="text-2xl font-bold text-zinc-900 tracking-tight group-hover:text-[var(--brand-primary)] transition-colors leading-snug">
+                <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight group-hover:text-[var(--brand-primary)] transition-colors leading-snug">
                   {article.title}
                 </h2>
                 <p className="text-base text-zinc-500 mt-3 leading-relaxed line-clamp-2">

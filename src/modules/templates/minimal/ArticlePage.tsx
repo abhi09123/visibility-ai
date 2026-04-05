@@ -37,7 +37,7 @@ export default function MinimalArticlePage({ workspace, article, workspaceId }: 
 
         {/* Article Header — Clean, typographic */}
         <header className="mb-16 space-y-6">
-          <div className="flex items-center gap-3 text-xs text-zinc-400">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-zinc-400">
             <span className="font-medium" style={{ color: workspace.brand_color }}>
               {article.category}
             </span>
@@ -49,7 +49,7 @@ export default function MinimalArticlePage({ workspace, article, workspaceId }: 
             <span>{article.reading_time}</span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-zinc-900 leading-[1.15]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-zinc-900 leading-[1.15]">
             {article.title}
           </h1>
 

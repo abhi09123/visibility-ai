@@ -1,25 +1,37 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Clock, Rocket } from 'lucide-react';
 import type { TemplateBlogIndexProps, Article } from '@/modules/templates/shared/types';
 import MagazineLayout from './Layout';
 
 export default function MagazineBlogIndex({ workspace, articles, workspaceId }: TemplateBlogIndexProps) {
-  const featured = articles[0];
-  const secondary = articles.slice(1, 3);
-  const rest = articles.slice(3);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    if (!searchQuery.trim()) return articles;
+    const q = searchQuery.toLowerCase();
+    return articles.filter((a: Article) =>
+      a.title.toLowerCase().includes(q) ||
+      a.description.toLowerCase().includes(q) ||
+      a.category.toLowerCase().includes(q)
+    );
+  }, [articles, searchQuery]);
+
+  const featured = filtered[0];
+  const secondary = filtered.slice(1, 3);
+  const rest = filtered.slice(3);
 
   return (
-    <MagazineLayout workspace={workspace}>
+    <MagazineLayout workspace={workspace} onSearch={setSearchQuery}>
       <div className="space-y-16">
 
         {/* Hero Grid — Large left + 2 stacked right */}
-        {articles.length > 0 ? (
+        {filtered.length > 0 ? (
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Primary Feature */}
-            <Link href={`/pub/${workspaceId}/${featured.slug}`} className="group relative overflow-hidden rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-10 text-white">
+            <Link href={`/pub/${workspaceId}/${featured.slug}`} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-6 sm:p-10 text-white">
               <div className="absolute inset-0 bg-zinc-800 group-hover:scale-105 transition-transform duration-700" />
               <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/90 to-transparent z-10" />
               <div className="relative z-20 space-y-3">
@@ -29,8 +41,8 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
                 >
                   {featured.category}
                 </span>
-                <h2 className="text-3xl font-bold tracking-tight leading-tight">{featured.title}</h2>
-                <p className="text-zinc-400 text-sm line-clamp-2">{featured.description}</p>
+                <h2 className="text-xl sm:text-3xl font-bold tracking-tight leading-tight">{featured.title}</h2>
+                <p className="text-zinc-400 text-sm line-clamp-2 hidden sm:block">{featured.description}</p>
                 <div className="flex items-center gap-4 pt-2 text-xs text-zinc-500">
                   <Clock className="w-3.5 h-3.5" />
                   <span>{featured.reading_time}</span>
@@ -44,12 +56,12 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
                 <Link
                   key={article.id}
                   href={`/pub/${workspaceId}/${article.slug}`}
-                  className="group relative overflow-hidden rounded-3xl bg-zinc-200 flex items-end p-8 text-zinc-900"
+                  className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-200 flex items-end p-5 sm:p-8 text-zinc-900"
                 >
                   <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" />
                   <div className="relative z-10 space-y-2">
                     <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500">{article.category}</span>
-                    <h3 className="text-xl font-bold tracking-tight leading-snug group-hover:text-[var(--brand-primary)] transition-colors">
+                    <h3 className="text-base sm:text-xl font-bold tracking-tight leading-snug group-hover:text-[var(--brand-primary)] transition-colors">
                       {article.title}
                     </h3>
                     <div className="flex items-center gap-3 text-xs text-zinc-500">
