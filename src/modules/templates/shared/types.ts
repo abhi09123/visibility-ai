@@ -9,6 +9,9 @@ export interface WorkspaceConfig {
   brand_name: string;
   brand_color: string;
   header_color: string;
+  header_link_color: string;
+  footer_color: string;
+  footer_link_color: string;
   logo_url: string | null;
   font_family: string;
   motto: string;

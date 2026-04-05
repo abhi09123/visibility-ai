@@ -9,6 +9,9 @@ export default function MagazineLayout({ workspace, children }: TemplateLayoutPr
   const style = {
     '--brand-primary': workspace.brand_color,
     '--header-bg': workspace.header_color,
+    '--header-link': workspace.header_link_color || '#52525b',
+    '--footer-bg': workspace.footer_color || '#18181b',
+    '--footer-link': workspace.footer_link_color || '#a1a1aa',
   } as React.CSSProperties;
 
   return (
@@ -39,7 +42,8 @@ export default function MagazineLayout({ workspace, children }: TemplateLayoutPr
               <Link
                 key={i}
                 href={item.href}
-                className="text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 px-4 py-2 rounded-full transition-all"
+                className="text-sm font-medium hover:text-zinc-900 hover:bg-zinc-100 px-4 py-2 rounded-full transition-all"
+                style={{ color: 'var(--header-link)' }}
               >
                 {item.label}
               </Link>
@@ -66,7 +70,7 @@ export default function MagazineLayout({ workspace, children }: TemplateLayoutPr
       <main className="max-w-7xl mx-auto px-6 py-12">{children}</main>
 
       {/* Footer — 2-column with newsletter CTA */}
-      <footer className="bg-zinc-900 text-white mt-20">
+      <footer className="text-white mt-20" style={{ backgroundColor: 'var(--footer-bg)' }}>
         {/* Newsletter Band */}
         <div className="border-b border-white/10">
           <div className="max-w-7xl mx-auto px-6 py-16 flex flex-col md:flex-row items-center justify-between gap-8">
@@ -104,7 +108,7 @@ export default function MagazineLayout({ workspace, children }: TemplateLayoutPr
 
           <div className="flex items-center gap-6">
             {workspace.footer_config.map((item: MenuItem, i: number) => (
-              <Link key={i} href={item.href} className="text-xs text-zinc-500 hover:text-white transition-colors">
+              <Link key={i} href={item.href} className="text-xs hover:text-white transition-colors" style={{ color: 'var(--footer-link)' }}>
                 {item.label}
               </Link>
             ))}

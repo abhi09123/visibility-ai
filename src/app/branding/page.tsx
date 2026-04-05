@@ -52,6 +52,9 @@ export default function BrandingHub() {
   const [templateId, setTemplateId] = useState<TemplateId>('editorial');
   const [brandColor, setBrandColor] = useState('#FF6600');
   const [headerColor, setHeaderColor] = useState('#ffffff');
+  const [headerLinkColor, setHeaderLinkColor] = useState('#71717a');
+  const [footerColor, setFooterColor] = useState('#09090b');
+  const [footerLinkColor, setFooterLinkColor] = useState('#a1a1aa');
   const [brandName, setBrandName] = useState('Visibility AI Agency');
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>(DEFAULT_MENU);
@@ -71,6 +74,9 @@ export default function BrandingHub() {
         if (data.template_id) setTemplateId(data.template_id);
         setBrandColor(data.brand_color || '#FF6600');
         setHeaderColor(data.header_color || '#ffffff');
+        setHeaderLinkColor(data.header_link_color || '#71717a');
+        setFooterColor(data.footer_color || '#09090b');
+        setFooterLinkColor(data.footer_link_color || '#a1a1aa');
         setBrandName(data.brand_name || 'Visibility AI Agency');
         setLogoPreview(data.logo_url);
         if (data.menu_config) setMenuItems(data.menu_config);
@@ -92,6 +98,9 @@ export default function BrandingHub() {
         template_id: templateId,
         brand_color: brandColor,
         header_color: headerColor,
+        header_link_color: headerLinkColor,
+        footer_color: footerColor,
+        footer_link_color: footerLinkColor,
         brand_name: brandName,
         logo_url: logoPreview,
         menu_config: menuItems,
@@ -130,6 +139,9 @@ export default function BrandingHub() {
     template_id: templateId,
     brand_color: brandColor,
     header_color: headerColor,
+    header_link_color: headerLinkColor,
+    footer_color: footerColor,
+    footer_link_color: footerLinkColor,
     brand_name: brandName,
     logo_url: logoPreview,
     font_family: 'inter',
@@ -312,6 +324,9 @@ export default function BrandingHub() {
 
             <FieldLabel>Header Background</FieldLabel>
             <ColorPicker value={headerColor} onChange={setHeaderColor} />
+
+            <FieldLabel>Header Link Color</FieldLabel>
+            <ColorPicker value={headerLinkColor} onChange={setHeaderLinkColor} />
           </Section>
 
           {/* Color Presets */}
@@ -370,6 +385,12 @@ export default function BrandingHub() {
 
           {/* Footer */}
           <Section label="Footer">
+            <FieldLabel>Footer Background</FieldLabel>
+            <ColorPicker value={footerColor} onChange={setFooterColor} />
+
+            <FieldLabel>Footer Link Color</FieldLabel>
+            <ColorPicker value={footerLinkColor} onChange={setFooterLinkColor} />
+
             <FieldLabel>Footer Text</FieldLabel>
             <textarea
               value={footerText}

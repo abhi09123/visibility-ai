@@ -29,6 +29,9 @@ export default function PreviewTemplatesPage() {
   // Live-editable brand overrides
   const [brandColor, setBrandColor] = useState(MOCK_WORKSPACE.brand_color);
   const [headerColor, setHeaderColor] = useState(MOCK_WORKSPACE.header_color);
+  const [headerLinkColor, setHeaderLinkColor] = useState(MOCK_WORKSPACE.header_link_color);
+  const [footerColor, setFooterColor] = useState(MOCK_WORKSPACE.footer_color);
+  const [footerLinkColor, setFooterLinkColor] = useState(MOCK_WORKSPACE.footer_link_color);
   const [brandName, setBrandName] = useState(MOCK_WORKSPACE.brand_name);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([...MOCK_WORKSPACE.menu_config]);
   const [footerText, setFooterText] = useState(MOCK_WORKSPACE.footer_text);
@@ -39,6 +42,9 @@ export default function PreviewTemplatesPage() {
     template_id: templateId,
     brand_color: brandColor,
     header_color: headerColor,
+    header_link_color: headerLinkColor,
+    footer_color: footerColor,
+    footer_link_color: footerLinkColor,
     brand_name: brandName,
     menu_config: menuItems,
     footer_text: footerText,
@@ -200,6 +206,9 @@ export default function PreviewTemplatesPage() {
 
               <FieldLabel>Header Background</FieldLabel>
               <ColorPicker value={headerColor} onChange={setHeaderColor} />
+
+              <FieldLabel>Header Link Color</FieldLabel>
+              <ColorPicker value={headerLinkColor} onChange={setHeaderLinkColor} />
             </Section>
 
             {/* Color Presets */}
@@ -264,6 +273,12 @@ export default function PreviewTemplatesPage() {
 
             {/* Footer */}
             <Section label="Footer">
+              <FieldLabel>Footer Background</FieldLabel>
+              <ColorPicker value={footerColor} onChange={setFooterColor} />
+
+              <FieldLabel>Footer Link Color</FieldLabel>
+              <ColorPicker value={footerLinkColor} onChange={setFooterLinkColor} />
+
               <FieldLabel>Footer Text</FieldLabel>
               <textarea
                 value={footerText}

@@ -9,6 +9,9 @@ export default function EditorialLayout({ workspace, children }: TemplateLayoutP
   const style = {
     '--brand-primary': workspace.brand_color,
     '--header-bg': workspace.header_color,
+    '--header-link': workspace.header_link_color || '#71717a',
+    '--footer-bg': workspace.footer_color || '#09090b',
+    '--footer-link': workspace.footer_link_color || '#a1a1aa',
   } as React.CSSProperties;
 
   return (
@@ -36,7 +39,8 @@ export default function EditorialLayout({ workspace, children }: TemplateLayoutP
               <Link
                 key={i}
                 href={item.href}
-                className="text-sm font-bold text-zinc-500 hover:text-[var(--brand-primary)] transition-colors relative after:absolute after:bottom-[-2px] after:left-0 after:w-0 after:h-[2px] after:bg-[var(--brand-primary)] hover:after:w-full after:transition-all"
+                className="text-sm font-bold hover:text-[var(--brand-primary)] transition-colors relative after:absolute after:bottom-[-2px] after:left-0 after:w-0 after:h-[2px] after:bg-[var(--brand-primary)] hover:after:w-full after:transition-all"
+                style={{ color: 'var(--header-link)' }}
               >
                 {item.label}
               </Link>
@@ -60,7 +64,7 @@ export default function EditorialLayout({ workspace, children }: TemplateLayoutP
       <main className="max-w-7xl mx-auto px-6 py-16">{children}</main>
 
       {/* Footer — Rich 4-column editorial footer */}
-      <footer className="bg-zinc-950 text-white pt-24 pb-12 mt-20">
+      <footer className="text-white pt-24 pb-12 mt-20" style={{ backgroundColor: 'var(--footer-bg)' }}>
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-16 mb-20 border-b border-white/5 pb-20">
             <div className="md:col-span-5 space-y-6">
@@ -87,7 +91,7 @@ export default function EditorialLayout({ workspace, children }: TemplateLayoutP
               <ul className="space-y-4">
                 {workspace.menu_config.map((item: MenuItem, i: number) => (
                   <li key={i}>
-                    <Link href={item.href} className="text-sm text-zinc-500 hover:text-white transition-colors">{item.label}</Link>
+                    <Link href={item.href} className="text-sm hover:text-white transition-colors" style={{ color: 'var(--footer-link)' }}>{item.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -98,7 +102,7 @@ export default function EditorialLayout({ workspace, children }: TemplateLayoutP
               <ul className="space-y-4">
                 {workspace.footer_config.map((item: MenuItem, i: number) => (
                   <li key={i}>
-                    <Link href={item.href} className="text-sm text-zinc-500 hover:text-white transition-colors">{item.label}</Link>
+                    <Link href={item.href} className="text-sm hover:text-white transition-colors" style={{ color: 'var(--footer-link)' }}>{item.label}</Link>
                   </li>
                 ))}
               </ul>

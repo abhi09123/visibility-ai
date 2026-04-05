@@ -7,6 +7,9 @@ import type { TemplateLayoutProps, MenuItem } from '@/modules/templates/shared/t
 export default function MinimalLayout({ workspace, children }: TemplateLayoutProps) {
   const style = {
     '--brand-primary': workspace.brand_color,
+    '--header-link': workspace.header_link_color || '#71717a',
+    '--footer-bg': workspace.footer_color || '#ffffff',
+    '--footer-link': workspace.footer_link_color || '#a1a1aa',
   } as React.CSSProperties;
 
   return (
@@ -28,7 +31,8 @@ export default function MinimalLayout({ workspace, children }: TemplateLayoutPro
               <Link
                 key={i}
                 href={item.href}
-                className="text-sm text-zinc-500 hover:text-zinc-900 transition-colors"
+                className="text-sm hover:text-zinc-900 transition-colors"
+                style={{ color: 'var(--header-link)' }}
               >
                 {item.label}
               </Link>
@@ -41,14 +45,14 @@ export default function MinimalLayout({ workspace, children }: TemplateLayoutPro
       <main className="max-w-3xl mx-auto px-6 py-16">{children}</main>
 
       {/* Footer — Single line, minimal */}
-      <footer className="border-t border-zinc-100">
+      <footer className="border-t border-zinc-100" style={{ backgroundColor: 'var(--footer-bg)' }}>
         <div className="max-w-3xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-zinc-400">
             © {new Date().getFullYear()} {workspace.brand_name}
           </p>
           <div className="flex items-center gap-6">
             {workspace.footer_config.map((item: MenuItem, i: number) => (
-              <Link key={i} href={item.href} className="text-xs text-zinc-400 hover:text-zinc-900 transition-colors">
+              <Link key={i} href={item.href} className="text-xs hover:text-zinc-900 transition-colors" style={{ color: 'var(--footer-link)' }}>
                 {item.label}
               </Link>
             ))}

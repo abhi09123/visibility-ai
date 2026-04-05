@@ -135,7 +135,8 @@ function ArticlePreviewContent() {
         category: cluster,
         reading_time: "15 min read",
         workspace_id: 'workspace-1',
-        visibility_score: 85 + Math.floor(Math.random() * 10) // Mock high visibility score
+        published_at: new Date().toISOString(),
+        visibility_score: 85 + Math.floor(Math.random() * 10)
       };
 
       // 3. PUSH TO SUPABASE
