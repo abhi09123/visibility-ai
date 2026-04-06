@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "../../components/editor/editor.css";
 
 @theme {
   --color-border: hsl(var(--border));

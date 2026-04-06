@@ -25,6 +25,7 @@ import {
   type MDXEditorMethods,
 } from '@mdxeditor/editor';
 import '@mdxeditor/editor/style.css';
+import './editor.css';
 
 interface ArticleEditorProps {
   markdown: string;
