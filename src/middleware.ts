@@ -83,8 +83,8 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Run middleware on all paths except static files and API routes
+  // Exclude API routes, static files, and internal Next.js paths
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico).*)',
   ],
 };
