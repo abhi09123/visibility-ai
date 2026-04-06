@@ -44,7 +44,11 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
         {filtered.length > 0 ? (
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Link href={`/pub/${workspaceId}/${featured.slug}`} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-6 sm:p-10 text-white">
-              <div className="absolute inset-0 bg-zinc-800 group-hover:scale-105 transition-transform duration-700" />
+              {featured.cover_image ? (
+                <img src={featured.cover_image} alt={featured.cover_image_alt || featured.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+              ) : (
+                <div className="absolute inset-0 bg-zinc-800 group-hover:scale-105 transition-transform duration-700" />
+              )}
               <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/90 to-transparent z-10" />
               <div className="relative z-20 space-y-3">
                 <span className="px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest" style={{ backgroundColor: workspace.brand_color }}>
@@ -62,7 +66,11 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
             <div className="grid grid-rows-2 gap-6">
               {secondary.map((article: Article) => (
                 <Link key={article.id} href={`/pub/${workspaceId}/${article.slug}`} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-200 flex items-end p-5 sm:p-8 text-zinc-900">
-                  <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" />
+                  {article.cover_image ? (
+                    <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  ) : (
+                    <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" />
+                  )}
                   <div className="relative z-10 space-y-2">
                     <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500">{article.category}</span>
                     <h3 className="text-base sm:text-xl font-bold tracking-tight leading-snug group-hover:text-[var(--brand-primary)] transition-colors">{article.title}</h3>
@@ -100,7 +108,11 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
           {visibleRest.map((article: Article) => (
             <Link key={article.id} href={`/pub/${workspaceId}/${article.slug}`} className="group bg-white rounded-2xl overflow-hidden border border-zinc-100 hover:border-zinc-300 hover:shadow-lg transition-all">
               <div className="aspect-[16/9] bg-zinc-100 relative overflow-hidden">
-                <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-500" />
+                {article.cover_image ? (
+                  <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                ) : (
+                  <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-500" />
+                )}
                 <div className="absolute top-3 left-3">
                   <span className="px-2.5 py-1 bg-white/90 backdrop-blur rounded-full text-[9px] font-bold uppercase tracking-widest text-zinc-700">{article.category}</span>
                 </div>

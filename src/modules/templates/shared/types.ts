@@ -52,6 +52,8 @@ export interface Article {
   tags?: string[];
   cluster_type?: string;
   cluster_parent_slug?: string;
+  cover_image?: string;
+  cover_image_alt?: string;
 }
 
 // Supported template identifiers

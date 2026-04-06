@@ -20,8 +20,8 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
   const author = frontmatter.author || `${workspace.brand_name} Team`;
   const publishedAt = frontmatter.publishedAt || article.published_at;
   const updatedAt = frontmatter.updatedAt || publishedAt;
-  const image = frontmatter.featuredImage?.src || '';
-  const imageAlt = frontmatter.featuredImage?.alt || title;
+  const image = frontmatter.featuredImage?.src || article.cover_image || '';
+  const imageAlt = frontmatter.featuredImage?.alt || article.cover_image_alt || title;
   const locale = workspace.locale || 'en_US';
   const twitterHandle = workspace.twitter_handle || '';
 

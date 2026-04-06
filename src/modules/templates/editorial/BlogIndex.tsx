@@ -97,7 +97,11 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
           {visible.map((article: Article) => (
             <Link key={article.id} href={`/pub/${workspaceId}/${article.slug}`} className="group">
               <div className="aspect-[16/10] bg-zinc-100 rounded-[2rem] overflow-hidden mb-6 relative">
-                <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" />
+                {article.cover_image ? (
+                  <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                ) : (
+                  <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" />
+                )}
                 <div className="absolute top-4 left-4">
                   <span className="px-3 py-1 bg-white/90 backdrop-blur rounded-full text-[9px] font-black uppercase tracking-widest text-zinc-900">
                     {article.category}

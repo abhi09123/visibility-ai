@@ -21,6 +21,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import ContentAudit from '@/modules/templates/shared/ContentAudit';
+import { generateCoverImage } from '@/modules/templates/shared/coverImage';
 
 const ArticleEditor = lazy(() => import('@/components/editor/ArticleEditor'));
 
@@ -139,6 +140,20 @@ function ArticlePreviewContent() {
         .replace(/(^-|-$)/g, '');
 
       // 2. Extracted article data
+      // Fetch workspace branding for cover image
+      const { data: wsData } = await supabase
+        .from('workspaces')
+        .select('brand_name, brand_color')
+        .eq('id', 'workspace-1')
+        .single();
+
+      const cover = generateCoverImage({
+        title: topic,
+        category: cluster,
+        brandName: wsData?.brand_name || 'Visibility AI',
+        brandColor: wsData?.brand_color || '#FF6600',
+      });
+
       const articleData = {
         title: topic,
         slug: slug,
@@ -154,6 +169,8 @@ function ArticlePreviewContent() {
         tags: tags ? tags.split(',').map((t: string) => t.trim()).filter(Boolean) : [],
         cluster_type: cluster,
         cluster_parent_slug: parentPillar || null,
+        cover_image: cover.url,
+        cover_image_alt: cover.alt,
       };
 
       // 3. PUSH TO SUPABASE
