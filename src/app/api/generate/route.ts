@@ -1,20 +1,9 @@
 import { generateArticle } from "@/lib/ai/writer";
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
 
 export async function POST(req: Request) {
   try {
-    const {
-      topic,
-      persona,
-      intent,
-      cluster_type,
-      tone,
-      wordCount,
-      secondaryKeywords,
-      ctaText,
-      ctaLink,
-    } = await req.json();
+    const body = await req.json();
 
     const apiKey = process.env.OPENROUTER_API_KEY;
 
@@ -22,48 +11,23 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "API Key not configured" }, { status: 500 });
     }
 
-    if (!topic) {
+    if (!body.topic) {
       return NextResponse.json({ success: false, error: "Topic is required" }, { status: 400 });
     }
 
-    // Fetch workspace config for brand name & domain
-    let brand_name = "Visibility AI";
-    let brand_domain = "visibility-ai.com";
-    let ws_cta_text = "Get Started";
-    let ws_cta_link = "#";
-
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    if (supabaseUrl && supabaseKey) {
-      const supabase = createClient(supabaseUrl, supabaseKey);
-      const { data } = await supabase
-        .from("workspaces")
-        .select("brand_name, domain, header_cta_text, header_cta_url")
-        .eq("id", "workspace-1")
-        .single();
-
-      if (data) {
-        brand_name = data.brand_name || brand_name;
-        brand_domain = data.domain || brand_domain;
-        ws_cta_text = data.header_cta_text || ws_cta_text;
-        ws_cta_link = data.header_cta_url || ws_cta_link;
-      }
-    }
-
     const mdx = await generateArticle({
-      topic,
+      topic: body.topic,
       apiKey,
-      persona,
-      intent,
-      cluster_type,
-      tone,
-      word_count: wordCount,
-      brand_name,
-      brand_domain,
-      secondary_keywords: secondaryKeywords,
-      cta_text: ctaText || ws_cta_text,
-      cta_link: ctaLink || ws_cta_link,
+      persona: body.persona || 'Intermediate',
+      intent: body.intent || 'Informational',
+      cluster_type: body.cluster_type || 'Pillar Page',
+      tone: body.tone || 'Professional',
+      word_count: body.wordCount || '~2,500 (Standard)',
+      brand_name: 'Visibility AI',
+      brand_domain: 'visibility-ai.com',
+      secondary_keywords: body.secondaryKeywords || '',
+      cta_text: body.ctaText || 'Get Started',
+      cta_link: body.ctaLink || '#',
     });
 
     return NextResponse.json({ success: true, mdx });
