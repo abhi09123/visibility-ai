@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import { resolveTemplate, TEMPLATE_REGISTRY, TEMPLATE_IDS } from '@/modules/templates';
 import { MOCK_ARTICLES } from '@/modules/templates/shared/mock-data';
@@ -19,6 +20,7 @@ import {
   Save,
   Upload,
   CheckCircle2,
+  ArrowLeft,
 } from 'lucide-react';
 
 type DeviceMode = 'desktop' | 'tablet' | 'mobile';
@@ -202,6 +204,13 @@ export default function BrandingHub() {
       {/* ── Top Toolbar ── */}
       <div className="shrink-0 h-14 bg-zinc-900/95 backdrop-blur-xl border-b border-white/5 flex items-center px-6 justify-between">
         <div className="flex items-center gap-4">
+          <Link
+            href="/"
+            className="p-1.5 rounded-md text-zinc-500 hover:text-white hover:bg-zinc-800 transition-all"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <div className="h-5 w-px bg-white/10" />
           <div className="flex items-center gap-2">
             <Palette className="w-4 h-4 text-orange-500" />
             <span className="text-sm font-bold tracking-tight">Branding Studio</span>
