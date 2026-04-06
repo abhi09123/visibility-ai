@@ -49,28 +49,51 @@ export async function generateArticle({
     .replace(/CURRENT_DATE/g, new Date().toISOString().split('T')[0])
     .replace(/NEXT_REVIEW_DATE/g, new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
 
-  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'HTTP-Referer': 'https://visibility.ai',
-      'X-Title': 'Visibility AI',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'anthropic/claude-sonnet-4.5',
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.7,
-      max_tokens: 8192,
-    }),
-  });
+  // Model fallback chain — tries each in order until one works
+  const MODELS = [
+    'anthropic/claude-sonnet-4.5',
+    'anthropic/claude-3.5-haiku',
+    'openai/gpt-4o',
+    'openai/gpt-4o-mini',
+    'google/gemma-2-27b-it',
+  ];
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    console.error('OpenRouter Error:', errorData);
-    throw new Error(errorData.error?.message || `API error: ${response.status}`);
+  let lastError = '';
+
+  for (const model of MODELS) {
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'HTTP-Referer': 'https://visibility.ai',
+          'X-Title': 'Visibility AI',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.7,
+          max_tokens: 8192,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        lastError = errorData.error?.message || `${model}: HTTP ${response.status}`;
+        console.warn(`Model ${model} failed: ${lastError}`);
+        continue; // Try next model
+      }
+
+      const data = await response.json();
+      console.log(`Article generated using model: ${model}`);
+      return data.choices[0].message.content;
+    } catch (err: any) {
+      lastError = `${model}: ${err.message}`;
+      console.warn(`Model ${model} error: ${err.message}`);
+      continue; // Try next model
+    }
   }
 
-  const data = await response.json();
-  return data.choices[0].message.content;
+  throw new Error(`All models failed. Last error: ${lastError}`);
 }
