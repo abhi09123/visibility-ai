@@ -30,7 +30,6 @@ export async function generateArticle({
   cta_link = "#",
 }: GenerateArticleOptions) {
 
-  // Parse word count to a number for the prompt
   const wcNum = word_count.includes("1,000") ? "1,000" : word_count.includes("4,000") ? "4,000" : "2,500";
 
   const prompt = ARTICLE_WRITER_PROMPT
@@ -49,51 +48,30 @@ export async function generateArticle({
     .replace(/CURRENT_DATE/g, new Date().toISOString().split('T')[0])
     .replace(/NEXT_REVIEW_DATE/g, new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
 
-  // Model fallback chain — ordered by speed for serverless timeout constraints
-  // Netlify free plan has 10s timeout, so fast models first
-  const MODELS = [
-    'openai/gpt-4o-mini',           // ~3-5s, cheap, reliable
-    'anthropic/claude-3.5-haiku',   // ~4-6s, good quality
-    'openai/gpt-4o',                // ~5-8s, high quality
-    'anthropic/claude-sonnet-4.5',  // ~8-15s, best quality but slow
-  ];
+  // Use openrouter/auto — it picks the best available model automatically
+  // This avoids model ID deprecation issues entirely
+  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'HTTP-Referer': 'https://visibility.ai',
+      'X-Title': 'Visibility AI',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'openrouter/auto',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.7,
+      max_tokens: 16384,
+      route: 'fallback',
+    }),
+  });
 
-  let lastError = '';
-
-  for (const model of MODELS) {
-    try {
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'HTTP-Referer': 'https://visibility.ai',
-          'X-Title': 'Visibility AI',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: 'user', content: prompt }],
-          temperature: 0.7,
-          max_tokens: 8192,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        lastError = errorData.error?.message || `${model}: HTTP ${response.status}`;
-        console.warn(`Model ${model} failed: ${lastError}`);
-        continue; // Try next model
-      }
-
-      const data = await response.json();
-      console.log(`Article generated using model: ${model}`);
-      return data.choices[0].message.content;
-    } catch (err: any) {
-      lastError = `${model}: ${err.message}`;
-      console.warn(`Model ${model} error: ${err.message}`);
-      continue; // Try next model
-    }
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || `API error: ${response.status}`);
   }
 
-  throw new Error(`All models failed. Last error: ${lastError}`);
+  const data = await response.json();
+  return data.choices[0].message.content;
 }

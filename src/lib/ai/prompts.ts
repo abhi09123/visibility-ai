@@ -75,9 +75,12 @@ TONE OF VOICE:
 - If FRIENDLY: Warm, encouraging, uses analogies. Accessible to all levels.
 - If AUTHORITATIVE: Bold claims backed by data, thought-leader positioning, strong opinions.
 
-WORD COUNT ENFORCEMENT:
-- Target word count: {{word_count}} words.
-- Before finalizing, verify the body meets the target. If it does not, expand the thinnest H2 section with expert case studies or technical implementation details.
+WORD COUNT ENFORCEMENT (CRITICAL):
+- Target word count: {{word_count}} words. This is a HARD REQUIREMENT.
+- You MUST write at least {{word_count}} words of body content (excluding frontmatter and schemas).
+- Count your words before finalizing. If the body is under {{word_count}} words, you MUST expand sections with more detail, examples, case studies, implementation steps, or expert analysis.
+- DO NOT submit content shorter than the target. Short content will be rejected.
+- Each H2 section should be at least 300-400 words.
 
 MDX COMPONENTS ALLOWED:
 - <TLDR>One-paragraph summary of the entire article in 2-3 sentences. Place immediately after the intro.</TLDR>

@@ -429,15 +429,10 @@ function ArticlePreviewContent() {
                       </div>
                     }>
                       <ArticleEditor
-                        markdown={mdxContent.split('---').slice(2).join('---').trim() || mdxContent}
+                        markdown={extractBody(mdxContent)}
                         onChange={(val: string) => {
-                          // Preserve frontmatter, update body
-                          const parts = mdxContent.split('---');
-                          if (parts.length >= 3) {
-                            setMdxContent(`---${parts[1]}---\n\n${val}`);
-                          } else {
-                            setMdxContent(val);
-                          }
+                          const fm = extractFrontmatter(mdxContent);
+                          setMdxContent(fm ? `---\n${fm}\n---\n\n${val}` : val);
                         }}
                       />
                     </Suspense>
@@ -465,7 +460,7 @@ function ArticlePreviewContent() {
                         </div>
                         <article className="flex-1 min-w-0 prose prose-invert prose-emerald max-w-none prose-headings:font-bold prose-h2:text-3xl prose-h2:pt-10 prose-h2:pb-4 prose-h3:text-xl prose-p:text-zinc-400 prose-p:leading-relaxed prose-lg">
                           <div className="whitespace-pre-wrap font-sans text-lg text-zinc-300 leading-relaxed space-y-6">
-                            {mdxContent ? mdxContent.split('---').pop()?.trim().split('\n\n').map((para: string, i: number) => (
+                            {mdxContent ? extractBody(mdxContent).split('\n\n').map((para: string, i: number) => (
                               <p key={i}>{para}</p>
                             )) : <p>Generating...</p>}
                           </div>
@@ -495,4 +490,21 @@ export default function ArticlePreview() {
        <ArticlePreviewContent />
     </Suspense>
   )
+}
+
+/** Extract body content after frontmatter (everything after the second ---) */
+function extractBody(content: string): string {
+  // Match frontmatter block: starts with ---, ends with ---
+  const match = content.match(/^---[\s\S]*?---\s*/);
+  if (match) {
+    return content.slice(match[0].length).trim();
+  }
+  // No frontmatter found — return as-is
+  return content.trim();
+}
+
+/** Extract just the frontmatter YAML (between the two ---) */
+function extractFrontmatter(content: string): string | null {
+  const match = content.match(/^---\n([\s\S]*?)\n---/);
+  return match ? match[1] : null;
 }
