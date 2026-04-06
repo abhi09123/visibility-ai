@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { 
   Loader2, 
@@ -12,13 +12,17 @@ import {
   Rocket, 
   ShieldCheck, 
   AlertCircle,
-  BrainCircuit 
+  BrainCircuit,
+  Pencil,
+  Eye
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import ContentAudit from '@/modules/templates/shared/ContentAudit';
+
+const ArticleEditor = lazy(() => import('@/components/editor/ArticleEditor'));
 
 // Shared Components for High-Fidelity Preview
 const Callout = ({ type, label, content }: { type: string, label: string, content: string }) => {
@@ -104,7 +108,7 @@ function ArticlePreviewContent() {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("Initializing Core...");
   const [mdxContent, setMdxContent] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'preview' | 'raw'>('preview');
+  const [viewMode, setViewMode] = useState<'edit' | 'preview' | 'raw'>('edit');
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -335,24 +339,42 @@ function ArticlePreviewContent() {
                     )}
                   >
                      {copied ? <CheckCircle2 className="w-4 h-4" /> : <Code2 className="w-4 h-4 text-primary" />}
-                     {copied ? "Copied MDX!" : "Copy MDX Payload"}
+                     {copied ? "Copied!" : "Copy MDX"}
                   </button>
-                  <button 
-                    onClick={() => setViewMode(viewMode === 'preview' ? 'raw' : 'preview')}
-                    className="hidden sm:flex items-center gap-2 bg-zinc-900 border border-white/10 px-4 py-2 rounded-xl text-xs font-bold hover:bg-zinc-800 transition-all font-mono"
-                  >
-                     {viewMode === 'preview' ? (
-                        <>
-                           <FileJson className="w-4 h-4 text-emerald-500" />
-                           Inspect Raw MDX
-                        </>
-                     ) : (
-                        <>
-                           <Globe className="w-4 h-4 text-emerald-500" />
-                           Visual Design View
-                        </>
-                     )}
-                  </button>
+
+                  {/* View Mode Toggle */}
+                  <div className="hidden sm:flex bg-zinc-900 border border-white/10 rounded-xl p-0.5 gap-0.5">
+                    <button
+                      onClick={() => setViewMode('edit')}
+                      className={cn(
+                        'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
+                        viewMode === 'edit' ? 'bg-zinc-700 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                      )}
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => setViewMode('preview')}
+                      className={cn(
+                        'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
+                        viewMode === 'preview' ? 'bg-zinc-700 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                      )}
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      Preview
+                    </button>
+                    <button
+                      onClick={() => setViewMode('raw')}
+                      className={cn(
+                        'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
+                        viewMode === 'raw' ? 'bg-zinc-700 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                      )}
+                    >
+                      <FileJson className="w-3.5 h-3.5" />
+                      Raw
+                    </button>
+                  </div>
                   <button 
                     onClick={handlePublish}
                     disabled={isPublishing}
@@ -380,33 +402,68 @@ function ArticlePreviewContent() {
               </div>
             )}
 
-            <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col items-center">
-                  <ArticleHeader 
-                    category={cluster}
-                    title={topic}
-                    description={`Advanced guide for ${persona} audiences seeking ${intent} depth.`}
-                    author="Visibility AI"
-                    date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-                    stats={[
-                      { num: "94/100", label: "GEO Visibility" },
-                      { num: `${mdxContent ? Math.round(mdxContent.length / 5) : 0}`, label: "Total Tokens" },
-                      { num: "AUTO", label: "Schema Mode" },
-                      { num: "OK", label: "Entity Trust" },
-                    ]}
-                  />
-                  
-                  <div className="flex gap-12 w-full mt-10">
-                     <div className="hidden lg:block w-64 flex-shrink-0">
-                        <TableOfContents />
-                     </div>
-                     <article className="flex-1 min-w-0 prose prose-invert prose-emerald max-w-none prose-headings:font-bold prose-h2:text-3xl prose-h2:pt-10 prose-h2:pb-4 prose-h3:text-xl prose-p:text-zinc-400 prose-p:leading-relaxed prose-lg">
-                        <div className="whitespace-pre-wrap font-sans text-lg text-zinc-300 leading-relaxed space-y-6">
-                           {mdxContent ? mdxContent.split('---').pop()?.trim().split('\n\n').map((para, i) => (
-                             <p key={i}>{para}</p>
-                           )) : <p>Generating your intelligence payload...</p>}
+            <div className="max-w-6xl mx-auto px-6 py-12">
+
+                  {/* EDIT MODE — Rich text editor */}
+                  {viewMode === 'edit' && mdxContent && (
+                    <Suspense fallback={
+                      <div className="flex items-center justify-center py-20">
+                        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+                      </div>
+                    }>
+                      <ArticleEditor
+                        markdown={mdxContent.split('---').slice(2).join('---').trim() || mdxContent}
+                        onChange={(val: string) => {
+                          // Preserve frontmatter, update body
+                          const parts = mdxContent.split('---');
+                          if (parts.length >= 3) {
+                            setMdxContent(`---${parts[1]}---\n\n${val}`);
+                          } else {
+                            setMdxContent(val);
+                          }
+                        }}
+                      />
+                    </Suspense>
+                  )}
+
+                  {/* PREVIEW MODE — Rendered article */}
+                  {viewMode === 'preview' && (
+                    <>
+                      <ArticleHeader 
+                        category={cluster}
+                        title={topic}
+                        description={`Advanced guide for ${persona} audiences seeking ${intent} depth.`}
+                        author="Visibility AI"
+                        date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                        stats={[
+                          { num: "94/100", label: "GEO Visibility" },
+                          { num: `${mdxContent ? Math.round(mdxContent.length / 5) : 0}`, label: "Total Tokens" },
+                          { num: "AUTO", label: "Schema Mode" },
+                          { num: "OK", label: "Entity Trust" },
+                        ]}
+                      />
+                      <div className="flex gap-12 w-full mt-10">
+                        <div className="hidden lg:block w-64 flex-shrink-0">
+                          <TableOfContents />
                         </div>
-                     </article>
-                  </div>
+                        <article className="flex-1 min-w-0 prose prose-invert prose-emerald max-w-none prose-headings:font-bold prose-h2:text-3xl prose-h2:pt-10 prose-h2:pb-4 prose-h3:text-xl prose-p:text-zinc-400 prose-p:leading-relaxed prose-lg">
+                          <div className="whitespace-pre-wrap font-sans text-lg text-zinc-300 leading-relaxed space-y-6">
+                            {mdxContent ? mdxContent.split('---').pop()?.trim().split('\n\n').map((para: string, i: number) => (
+                              <p key={i}>{para}</p>
+                            )) : <p>Generating...</p>}
+                          </div>
+                        </article>
+                      </div>
+                    </>
+                  )}
+
+                  {/* RAW MODE — Raw MDX source */}
+                  {viewMode === 'raw' && mdxContent && (
+                    <pre className="bg-zinc-900 border border-white/5 rounded-2xl p-8 text-sm text-zinc-400 font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-[80vh] overflow-y-auto">
+                      {mdxContent}
+                    </pre>
+                  )}
+
               </div>
           </motion.div>
         )}
