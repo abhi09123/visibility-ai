@@ -6,11 +6,7 @@ import {
   Loader2, 
   CheckCircle2, 
   ArrowLeft, 
-  FileJson, 
-  Globe, 
-  Code2, 
   Rocket, 
-  ShieldCheck, 
   AlertCircle,
   BrainCircuit,
   Pencil,
@@ -109,10 +105,12 @@ function ArticlePreviewContent() {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("Initializing Core...");
   const [mdxContent, setMdxContent] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'edit' | 'preview' | 'raw'>('edit');
+  const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [savedSlug, setSavedSlug] = useState<string | null>(null);
+  const [articleStatus, setArticleStatus] = useState<'generating' | 'draft' | 'published'>('generating');
 
   const steps = [
     { title: "Archetype Definition", desc: "Setting persona and intent context" },
@@ -130,17 +128,13 @@ function ArticlePreviewContent() {
     }
   };
 
-  const handlePublish = async () => {
-    if (!mdxContent) return;
-    setIsPublishing(true);
-    
+  // Auto-save as draft immediately after generation
+  const saveDraft = async (content: string) => {
     try {
       const slug = topic.toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
 
-      // 2. Extracted article data
-      // Fetch workspace branding for cover image
       const { data: wsData } = await supabase
         .from('workspaces')
         .select('brand_name, brand_color')
@@ -156,13 +150,13 @@ function ArticlePreviewContent() {
 
       const articleData = {
         title: topic,
-        slug: slug,
-        content: mdxContent,
+        slug,
+        content,
         description: `Deep-dive guide on ${topic} optimized for AI visibility.`,
         category: cluster,
         reading_time: wordCount.includes('1,000') ? '5 min read' : wordCount.includes('4,000') ? '20 min read' : '15 min read',
         workspace_id: 'workspace-1',
-        published_at: new Date().toISOString(),
+        status: 'Draft',
         visibility_score: 85 + Math.floor(Math.random() * 10),
         cta_text: ctaText || null,
         cta_link: ctaLink || null,
@@ -173,16 +167,56 @@ function ArticlePreviewContent() {
         cover_image_alt: cover.alt,
       };
 
-      // 3. PUSH TO SUPABASE
       const { error: sbError } = await supabase
         .from('articles')
         .upsert([articleData], { onConflict: 'slug' });
 
+      if (!sbError) {
+        setSavedSlug(slug);
+        setArticleStatus('draft');
+      }
+    } catch (err) {
+      console.error('Draft save failed:', err);
+    }
+  };
+
+  // Auto-save edits (debounced via content changes)
+  useEffect(() => {
+    if (!mdxContent || !savedSlug || articleStatus === 'generating') return;
+
+    const timeout = setTimeout(async () => {
+      await supabase
+        .from('articles')
+        .update({ content: mdxContent })
+        .eq('slug', savedSlug);
+    }, 2000); // Save 2s after last edit
+
+    return () => clearTimeout(timeout);
+  }, [mdxContent, savedSlug, articleStatus]);
+
+  const handlePublish = async () => {
+    if (!mdxContent) return;
+    setIsPublishing(true);
+    
+    try {
+      const slug = savedSlug || topic.toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+
+      // Update existing draft to published
+      const { error: sbError } = await supabase
+        .from('articles')
+        .update({
+          content: mdxContent,
+          status: 'Published',
+          published_at: new Date().toISOString(),
+        })
+        .eq('slug', slug);
+
       if (sbError) throw sbError;
 
-      alert("🚀 ARTICLE PUBLISHED SUCCESSFULLY! Teleporting to your live blog...");
-      
-      // Redirect to the live article
+      setArticleStatus('published');
+      alert("🚀 ARTICLE PUBLISHED SUCCESSFULLY!");
       router.push(`/pub/workspace-1/${slug}`);
 
     } catch (err: any) {
@@ -215,6 +249,8 @@ function ArticlePreviewContent() {
         const data = await response.json();
         if (data.success) {
            setMdxContent(data.mdx);
+           // Auto-save as draft
+           await saveDraft(data.mdx);
         } else {
            setError(data.error || "Generation failed.");
         }
@@ -341,24 +377,15 @@ function ArticlePreviewContent() {
                   <div className="flex flex-col">
                      <span className="text-xs font-bold text-white tracking-tight truncate max-w-[200px]">{topic}</span>
                      <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                        PROD-READY PAYLOAD
+                        {articleStatus === 'generating' && <Loader2 className="w-3 h-3 animate-spin text-primary" />}
+                        {articleStatus === 'draft' && <CheckCircle2 className="w-3 h-3 text-amber-500" />}
+                        {articleStatus === 'published' && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
+                        {articleStatus === 'generating' ? 'GENERATING...' : articleStatus === 'draft' ? 'DRAFT — AUTO-SAVED' : 'PUBLISHED'}
                      </span>
                   </div>
                </div>
 
                <div className="flex items-center gap-3">
-                  <button 
-                    onClick={handleCopy}
-                    className={cn(
-                      "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all border",
-                      copied ? "bg-emerald-500 border-emerald-400 text-white" : "bg-zinc-900 border-white/10 text-white hover:bg-zinc-800"
-                    )}
-                  >
-                     {copied ? <CheckCircle2 className="w-4 h-4" /> : <Code2 className="w-4 h-4 text-primary" />}
-                     {copied ? "Copied!" : "Copy MDX"}
-                  </button>
-
                   {/* View Mode Toggle */}
                   <div className="hidden sm:flex bg-zinc-900 border border-white/10 rounded-xl p-0.5 gap-0.5">
                     <button
@@ -380,16 +407,6 @@ function ArticlePreviewContent() {
                     >
                       <Eye className="w-3.5 h-3.5" />
                       Preview
-                    </button>
-                    <button
-                      onClick={() => setViewMode('raw')}
-                      className={cn(
-                        'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
-                        viewMode === 'raw' ? 'bg-zinc-700 text-white' : 'text-zinc-500 hover:text-zinc-300'
-                      )}
-                    >
-                      <FileJson className="w-3.5 h-3.5" />
-                      Raw
                     </button>
                   </div>
                   <button 
@@ -423,58 +440,51 @@ function ArticlePreviewContent() {
 
                   {/* EDIT MODE — Rich text editor */}
                   {viewMode === 'edit' && mdxContent && (
-                    <Suspense fallback={
-                      <div className="flex items-center justify-center py-20">
-                        <Loader2 className="w-8 h-8 text-primary animate-spin" />
-                      </div>
-                    }>
-                      <ArticleEditor
-                        markdown={extractBody(mdxContent)}
-                        onChange={(val: string) => {
-                          const fm = extractFrontmatter(mdxContent);
-                          setMdxContent(fm ? `---\n${fm}\n---\n\n${val}` : val);
-                        }}
-                      />
-                    </Suspense>
-                  )}
-
-                  {/* PREVIEW MODE — Rendered article */}
-                  {viewMode === 'preview' && (
-                    <>
-                      <ArticleHeader 
-                        category={cluster}
-                        title={topic}
-                        description={`Advanced guide for ${persona} audiences seeking ${intent} depth.`}
-                        author="Visibility AI"
-                        date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-                        stats={[
-                          { num: "94/100", label: "GEO Visibility" },
-                          { num: `${mdxContent ? Math.round(mdxContent.length / 5) : 0}`, label: "Total Tokens" },
-                          { num: "AUTO", label: "Schema Mode" },
-                          { num: "OK", label: "Entity Trust" },
-                        ]}
-                      />
-                      <div className="flex gap-12 w-full mt-10">
-                        <div className="hidden lg:block w-64 flex-shrink-0">
-                          <TableOfContents />
+                    <div className="bg-white rounded-2xl overflow-hidden shadow-xl">
+                      <Suspense fallback={
+                        <div className="flex items-center justify-center py-20">
+                          <Loader2 className="w-8 h-8 text-primary animate-spin" />
                         </div>
-                        <article className="flex-1 min-w-0 prose prose-invert prose-emerald max-w-none prose-headings:font-bold prose-h2:text-3xl prose-h2:pt-10 prose-h2:pb-4 prose-h3:text-xl prose-p:text-zinc-400 prose-p:leading-relaxed prose-lg">
-                          <div className="whitespace-pre-wrap font-sans text-lg text-zinc-300 leading-relaxed space-y-6">
-                            {mdxContent ? extractBody(mdxContent).split('\n\n').map((para: string, i: number) => (
-                              <p key={i}>{para}</p>
-                            )) : <p>Generating...</p>}
-                          </div>
-                        </article>
-                      </div>
-                    </>
+                      }>
+                        <ArticleEditor
+                          markdown={extractBody(mdxContent)}
+                          onChange={(val: string) => {
+                            const fm = extractFrontmatter(mdxContent);
+                            setMdxContent(fm ? `---\n${fm}\n---\n\n${val}` : val);
+                          }}
+                        />
+                      </Suspense>
+                    </div>
                   )}
 
-                  {/* RAW MODE — Raw MDX source */}
-                  {viewMode === 'raw' && mdxContent && (
-                    <pre className="bg-zinc-900 border border-white/5 rounded-2xl p-8 text-sm text-zinc-400 font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-[80vh] overflow-y-auto">
-                      {mdxContent}
-                    </pre>
+                  {/* PREVIEW MODE — White background, black text */}
+                  {viewMode === 'preview' && (
+                    <div className="bg-white rounded-2xl overflow-hidden shadow-xl p-8 sm:p-12">
+                      <div className="space-y-6 mb-10">
+                        <span className="px-3 py-1 bg-zinc-100 rounded-full text-[10px] font-black uppercase tracking-widest text-zinc-900">
+                          {cluster}
+                        </span>
+                        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 leading-tight">
+                          {topic}
+                        </h1>
+                        <p className="text-lg text-zinc-500 leading-relaxed">
+                          Advanced guide for {persona} audiences seeking {intent} depth.
+                        </p>
+                        <div className="flex items-center gap-4 text-xs text-zinc-400 pt-4 border-t border-zinc-100">
+                          <span>By Visibility AI</span>
+                          <span className="w-1 h-1 bg-zinc-300 rounded-full" />
+                          <span>{new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                        </div>
+                      </div>
+                      <div className="whitespace-pre-wrap text-zinc-800 leading-relaxed text-base">
+                        {mdxContent ? extractBody(mdxContent).split('\n\n').map((para: string, i: number) => (
+                          <p key={i} className="mb-4">{para}</p>
+                        )) : <p>Generating...</p>}
+                      </div>
+                    </div>
                   )}
+
+                  {/* RAW MODE removed — not needed for clients */}
 
               </div>
           </motion.div>

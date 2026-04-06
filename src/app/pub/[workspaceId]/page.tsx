@@ -26,6 +26,7 @@ export default function HostedBlogIndex() {
       const { data, error } = await supabase
         .from('articles')
         .select('*')
+        .eq('status', 'Published')
         .order('published_at', { ascending: false });
 
       if (!error && data) setArticles(data as Article[]);
