@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 const APP_DOMAINS = [
   'localhost',
   'animated-buttercream-67c8b9.netlify.app',
-  // Add your main app domain here when you have one
+  'visibilityai.app', // ← Replace with your actual domain
 ];
 
 // Cache workspace lookups in memory (resets on deploy)
