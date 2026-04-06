@@ -12,3 +12,4 @@
 
 [functions]
   included_files = ["src/lib/supabase/*"]
+  external_node_modules = ["gray-matter"]

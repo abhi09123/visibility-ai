@@ -49,13 +49,13 @@ export async function generateArticle({
     .replace(/CURRENT_DATE/g, new Date().toISOString().split('T')[0])
     .replace(/NEXT_REVIEW_DATE/g, new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
 
-  // Model fallback chain — tries each in order until one works
+  // Model fallback chain — ordered by speed for serverless timeout constraints
+  // Netlify free plan has 10s timeout, so fast models first
   const MODELS = [
-    'anthropic/claude-sonnet-4.5',
-    'anthropic/claude-3.5-haiku',
-    'openai/gpt-4o',
-    'openai/gpt-4o-mini',
-    'google/gemma-2-27b-it',
+    'openai/gpt-4o-mini',           // ~3-5s, cheap, reliable
+    'anthropic/claude-3.5-haiku',   // ~4-6s, good quality
+    'openai/gpt-4o',                // ~5-8s, high quality
+    'anthropic/claude-sonnet-4.5',  // ~8-15s, best quality but slow
   ];
 
   let lastError = '';
