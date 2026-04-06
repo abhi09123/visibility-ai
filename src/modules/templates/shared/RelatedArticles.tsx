@@ -27,10 +27,9 @@ export default function RelatedArticles({ currentArticle, workspace, workspaceId
         .limit(6);
 
       if (data) {
-        // Prioritize same category, then fill with others
-        const sameCategory = data.filter((a: Article) => a.category === currentArticle.category);
-        const others = data.filter((a: Article) => a.category !== currentArticle.category);
-        setArticles([...sameCategory, ...others].slice(0, 3));
+        const sameCategory = data.filter((a: any) => a.category === currentArticle.category);
+        const others = data.filter((a: any) => a.category !== currentArticle.category);
+        setArticles([...sameCategory, ...others].slice(0, 3) as Article[]);
       }
     }
     fetch();
