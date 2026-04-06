@@ -71,6 +71,9 @@ export default function BrandingHub() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>(DEFAULT_MENU);
   const [footerText, setFooterText] = useState('Empowering brands via Generative Engine Optimization.');
   const [footerLinks, setFooterLinks] = useState<MenuItem[]>(DEFAULT_FOOTER_LINKS);
+  const [domainStatus, setDomainStatus] = useState<'idle' | 'registering' | 'success' | 'error'>('idle');
+  const [domainError, setDomainError] = useState('');
+  const [previousDomain, setPreviousDomain] = useState('');
 
   // Load from Supabase
   useEffect(() => {
@@ -99,6 +102,7 @@ export default function BrandingHub() {
         setAuthorBio(data.author_bio || '');
         setAuthorImage(data.author_image || '');
         setLogoPreview(data.logo_url);
+        setPreviousDomain(data.domain || '');
         if (data.menu_config) setMenuItems(data.menu_config);
         if (data.footer_text) setFooterText(data.footer_text);
         if (data.footer_config) setFooterLinks(data.footer_config);
@@ -111,6 +115,30 @@ export default function BrandingHub() {
   // Save to Supabase
   const save = async () => {
     setIsSaving(true);
+
+    // If domain changed, register with Netlify
+    if (domain && domain !== previousDomain && domain !== 'visibility-ai.com') {
+      setDomainStatus('registering');
+      try {
+        const res = await fetch('/api/domain', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain, workspaceId: 'workspace-1' }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          setDomainStatus('success');
+          setPreviousDomain(domain);
+        } else {
+          setDomainStatus('error');
+          setDomainError(data.error);
+        }
+      } catch (err: any) {
+        setDomainStatus('error');
+        setDomainError(err.message);
+      }
+    }
+
     const { error } = await supabase
       .from('workspaces')
       .upsert([{
@@ -370,9 +398,23 @@ export default function BrandingHub() {
               type="text"
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
-              placeholder="yourbrand.com"
+              placeholder="blog.yourbrand.com"
               className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-xs font-mono text-zinc-400 focus:outline-none focus:border-orange-500/50 transition-colors"
             />
+            {domainStatus === 'success' && (
+              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 mt-2 space-y-2">
+                <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3 h-3" /> Domain Registered
+                </p>
+                <p className="text-[10px] text-zinc-400">Add this DNS record:</p>
+                <div className="bg-zinc-900 rounded p-2 font-mono text-[10px] text-zinc-300">
+                  CNAME → {domain.split('.')[0]} → animated-buttercream-67c8b9.netlify.app
+                </div>
+              </div>
+            )}
+            {domainStatus === 'error' && (
+              <p className="text-[10px] text-red-400 mt-1">{domainError}</p>
+            )}
 
             <FieldLabel>Twitter Handle</FieldLabel>
             <input

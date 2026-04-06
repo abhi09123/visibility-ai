@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { BookOpen, ArrowRight, Layers } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
+import { useBlogUrl } from './blogUrl';
 import type { Article, WorkspaceConfig } from './types';
 
 interface PillarClusterBannerProps {
@@ -20,6 +21,7 @@ interface PillarClusterBannerProps {
 export default function PillarClusterBanner({ article, workspace, workspaceId }: PillarClusterBannerProps) {
   const [pillarArticle, setPillarArticle] = useState<Article | null>(null);
   const [clusterArticles, setClusterArticles] = useState<Article[]>([]);
+  const { article: articleUrl } = useBlogUrl(workspaceId);
 
   useEffect(() => {
     async function fetch() {
@@ -51,7 +53,7 @@ export default function PillarClusterBanner({ article, workspace, workspaceId }:
       {/* Cluster Post → Link to parent pillar */}
       {pillarArticle && (
         <Link
-          href={`/pub/${workspaceId}/${pillarArticle.slug}`}
+          href={articleUrl(pillarArticle.slug)}
           className="flex items-center gap-3 my-8 p-4 sm:p-5 rounded-xl border transition-all hover:shadow-md group"
           style={{
             backgroundColor: `${workspace.brand_color}06`,
@@ -88,7 +90,7 @@ export default function PillarClusterBanner({ article, workspace, workspaceId }:
             {clusterArticles.map((cluster: Article, i: number) => (
               <Link
                 key={cluster.id}
-                href={`/pub/${workspaceId}/${cluster.slug}`}
+                href={articleUrl(cluster.slug)}
                 className="flex items-center gap-3 p-3 rounded-xl hover:bg-white/80 transition-all group"
               >
                 <span className="text-xs font-bold text-zinc-300 w-6 text-center">{i + 1}</span>

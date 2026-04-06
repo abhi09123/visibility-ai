@@ -7,6 +7,7 @@ import type { TemplateBlogIndexProps, Article } from '@/modules/templates/shared
 import { TagPills, TagFilter, filterByTag } from '@/modules/templates/shared/Tags';
 import { usePagination } from '@/modules/templates/shared/usePagination';
 import LoadMoreButton from '@/modules/templates/shared/LoadMore';
+import { useBlogUrl } from '@/modules/templates/shared/blogUrl';
 import MagazineLayout from './Layout';
 
 export default function MagazineBlogIndex({ workspace, articles, workspaceId }: TemplateBlogIndexProps) {
@@ -30,6 +31,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
   const secondary = filtered.slice(1, 3);
   const rest = filtered.slice(3);
   const { visible: visibleRest, hasMore, remaining, loadMore } = usePagination(rest);
+  const { article: articleUrl } = useBlogUrl(workspaceId);
 
   return (
     <MagazineLayout workspace={workspace} onSearch={setSearchQuery}>
@@ -43,7 +45,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
         {/* Hero Grid */}
         {filtered.length > 0 ? (
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Link href={`/pub/${workspaceId}/${featured.slug}`} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-6 sm:p-10 text-white">
+            <Link href={articleUrl(featured.slug)} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-6 sm:p-10 text-white">
               {featured.cover_image ? (
                 <img src={featured.cover_image} alt={featured.cover_image_alt || featured.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
               ) : (
@@ -65,7 +67,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
 
             <div className="grid grid-rows-2 gap-6">
               {secondary.map((article: Article) => (
-                <Link key={article.id} href={`/pub/${workspaceId}/${article.slug}`} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-200 flex items-end p-5 sm:p-8 text-zinc-900">
+                <Link key={article.id} href={articleUrl(article.slug)} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-200 flex items-end p-5 sm:p-8 text-zinc-900">
                   {article.cover_image ? (
                     <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                   ) : (
@@ -106,7 +108,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
 
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {visibleRest.map((article: Article) => (
-            <Link key={article.id} href={`/pub/${workspaceId}/${article.slug}`} className="group bg-white rounded-2xl overflow-hidden border border-zinc-100 hover:border-zinc-300 hover:shadow-lg transition-all">
+            <Link key={article.id} href={articleUrl(article.slug)} className="group bg-white rounded-2xl overflow-hidden border border-zinc-100 hover:border-zinc-300 hover:shadow-lg transition-all">
               <div className="aspect-[16/9] bg-zinc-100 relative overflow-hidden">
                 {article.cover_image ? (
                   <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />

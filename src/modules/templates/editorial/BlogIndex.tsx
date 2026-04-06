@@ -7,6 +7,7 @@ import type { TemplateBlogIndexProps, Article } from '@/modules/templates/shared
 import { TagPills, TagFilter, filterByTag } from '@/modules/templates/shared/Tags';
 import { usePagination } from '@/modules/templates/shared/usePagination';
 import LoadMoreButton from '@/modules/templates/shared/LoadMore';
+import { useBlogUrl } from '@/modules/templates/shared/blogUrl';
 import EditorialLayout from './Layout';
 
 export default function EditorialBlogIndex({ workspace, articles, workspaceId }: TemplateBlogIndexProps) {
@@ -27,6 +28,7 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
   }, [articles, searchQuery, activeTag]);
 
   const { visible, hasMore, remaining, loadMore } = usePagination(filtered);
+  const { article: articleUrl } = useBlogUrl(workspaceId);
 
   return (
     <EditorialLayout workspace={workspace} onSearch={setSearchQuery}>
@@ -51,7 +53,7 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
               </p>
               <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
                 <Link
-                  href={`/pub/${workspaceId}/${filtered[0].slug}`}
+                  href={articleUrl(filtered[0].slug)}
                   className="bg-white text-black px-8 py-3 rounded-full text-sm font-black hover:opacity-90 transition-all active:scale-95"
                 >
                   Read the Guide
@@ -95,7 +97,7 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
         {/* Article Grid */}
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
           {visible.map((article: Article) => (
-            <Link key={article.id} href={`/pub/${workspaceId}/${article.slug}`} className="group">
+            <Link key={article.id} href={articleUrl(article.slug)} className="group">
               <div className="aspect-[16/10] bg-zinc-100 rounded-[2rem] overflow-hidden mb-6 relative">
                 {article.cover_image ? (
                   <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />

@@ -7,6 +7,7 @@ import type { TemplateBlogIndexProps, Article } from '@/modules/templates/shared
 import { TagPills, TagFilter, filterByTag } from '@/modules/templates/shared/Tags';
 import { usePagination } from '@/modules/templates/shared/usePagination';
 import LoadMoreButton from '@/modules/templates/shared/LoadMore';
+import { useBlogUrl } from '@/modules/templates/shared/blogUrl';
 import MinimalLayout from './Layout';
 
 export default function MinimalBlogIndex({ workspace, articles, workspaceId }: TemplateBlogIndexProps) {
@@ -27,6 +28,7 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId }: T
   }, [articles, searchQuery, activeTag]);
 
   const { visible, hasMore, remaining, loadMore } = usePagination(filtered);
+  const { article: articleUrl } = useBlogUrl(workspaceId);
 
   return (
     <MinimalLayout workspace={workspace} onSearch={setSearchQuery}>
@@ -47,7 +49,7 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId }: T
               {visible.map((article: Article) => (
                 <Link
                   key={article.id}
-                  href={`/pub/${workspaceId}/${article.slug}`}
+                  href={articleUrl(article.slug)}
                   className="block py-10 group"
                 >
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-zinc-400 mb-3">

@@ -15,7 +15,7 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
   const title = frontmatter.title || article.title;
   const description = frontmatter.description || article.description;
   const domain = workspace.domain || 'visibility-ai.com';
-  const canonical = frontmatter.canonical || `https://${domain}/blog/${article.slug}`;
+  const canonical = frontmatter.canonical || `https://${domain}/${article.slug}`;
   const robots = frontmatter.robots || 'index, follow';
   const author = frontmatter.author || `${workspace.brand_name} Team`;
   const publishedAt = frontmatter.publishedAt || article.published_at;

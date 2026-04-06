@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
+import { useBlogUrl } from './blogUrl';
 
 interface BreadcrumbProps {
   workspaceId: string;
@@ -13,9 +14,11 @@ interface BreadcrumbProps {
 }
 
 export default function Breadcrumb({ workspaceId, brandName, category, articleTitle, brandColor }: BreadcrumbProps) {
+  const { index } = useBlogUrl(workspaceId);
+
   const items = [
-    { label: brandName, href: `/pub/${workspaceId}` },
-    { label: category, href: `/pub/${workspaceId}` },
+    { label: brandName, href: index },
+    { label: category, href: index },
     { label: articleTitle, href: '' },
   ];
 
@@ -25,10 +28,7 @@ export default function Breadcrumb({ workspaceId, brandName, category, articleTi
         <React.Fragment key={i}>
           {i > 0 && <ChevronRight className="w-3 h-3 text-zinc-300 shrink-0" />}
           {item.href ? (
-            <Link
-              href={item.href}
-              className="hover:text-zinc-900 transition-colors truncate max-w-[150px]"
-            >
+            <Link href={item.href} className="hover:text-zinc-900 transition-colors truncate max-w-[150px]">
               {item.label}
             </Link>
           ) : (

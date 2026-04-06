@@ -5,10 +5,13 @@ import Link from 'next/link';
 import { Search, Menu, Mail, X } from 'lucide-react';
 import type { TemplateLayoutProps, MenuItem } from '@/modules/templates/shared/types';
 
+import { useBlogUrl } from '@/modules/templates/shared/blogUrl';
+
 export default function MagazineLayout({ workspace, children, onSearch }: TemplateLayoutProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const { index: blogIndex } = useBlogUrl(workspace.id);
 
   useEffect(() => {
     if (searchOpen && inputRef.current) inputRef.current.focus();
@@ -41,7 +44,7 @@ export default function MagazineLayout({ workspace, children, onSearch }: Templa
         style={{ backgroundColor: 'var(--header-bg)' }}
       >
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="#" className="flex items-center gap-2.5 shrink-0">
+          <Link href={blogIndex} className="flex items-center gap-2.5 shrink-0">
             {workspace.logo_url ? (
               <img src={workspace.logo_url} alt={workspace.brand_name} className="h-7 w-auto" />
             ) : (
