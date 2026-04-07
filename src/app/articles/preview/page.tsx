@@ -20,6 +20,7 @@ import ContentAudit from '@/modules/templates/shared/ContentAudit';
 import { generateCoverImage } from '@/modules/templates/shared/coverImage';
 import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
 import { MOCK_WORKSPACE } from '@/modules/templates/shared/mock-data';
+import type { WorkspaceConfig } from '@/modules/templates/shared/types';
 
 const ArticleEditor = lazy(() => import('@/components/editor/ArticleEditor'));
 
@@ -99,6 +100,7 @@ function ArticlePreviewContent() {
   const wordCount = searchParams.get('wordCount') || '~2,500 (Standard)';
   const ctaText = searchParams.get('ctaText') || '';
   const ctaLink = searchParams.get('ctaLink') || '';
+  const ctaDescription = searchParams.get('ctaDescription') || '';
   const secondaryKeywords = searchParams.get('keywords') || '';
   const tags = searchParams.get('tags') || '';
   const parentPillar = searchParams.get('parentPillar') || '';
@@ -113,6 +115,21 @@ function ArticlePreviewContent() {
   const [isPublishing, setIsPublishing] = useState(false);
   const [savedSlug, setSavedSlug] = useState<string | null>(null);
   const [articleStatus, setArticleStatus] = useState<'generating' | 'draft' | 'published'>('generating');
+
+  const [workspace, setWorkspace] = useState<WorkspaceConfig | null>(null);
+
+  // Fetch workspace config on mount
+  useEffect(() => {
+    async function loadWorkspace() {
+      const { data } = await supabase
+        .from('workspaces')
+        .select('*')
+        .eq('id', 'workspace-1')
+        .single();
+      if (data) setWorkspace(data as WorkspaceConfig);
+    }
+    loadWorkspace();
+  }, []);
 
   const steps = [
     { title: "Archetype Definition", desc: "Setting persona and intent context" },
@@ -162,6 +179,7 @@ function ArticlePreviewContent() {
         visibility_score: 85 + Math.floor(Math.random() * 10),
         cta_text: ctaText || null,
         cta_link: ctaLink || null,
+        cta_description: ctaDescription || null,
         tags: tags ? tags.split(',').map((t: string) => t.trim()).filter(Boolean) : [],
         cluster_type: cluster,
         cluster_parent_slug: parentPillar || null,
@@ -173,7 +191,10 @@ function ArticlePreviewContent() {
         .from('articles')
         .upsert([articleData], { onConflict: 'slug' });
 
-      if (!sbError) {
+      if (sbError) {
+        console.error('Draft save error:', sbError);
+      } else {
+        console.log('Draft saved successfully:', slug);
         setSavedSlug(slug);
         setArticleStatus('draft');
       }
@@ -516,7 +537,22 @@ function ArticlePreviewContent() {
                       </div>
                       <ArticleRenderer
                         content={extractBody(mdxContent)}
-                        workspace={MOCK_WORKSPACE}
+                        workspace={workspace || MOCK_WORKSPACE}
+                        article={{
+                          id: '',
+                          title: topic,
+                          slug: '',
+                          description: '',
+                          content: mdxContent,
+                          category: cluster,
+                          reading_time: '',
+                          published_at: new Date().toISOString(),
+                          created_at: new Date().toISOString(),
+                          workspace_id: 'workspace-1',
+                          cta_text: ctaText || undefined,
+                          cta_link: ctaLink || undefined,
+                          cta_description: ctaDescription || undefined,
+                        }}
                       />
                     </div>
                   )}
@@ -539,15 +575,21 @@ export default function ArticlePreview() {
   )
 }
 
-/** Extract body content after frontmatter (everything after the second ---) */
+/** Extract body content after frontmatter, strip JSON-LD scripts */
 function extractBody(content: string): string {
-  // Match frontmatter block: starts with ---, ends with ---
-  const match = content.match(/^---[\s\S]*?---\s*/);
-  if (match) {
-    return content.slice(match[0].length).trim();
-  }
-  // No frontmatter found — return as-is
-  return content.trim();
+  let text = content;
+
+  // Remove frontmatter
+  const fmMatch = text.match(/^---[\s\S]*?---\s*/);
+  if (fmMatch) text = text.slice(fmMatch[0].length);
+
+  // Remove JSON-LD script blocks
+  text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
+
+  // Clean up extra whitespace
+  text = text.replace(/\n{3,}/g, '\n\n').trim();
+
+  return text;
 }
 
 /** Extract just the frontmatter YAML (between the two ---) */

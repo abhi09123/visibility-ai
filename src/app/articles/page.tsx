@@ -43,6 +43,7 @@ export default function ArticlesPage() {
   const [wordCount, setWordCount] = useState("~2,500 (Standard)");
   const [ctaText, setCtaText] = useState("");
   const [ctaLink, setCtaLink] = useState("");
+  const [ctaDescription, setCtaDescription] = useState("");
   const [secondaryKeywords, setSecondaryKeywords] = useState("");
   const [tags, setTags] = useState("");
   const [parentPillar, setParentPillar] = useState("");
@@ -78,6 +79,7 @@ export default function ArticlesPage() {
       wordCount,
       ctaText,
       ctaLink,
+      ctaDescription,
       keywords: secondaryKeywords,
       tags,
       parentPillar,
@@ -396,6 +398,17 @@ export default function ArticlesPage() {
                          className="w-full bg-background border border-border/40 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary/50 transition-all font-mono text-muted-foreground placeholder:text-muted-foreground/20"
                        />
                      </div>
+                   </div>
+                   <div>
+                     <label className="block text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2 ml-1">CTA Description</label>
+                     <input 
+                       type="text" 
+                       value={ctaDescription}
+                       onChange={(e) => setCtaDescription(e.target.value)}
+                       placeholder="Ready to take the next step? Explore how we can help..."
+                       className="w-full bg-background border border-border/40 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary/50 transition-all font-medium text-foreground placeholder:text-muted-foreground/20 italic"
+                     />
+                   </div>
                    </div>
                    <p className="text-[9px] text-muted-foreground/40 italic font-medium">Appears as a styled CTA block at ~60% scroll depth in the published article. Leave blank to use branding defaults.</p>
                  </div>

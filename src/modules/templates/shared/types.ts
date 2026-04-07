@@ -13,6 +13,7 @@ export interface WorkspaceConfig {
   header_cta_text: string;
   header_cta_url: string;
   header_cta_color: string;
+  header_cta_description: string;
   footer_color: string;
   footer_link_color: string;
   logo_url: string | null;
@@ -49,6 +50,7 @@ export interface Article {
   workspace_id: string;
   cta_text?: string;
   cta_link?: string;
+  cta_description?: string;
   tags?: string[];
   cluster_type?: string;
   cluster_parent_slug?: string;

@@ -10,6 +10,7 @@ export const MOCK_WORKSPACE: WorkspaceConfig = {
   header_cta_text: 'Get Started',
   header_cta_url: '#',
   header_cta_color: '#18181b',
+  header_cta_description: 'Ready to take the next step? Explore how we can help you achieve your goals.',
   footer_color: '#09090b',
   footer_link_color: '#a1a1aa',
   logo_url: null,

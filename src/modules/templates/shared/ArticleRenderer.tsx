@@ -25,6 +25,7 @@ export default function ArticleRenderer({ content, workspace, article }: Article
     text: article?.cta_text || workspace.header_cta_text || 'Get Started',
     url: article?.cta_link || workspace.header_cta_url || '#',
     color: workspace.header_cta_color || workspace.brand_color,
+    description: article?.cta_description || workspace.header_cta_description || '',
   };
 
   // Split content into segments: regular markdown vs custom components
@@ -235,7 +236,7 @@ function PullQuoteBlock({ content, brandColor }: { content: string; brandColor: 
   );
 }
 
-function MidCTABlock({ ctaConfig, workspace }: { ctaConfig: { text: string; url: string; color: string }; workspace: WorkspaceConfig }) {
+function MidCTABlock({ ctaConfig, workspace }: { ctaConfig: { text: string; url: string; color: string; description: string }; workspace: WorkspaceConfig }) {
   return (
     <div
       className="my-12 p-8 sm:p-10 rounded-2xl text-center space-y-4"
@@ -243,7 +244,7 @@ function MidCTABlock({ ctaConfig, workspace }: { ctaConfig: { text: string; url:
     >
       <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">{ctaConfig.text}</h3>
       <p className="text-sm text-zinc-500 max-w-md mx-auto leading-relaxed">
-        Ready to take the next step? Explore how {workspace.brand_name} can help you achieve your goals.
+        {ctaConfig.description || `Ready to take the next step? Explore how ${workspace.brand_name} can help you achieve your goals.`}
       </p>
       <Link
         href={ctaConfig.url}
