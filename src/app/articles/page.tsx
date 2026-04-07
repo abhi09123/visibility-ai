@@ -409,7 +409,6 @@ export default function ArticlesPage() {
                        className="w-full bg-background border border-border/40 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary/50 transition-all font-medium text-foreground placeholder:text-muted-foreground/20 italic"
                      />
                    </div>
-                   </div>
                    <p className="text-[9px] text-muted-foreground/40 italic font-medium">Appears as a styled CTA block at ~60% scroll depth in the published article. Leave blank to use branding defaults.</p>
                  </div>
 
