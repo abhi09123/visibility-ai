@@ -16,7 +16,8 @@ import {
   Palette,
   Sun,
   Moon,
-  CalendarClock
+  CalendarClock,
+  BrainCircuit
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTheme } from 'next-themes';
@@ -25,6 +26,7 @@ const sidebarItems = [
   { name: 'Dashboard', icon: LayoutDashboard, href: '/' },
   { name: 'Article Forge', icon: Zap, href: '/articles' },
   { name: 'Auto Publisher', icon: CalendarClock, href: '/autopublish' },
+  { name: 'Topical Authority', icon: BrainCircuit, href: '/authority' },
   { name: 'Branding', icon: Palette, href: '/branding' },
   { name: 'Hosted Blogs', icon: Rocket, href: '/pub/workspace-1' },
   { name: 'Integrations', icon: Share2, href: '/integrations' },

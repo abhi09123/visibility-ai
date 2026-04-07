@@ -61,6 +61,16 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
     "dateModified": updatedAt,
     "mainEntityOfPage": { "@type": "WebPage", "@id": canonical },
     ...(image ? { "image": image } : {}),
+    ...(frontmatter.entities ? {
+      "mentions": (frontmatter.entities as any[]).map((e: any) => ({
+        "@type": e.type === 'Organization' ? 'Organization' : e.type === 'Person' ? 'Person' : 'Thing',
+        "name": e.name,
+      })),
+      "about": (frontmatter.entities as any[]).filter((e: any) => e.type === 'Concept' || e.type === 'Technology').slice(0, 5).map((e: any) => ({
+        "@type": "Thing",
+        "name": e.name,
+      })),
+    } : {}),
   });
 
   // Breadcrumb schema

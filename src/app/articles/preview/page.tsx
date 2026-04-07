@@ -18,7 +18,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import ContentAudit from '@/modules/templates/shared/ContentAudit';
 import { generateCoverImage } from '@/modules/templates/shared/coverImage';
-import { postProcessArticle } from '@/lib/ai/postProcess';
+import { postProcessWithLinks } from '@/lib/ai/postProcess';
 import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
 import { MOCK_WORKSPACE } from '@/modules/templates/shared/mock-data';
 import type { WorkspaceConfig } from '@/modules/templates/shared/types';
@@ -136,8 +136,8 @@ function ArticlePreviewContent() {
   const steps = [
     { title: "Archetype Definition", desc: "Setting persona and intent context" },
     { title: "Neural Synthesis", desc: "Generating high-fidelity body content" },
-    { title: "Entity Mapping", desc: "Injecting LSI and knowledge graph data" },
-    { title: "Schema Generation", desc: "Building 7x JSON-LD structured layers" },
+    { title: "Entity Mapping", desc: "Extracting entities and knowledge graph data" },
+    { title: "Internal Link Graph", desc: "Injecting cross-article links" },
     { title: "Payload Finalization", desc: "Final SEO & GEO optimization sweep" },
   ];
 
@@ -313,14 +313,18 @@ function ArticlePreviewContent() {
 
         const data = await response.json();
         const mdx = data.choices[0].message.content;
-        // Post-process: inject callouts, tldr, cta, pullquotes
-        const processed = postProcessArticle(mdx, {
+        const currentSlug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        // Post-process: callouts, tldr, cta, pullquotes, entities, internal links
+        const { content: processed } = await postProcessWithLinks(mdx, {
           topic,
           ctaText,
           ctaLink,
           ctaDescription,
           secondaryKeywords,
           callouts,
+          currentSlug,
+          workspaceId: 'workspace-1',
+          linkBuilder: (s: string) => `/pub/workspace-1/${s}`,
         });
         setMdxContent(processed);
         await saveDraft(processed);

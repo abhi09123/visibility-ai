@@ -133,6 +133,32 @@ export default function ContentAudit({ content, topic, targetWordCount }: Conten
       },
     ];
 
+    // RAG Architecture Metrics
+    const paragraphs = body.split(/\n\n+/).filter(p => p.trim().length > 20 && !p.trim().startsWith('#'));
+    const oversizedParagraphs = paragraphs.filter(p => p.split(/\s+/).length > 200).length;
+    const passageReady = paragraphs.length > 0 ? Math.round(((paragraphs.length - oversizedParagraphs) / paragraphs.length) * 100) : 0;
+
+    auditItems.push({
+      label: 'Passage Independence',
+      status: passageReady >= 90 ? 'pass' : passageReady >= 70 ? 'warn' : 'fail',
+      detail: `${passageReady}% of paragraphs are RAG-retrieval ready (≤200 words)`,
+    });
+
+    const boldStatements = (rawBody.match(/\*\*[^*]{15,}\*\*/g) || []).length;
+    auditItems.push({
+      label: 'Citation Readiness',
+      status: boldStatements >= 5 ? 'pass' : boldStatements >= 2 ? 'warn' : 'fail',
+      detail: `${boldStatements} bold definitive statements (AI-quotable)`,
+    });
+
+    const entityPattern = /[A-Z][a-zA-Z]+(?:\s[A-Z][a-zA-Z]+)+|[A-Z]{2,6}/g;
+    const entityMentions = (body.match(entityPattern) || []).length;
+    auditItems.push({
+      label: 'Entity Density',
+      status: entityMentions >= 15 ? 'pass' : entityMentions >= 8 ? 'warn' : 'fail',
+      detail: `${entityMentions} entity mentions detected`,
+    });
+
     setItems(auditItems);
 
     async function checkDuplicates() {

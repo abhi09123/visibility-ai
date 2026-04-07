@@ -1,6 +1,6 @@
 import { ARTICLE_WRITER_PROMPT } from "@/lib/ai/prompts";
 import { generateCoverImage } from "@/modules/templates/shared/coverImage";
-import { postProcessArticle } from "@/lib/ai/postProcess";
+import { postProcessArticle, postProcessFull } from "@/lib/ai/postProcess";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
@@ -116,7 +116,40 @@ export async function POST(req: Request) {
 
     const aiData = await aiResponse.json();
     const rawMdx = aiData.choices[0].message.content;
-    const mdx = postProcessArticle(rawMdx, { topic, secondaryKeywords: '', ctaText, ctaLink });
+    const { content: processedMdx, entities, detectedIntent } = postProcessFull(rawMdx, {
+      topic,
+      secondaryKeywords: queueItem.secondary_keywords || '',
+      ctaText,
+      ctaLink,
+    });
+
+    // Server-side internal linking (can't use client supabase)
+    const { data: existingArticles } = await supabase
+      .from('articles')
+      .select('title, slug')
+      .eq('workspace_id', 'workspace-1')
+      .eq('status', 'Published');
+
+    let mdx = processedMdx;
+    if (existingArticles && existingArticles.length > 0) {
+      const currentSlug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      let linksInjected = 0;
+      const sorted = [...existingArticles]
+        .filter(a => a.slug !== currentSlug)
+        .sort((a, b) => b.title.length - a.title.length);
+
+      for (const art of sorted) {
+        if (linksInjected >= 5) break;
+        const escaped = art.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(?<=[^\\[])\\b(${escaped})\\b(?=[^\\]])`, 'i');
+        if (regex.test(mdx)) {
+          mdx = mdx.replace(regex, `[$1](https://${brandDomain}/${art.slug})`);
+          linksInjected++;
+        }
+      }
+    }
+
+    console.log(`Auto-publish "${topic}": ${entities.length} entities, intent=${detectedIntent}, links injected`);
 
     // 8. Generate cover image
     const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
