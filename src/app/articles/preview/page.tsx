@@ -517,7 +517,7 @@ function ArticlePreviewContent() {
                         </div>
                       }>
                         <ArticleEditor
-                          markdown={extractBody(mdxContent)}
+                          markdown={extractBodyForEditor(mdxContent)}
                           onChange={(val: string) => {
                             const fm = extractFrontmatter(mdxContent);
                             setMdxContent(fm ? `---\n${fm}\n---\n\n${val}` : val);
@@ -547,7 +547,7 @@ function ArticlePreviewContent() {
                         </div>
                       </div>
                       <ArticleRenderer
-                        content={extractBody(mdxContent)}
+                        content={extractBodyForPreview(mdxContent)}
                         workspace={workspace || MOCK_WORKSPACE}
                         article={{
                           id: '',
@@ -586,18 +586,20 @@ export default function ArticlePreview() {
   )
 }
 
-/** Extract body content after frontmatter, strip JSON-LD scripts and MDX components for editor */
-function extractBody(content: string): string {
+/** Strip frontmatter and JSON-LD only — keep ::: blocks for ArticleRenderer */
+function extractBodyForPreview(content: string): string {
   let text = content;
-
-  // Remove frontmatter
   const fmMatch = text.match(/^---[\s\S]*?---\s*/);
   if (fmMatch) text = text.slice(fmMatch[0].length);
-
-  // Remove JSON-LD script blocks
   text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
+  text = text.replace(/<\/?section[^>]*>/gi, '');
+  text = text.replace(/\n{3,}/g, '\n\n').trim();
+  return text;
+}
 
-  // Remove MDX/fence components that the editor can't handle
+/** Strip frontmatter, JSON-LD, and MDX components for the rich text editor */
+function extractBodyForEditor(content: string): string {
+  let text = extractBodyForPreview(content);
   // ::: fence blocks
   text = text.replace(/:::callout-\w+\s+[^\n]+\n([\s\S]*?)\n:::/gi, '> $1');
   text = text.replace(/:::pullquote\n([\s\S]*?)\n:::/gi, '> $1');
@@ -608,10 +610,7 @@ function extractBody(content: string): string {
   text = text.replace(/<PullQuote>([\s\S]*?)<\/PullQuote>/gi, '> $1');
   text = text.replace(/<TLDR>([\s\S]*?)<\/TLDR>/gi, '**TL;DR:** $1');
   text = text.replace(/<MidCTA\s*\/>/gi, '');
-
-  // Clean up extra whitespace
   text = text.replace(/\n{3,}/g, '\n\n').trim();
-
   return text;
 }
 

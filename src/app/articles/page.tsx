@@ -50,6 +50,8 @@ export default function ArticlesPage() {
   const [callouts, setCallouts] = useState("");
   const [pillarArticles, setPillarArticles] = useState<any[]>([]);
 
+  const [deleteSlug, setDeleteSlug] = useState<string | null>(null);
+
   const { push } = useRouter();
 
   useEffect(() => {
@@ -68,6 +70,12 @@ export default function ArticlesPage() {
     }
     fetchArticles();
   }, []);
+
+  const handleDelete = async (slug: string) => {
+    const { error } = await supabase.from('articles').delete().eq('slug', slug);
+    if (!error) setArticles(prev => prev.filter(a => a.slug !== slug));
+    setDeleteSlug(null);
+  };
 
   const handleGenerate = () => {
     if (!topic) return;
@@ -191,8 +199,8 @@ export default function ArticlesPage() {
                 <td className="px-8 py-6 text-right">
                   <div className="flex items-center justify-end gap-3">
                     <button onClick={() => push(`/pub/workspace-1/${article.slug}`)} className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Eye className="w-5 h-5" /></button>
-                    <button className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Edit3 className="w-5 h-5" /></button>
-                    <button className="p-3 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-2xl transition-all"><Trash2 className="w-5 h-5" /></button>
+                    <button onClick={() => push(`/articles/edit/${article.slug}`)} className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Edit3 className="w-5 h-5" /></button>
+                    <button onClick={() => setDeleteSlug(article.slug)} className="p-3 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-2xl transition-all"><Trash2 className="w-5 h-5" /></button>
                   </div>
                 </td>
               </tr>
@@ -200,6 +208,41 @@ export default function ArticlesPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      <AnimatePresence>
+        {deleteSlug && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setDeleteSlug(null)}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="relative bg-card border border-border rounded-2xl p-8 max-w-sm w-full text-center space-y-5 shadow-2xl"
+            >
+              <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto">
+                <Trash2 className="w-6 h-6 text-red-500" />
+              </div>
+              <h3 className="text-lg font-black text-foreground uppercase italic">Delete Article?</h3>
+              <p className="text-sm text-muted-foreground">This action cannot be undone. The article will be permanently removed.</p>
+              <div className="flex gap-3">
+                <button onClick={() => setDeleteSlug(null)} className="flex-1 py-3 rounded-xl border border-border text-sm font-bold text-muted-foreground hover:bg-secondary transition-all">
+                  Cancel
+                </button>
+                <button onClick={() => handleDelete(deleteSlug)} className="flex-1 py-3 rounded-xl bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-all">
+                  Delete
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Generation Modal */}
       <AnimatePresence>
