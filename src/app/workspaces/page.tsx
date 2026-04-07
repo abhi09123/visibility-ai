@@ -34,7 +34,6 @@ export default function WorkspacesPage() {
       header_cta_text: 'Get Started',
       header_cta_url: '#',
       header_cta_color: color,
-      header_cta_description: '',
       footer_color: '#000000',
       footer_link_color: '#FFFFFF',
       logo_url: null,
