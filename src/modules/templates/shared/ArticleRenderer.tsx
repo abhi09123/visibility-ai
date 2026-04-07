@@ -164,13 +164,35 @@ function splitCustomComponents(body: string): Segment[] {
   let remaining = body;
 
   const patterns = [
+    // :::cta:::
+    { regex: /:::cta:::/i, handler: (): Segment => ({ type: 'midcta', content: '' }) },
+    // <MidCTA /> (legacy)
     { regex: /<MidCTA\s*\/>/i, handler: (): Segment => ({ type: 'midcta', content: '' }) },
+    // :::tldr\ncontent\n:::
+    { regex: /:::tldr\n([\s\S]*?)\n:::/i,
+      handler: (_m: string, c: string): Segment => ({ type: 'tldr', content: c.trim() })
+    },
+    // <TLDR>content</TLDR> (legacy)
     { regex: /<TLDR>([\s\S]*?)<\/TLDR>/i,
       handler: (_m: string, c: string): Segment => ({ type: 'tldr', content: c.trim() })
     },
-    { regex: /<Callout\s+type=["'](\w+)["']\s+label=["']([^"']+)["']\s*>([\s\S]*?)<\/Callout>/i,
-      handler: (_m: string, t: string, l: string, c: string): Segment => ({ type: 'callout', content: c.trim(), calloutType: t, label: l })
+    // :::callout-type Label\ncontent\n:::
+    { regex: /:::callout-(\w+)\s+([^\n]+)\n([\s\S]*?)\n:::/i,
+      handler: (_m: string, t: string, l: string, c: string): Segment => ({
+        type: 'callout', content: c.trim(), calloutType: t, label: l.trim()
+      })
     },
+    // <Callout type="key" label="text">content</Callout> (legacy)
+    { regex: /<Callout\s+type=["'](\w+)["']\s+label=["']([^"']+)["']\s*>([\s\S]*?)<\/Callout>/i,
+      handler: (_m: string, t: string, l: string, c: string): Segment => ({
+        type: 'callout', content: c.trim(), calloutType: t, label: l
+      })
+    },
+    // :::pullquote\ncontent\n:::
+    { regex: /:::pullquote\n([\s\S]*?)\n:::/i,
+      handler: (_m: string, c: string): Segment => ({ type: 'pullquote', content: c.trim().replace(/^[""\u201C]|[""\u201D]$/g, '') })
+    },
+    // <PullQuote>content</PullQuote> (legacy)
     { regex: /<PullQuote>([\s\S]*?)<\/PullQuote>/i,
       handler: (_m: string, c: string): Segment => ({ type: 'pullquote', content: c.trim().replace(/^[""\u201C]|[""\u201D]$/g, '') })
     },

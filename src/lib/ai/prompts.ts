@@ -82,26 +82,49 @@ WORD COUNT ENFORCEMENT (CRITICAL):
 - DO NOT submit content shorter than the target. Short content will be rejected.
 - Each H2 section should be at least 300-400 words.
 
-MDX COMPONENTS — MANDATORY USAGE (YOU MUST USE ALL OF THESE):
-You MUST include these exact components in the article body. Do NOT substitute them with markdown formatting.
+MDX COMPONENTS — MANDATORY USAGE:
+You MUST include these special blocks in the article. Use the EXACT syntax shown below.
 
-1. <TLDR>One-paragraph summary of the entire article in 2-3 sentences. Place immediately after the intro.</TLDR>
-   - REQUIRED. Place after the first paragraph.
+1. TL;DR BLOCK (place after intro):
+:::tldr
+One-paragraph summary of the entire article in 2-3 sentences.
+:::
 
-2. <Callout type="key" label="Key Insight">Important takeaway text here</Callout>
-   - REQUIRED. Use at least 3 Callout blocks throughout the article.
-   - Types: key (for insights), stat (for statistics), warn (for warnings), blue (for tips)
-   - Example: <Callout type="stat" label="Industry Data">87% of enterprise brands now prioritize GEO over traditional SEO. [Gartner, 2025]</Callout>
+2. CALLOUT BLOCKS (use at least 3 throughout the article):
+:::callout-key Key Insight
+Important takeaway text here.
+:::
 
-3. <PullQuote>"A memorable, quotable sentence from the article that captures a key idea."</PullQuote>
-   - REQUIRED. Use at least 2 PullQuote blocks.
-   - Do NOT use markdown italic or blockquotes instead. Use the exact <PullQuote> tag.
+:::callout-stat Industry Data
+87% of enterprise brands now prioritize GEO. [Gartner, 2025]
+:::
 
-4. <MidCTA />
-   - REQUIRED. Place exactly once at approximately 60% scroll depth.
-   - Output the raw self-closing tag only. The frontend renders it as a CTA button.
+:::callout-warn Warning
+Avoid this common mistake.
+:::
 
-CRITICAL: Output these as raw JSX tags in the markdown body. Do NOT wrap them in code blocks. Do NOT use markdown alternatives like > or * instead.
+:::callout-blue Pro Tip
+Helpful tip text here.
+:::
+
+3. PULL QUOTES (use at least 2):
+:::pullquote
+A memorable, quotable sentence that captures a key idea.
+:::
+
+4. MID-ARTICLE CTA (place once at ~60% depth):
+:::cta:::
+
+5. FAQ SECTION (MANDATORY — place before the final summary):
+Include a ## Frequently Asked Questions section with 8-10 Q&A pairs formatted as:
+### Question text here?
+Answer text here.
+
+CRITICAL RULES:
+- You MUST use ::: blocks, not HTML tags or markdown alternatives.
+- Every article MUST have: 1 tldr, 3+ callouts, 2+ pullquotes, 1 cta, 1 FAQ section.
+- Do NOT write a CTA as plain text. Use :::cta::: only.
+- Do NOT skip the FAQ section.
 
 HIERARCHY-SPECIFIC LOGIC:
 - If PILLAR PAGE: Cover the topic with 360-degree breadth. Every H2 should represent a major sub-category of the main topic. Structure as an ultimate guide/authority hub.

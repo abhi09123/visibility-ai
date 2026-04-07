@@ -586,14 +586,16 @@ function extractBody(content: string): string {
   // Remove JSON-LD script blocks
   text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
 
-  // Remove MDX components that the editor can't handle
-  // Replace Callout with blockquote-style content
+  // Remove MDX/fence components that the editor can't handle
+  // ::: fence blocks
+  text = text.replace(/:::callout-\w+\s+[^\n]+\n([\s\S]*?)\n:::/gi, '> $1');
+  text = text.replace(/:::pullquote\n([\s\S]*?)\n:::/gi, '> $1');
+  text = text.replace(/:::tldr\n([\s\S]*?)\n:::/gi, '**TL;DR:** $1');
+  text = text.replace(/:::cta:::/gi, '');
+  // Legacy JSX tags
   text = text.replace(/<Callout[^>]*>([\s\S]*?)<\/Callout>/gi, '> $1');
-  // Replace PullQuote with blockquote
   text = text.replace(/<PullQuote>([\s\S]*?)<\/PullQuote>/gi, '> $1');
-  // Replace TLDR with bold paragraph
   text = text.replace(/<TLDR>([\s\S]*?)<\/TLDR>/gi, '**TL;DR:** $1');
-  // Remove MidCTA (it's auto-inserted on publish)
   text = text.replace(/<MidCTA\s*\/>/gi, '');
 
   // Clean up extra whitespace

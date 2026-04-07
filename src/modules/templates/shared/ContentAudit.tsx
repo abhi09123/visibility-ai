@@ -27,11 +27,15 @@ function extractCleanText(raw: string): string {
   // Remove JSON-LD script blocks
   text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
 
-  // Remove MDX components (Callout, PullQuote, MidCTA, TLDR)
+  // Remove MDX components (both ::: fence and legacy JSX)
+  text = text.replace(/:::callout-\w+\s+[^\n]+\n[\s\S]*?\n:::/gi, '');
+  text = text.replace(/:::pullquote\n[\s\S]*?\n:::/gi, '');
+  text = text.replace(/:::tldr\n[\s\S]*?\n:::/gi, '');
+  text = text.replace(/:::cta:::/gi, '');
   text = text.replace(/<Callout[\s\S]*?<\/Callout>/gi, '');
   text = text.replace(/<PullQuote>[\s\S]*?<\/PullQuote>/gi, '');
-  text = text.replace(/<MidCTA\s*\/>/gi, '');
   text = text.replace(/<TLDR>[\s\S]*?<\/TLDR>/gi, '');
+  text = text.replace(/<MidCTA\s*\/>/gi, '');
   text = text.replace(/<[^>]+>/g, ''); // Any remaining HTML/JSX tags
 
   // Remove markdown syntax
