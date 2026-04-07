@@ -16,11 +16,10 @@ export async function POST(req: Request) {
 
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // 1. Check schedule config
+    // 1. Check for any enabled auto-publish config (across all workspaces)
     const { data: config } = await supabase
       .from('autopublish_config')
       .select('*')
-      .eq('workspace_id', 'workspace-1')
       .eq('enabled', true)
       .single();
 
@@ -34,11 +33,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: "Not yet time to publish" });
     }
 
-    // 3. Get next pending topic
+    // 3. Get next pending topic for this workspace
+    const wsId = config.workspace_id;
     const { data: queueItem } = await supabase
       .from('autopublish_queue')
       .select('*')
-      .eq('workspace_id', 'workspace-1')
+      .eq('workspace_id', wsId)
       .eq('status', 'pending')
       .order('created_at', { ascending: true })
       .limit(1)
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     const { data: workspace } = await supabase
       .from('workspaces')
       .select('brand_name, brand_color, domain, header_cta_text, header_cta_url, header_cta_description')
-      .eq('id', 'workspace-1')
+      .eq('id', wsId)
       .single();
 
     const brandName = workspace?.brand_name || 'Visibility AI';
@@ -127,7 +127,7 @@ export async function POST(req: Request) {
     const { data: existingArticles } = await supabase
       .from('articles')
       .select('title, slug')
-      .eq('workspace_id', 'workspace-1')
+      .eq('workspace_id', wsId)
       .eq('status', 'Published');
 
     let mdx = processedMdx;
@@ -196,7 +196,7 @@ export async function POST(req: Request) {
         description: `Deep-dive guide on ${topic} optimized for AI visibility.`,
         category: clusterType,
         reading_time: readingTime,
-        workspace_id: 'workspace-1',
+        workspace_id: wsId,
         status: 'Published',
         published_at: new Date().toISOString(),
         created_at: new Date().toISOString(),
@@ -255,7 +255,7 @@ export async function POST(req: Request) {
       await supabase
         .from('autopublish_queue')
         .update({ status: 'failed', error_message: error.message })
-        .eq('workspace_id', 'workspace-1')
+        .eq('workspace_id', wsId)
         .eq('status', 'generating');
     } catch {}
 

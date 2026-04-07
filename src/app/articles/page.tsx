@@ -28,6 +28,7 @@ import {
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/lib/supabase/client';
+import { useWorkspace } from '@/lib/workspace/context';
 
 export default function ArticlesPage() {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -52,6 +53,7 @@ export default function ArticlesPage() {
 
   const [deleteSlug, setDeleteSlug] = useState<string | null>(null);
 
+  const { workspaceId } = useWorkspace();
   const { push } = useRouter();
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export default function ArticlesPage() {
       const { data, error } = await supabase
         .from('articles')
         .select('*')
+        .eq('workspace_id', workspaceId)
         .order('created_at', { ascending: false });
       
       if (!error && data) {
@@ -69,7 +72,7 @@ export default function ArticlesPage() {
       setLoading(false);
     }
     fetchArticles();
-  }, []);
+  }, [workspaceId]);
 
   const handleDelete = async (slug: string) => {
     const { error } = await supabase.from('articles').delete().eq('slug', slug);
@@ -198,7 +201,7 @@ export default function ArticlesPage() {
                 </td>
                 <td className="px-8 py-6 text-right">
                   <div className="flex items-center justify-end gap-3">
-                    <button onClick={() => push(`/pub/workspace-1/${article.slug}`)} className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Eye className="w-5 h-5" /></button>
+                    <button onClick={() => push(`/pub/${workspaceId}/${article.slug}`)} className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Eye className="w-5 h-5" /></button>
                     <button onClick={() => push(`/articles/edit/${article.slug}`)} className="p-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-2xl transition-all"><Edit3 className="w-5 h-5" /></button>
                     <button onClick={() => setDeleteSlug(article.slug)} className="p-3 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-2xl transition-all"><Trash2 className="w-5 h-5" /></button>
                   </div>

@@ -4,10 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { Layers, ArrowRight, AlertTriangle, CheckCircle2, Link2, Target, BrainCircuit, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase/client';
+import { useWorkspace } from '@/lib/workspace/context';
 import { analyzeTopicalAuthority, buildLinkGraph, detectSearchIntent, type LinkEdge } from '@/lib/ai/semanticEngine';
 import Link from 'next/link';
 
 export default function AuthorityDashboard() {
+  const { workspaceId } = useWorkspace();
   const [loading, setLoading] = useState(true);
   const [pillars, setPillars] = useState<{ slug: string; title: string; clusterCount: number }[]>([]);
   const [orphans, setOrphans] = useState<{ title: string; slug: string }[]>([]);
@@ -20,8 +22,8 @@ export default function AuthorityDashboard() {
   useEffect(() => {
     async function load() {
       const [authority, edges] = await Promise.all([
-        analyzeTopicalAuthority('workspace-1'),
-        buildLinkGraph('workspace-1'),
+        analyzeTopicalAuthority(workspaceId),
+        buildLinkGraph(workspaceId),
       ]);
 
       setPillars(authority.pillars);
@@ -34,7 +36,7 @@ export default function AuthorityDashboard() {
       const { data: articles } = await supabase
         .from('articles')
         .select('title, content, status')
-        .eq('workspace_id', 'workspace-1')
+        .eq('workspace_id', workspaceId)
         .eq('status', 'Published');
 
       if (articles) {
@@ -159,7 +161,7 @@ export default function AuthorityDashboard() {
                   <BrainCircuit className="w-5 h-5 text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <Link href={`/pub/workspace-1/${p.slug}`} className="text-sm font-bold text-foreground hover:text-primary transition-colors truncate block">
+                  <Link href={`/pub/${workspaceId}/${p.slug}`} className="text-sm font-bold text-foreground hover:text-primary transition-colors truncate block">
                     {p.title}
                   </Link>
                   <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest italic">

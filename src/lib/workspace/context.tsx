@@ -1,0 +1,83 @@
+"use client";
+
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/lib/supabase/client';
+
+interface Workspace {
+  id: string;
+  brand_name: string;
+  brand_color: string;
+  logo_url: string | null;
+  domain: string;
+}
+
+interface WorkspaceContextType {
+  workspaceId: string;
+  workspace: Workspace | null;
+  workspaces: Workspace[];
+  setWorkspaceId: (id: string) => void;
+  refreshWorkspaces: () => Promise<void>;
+}
+
+const WorkspaceContext = createContext<WorkspaceContextType>({
+  workspaceId: '',
+  workspace: null,
+  workspaces: [],
+  setWorkspaceId: () => {},
+  refreshWorkspaces: async () => {},
+});
+
+export function useWorkspace() {
+  return useContext(WorkspaceContext);
+}
+
+const STORAGE_KEY = 'visibility-ai-workspace-id';
+
+export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
+  const [workspaceId, setWorkspaceIdState] = useState('');
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
+
+  const refreshWorkspaces = useCallback(async () => {
+    const { data } = await supabase
+      .from('workspaces')
+      .select('id, brand_name, brand_color, logo_url, domain')
+      .order('brand_name');
+    if (data && data.length > 0) {
+      setWorkspaces(data as Workspace[]);
+      // If no workspace selected yet, pick from localStorage or first
+      if (!workspaceId) {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const valid = stored && data.some(w => w.id === stored);
+        const id = valid ? stored! : data[0].id;
+        setWorkspaceIdState(id);
+        setWorkspace(data.find(w => w.id === id) as Workspace);
+      }
+    }
+  }, [workspaceId]);
+
+  const setWorkspaceId = useCallback((id: string) => {
+    setWorkspaceIdState(id);
+    localStorage.setItem(STORAGE_KEY, id);
+    const ws = workspaces.find(w => w.id === id);
+    if (ws) setWorkspace(ws);
+  }, [workspaces]);
+
+  useEffect(() => {
+    refreshWorkspaces();
+  }, [refreshWorkspaces]);
+
+  // Update workspace object when workspaceId or workspaces change
+  useEffect(() => {
+    if (workspaceId && workspaces.length > 0) {
+      const ws = workspaces.find(w => w.id === workspaceId);
+      if (ws) setWorkspace(ws);
+    }
+  }, [workspaceId, workspaces]);
+
+  return (
+    <WorkspaceContext.Provider value={{ workspaceId, workspace, workspaces, setWorkspaceId, refreshWorkspaces }}>
+      {children}
+    </WorkspaceContext.Provider>
+  );
+}

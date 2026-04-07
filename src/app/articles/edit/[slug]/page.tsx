@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
+import { useWorkspace } from '@/lib/workspace/context';
 import ContentAudit from '@/modules/templates/shared/ContentAudit';
 import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
 import { MOCK_WORKSPACE } from '@/modules/templates/shared/mock-data';
@@ -16,6 +17,7 @@ const ArticleEditor = lazy(() => import('@/components/editor/ArticleEditor'));
 
 export default function EditArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
+  const { workspaceId } = useWorkspace();
   const router = useRouter();
   const [article, setArticle] = useState<any>(null);
   const [mdxContent, setMdxContent] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export default function EditArticlePage({ params }: { params: Promise<{ slug: st
     async function load() {
       const [{ data: art }, { data: ws }] = await Promise.all([
         supabase.from('articles').select('*').eq('slug', slug).single(),
-        supabase.from('workspaces').select('*').eq('id', 'workspace-1').single(),
+        supabase.from('workspaces').select('*').eq('id', workspaceId).single(),
       ]);
       if (art) { setArticle(art); setMdxContent(art.content); }
       if (ws) setWorkspace(ws as WorkspaceConfig);
@@ -62,7 +64,7 @@ export default function EditArticlePage({ params }: { params: Promise<{ slug: st
     setIsPublishing(false);
     if (!error) {
       setArticle((a: any) => ({ ...a, status: 'Published' }));
-      router.push(`/pub/workspace-1/${slug}`);
+      router.push(`/pub/${workspaceId}/${slug}`);
     }
   };
 

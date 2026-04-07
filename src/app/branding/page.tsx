@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
+import { useWorkspace } from '@/lib/workspace/context';
 import { resolveTemplate, TEMPLATE_REGISTRY, TEMPLATE_IDS } from '@/modules/templates';
 import { MOCK_ARTICLES } from '@/modules/templates/shared/mock-data';
 import type { TemplateId, WorkspaceConfig, MenuItem } from '@/modules/templates/shared/types';
@@ -74,6 +75,7 @@ export default function BrandingHub() {
   const [domainStatus, setDomainStatus] = useState<'idle' | 'registering' | 'success' | 'error'>('idle');
   const [domainError, setDomainError] = useState('');
   const [previousDomain, setPreviousDomain] = useState('');
+  const { workspaceId } = useWorkspace();
 
   // Load from Supabase
   useEffect(() => {
@@ -81,7 +83,7 @@ export default function BrandingHub() {
       const { data } = await supabase
         .from('workspaces')
         .select('*')
-        .eq('id', 'workspace-1')
+        .eq('id', workspaceId)
         .single();
 
       if (data) {
@@ -110,7 +112,7 @@ export default function BrandingHub() {
       setLoaded(true);
     }
     load();
-  }, []);
+  }, [workspaceId]);
 
   // Save to Supabase
   const save = async () => {
@@ -123,7 +125,7 @@ export default function BrandingHub() {
         const res = await fetch('/api/domain', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ domain, workspaceId: 'workspace-1' }),
+          body: JSON.stringify({ domain, workspaceId }),
         });
         const data = await res.json();
         if (data.success) {
@@ -142,7 +144,7 @@ export default function BrandingHub() {
     const { error } = await supabase
       .from('workspaces')
       .upsert([{
-        id: 'workspace-1',
+        id: workspaceId,
         template_id: templateId,
         brand_color: brandColor,
         header_color: headerColor,
@@ -192,7 +194,7 @@ export default function BrandingHub() {
 
   // Build workspace config for live preview
   const workspace: WorkspaceConfig = {
-    id: 'workspace-1',
+    id: workspaceId,
     template_id: templateId,
     brand_color: brandColor,
     header_color: headerColor,

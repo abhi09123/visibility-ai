@@ -14,6 +14,7 @@ const geistMono = Geist_Mono({
 
 import { DashboardShell } from "@/components/DashboardShell";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { WorkspaceProvider } from "@/lib/workspace/context";
 
 export const metadata: Metadata = {
   title: "Visibility AI | Content Operating System",
@@ -33,9 +34,11 @@ export default function RootLayout({
     >
       <body className="min-h-full">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          <DashboardShell>
-            {children}
-          </DashboardShell>
+          <WorkspaceProvider>
+            <DashboardShell>
+              {children}
+            </DashboardShell>
+          </WorkspaceProvider>
         </ThemeProvider>
       </body>
     </html>

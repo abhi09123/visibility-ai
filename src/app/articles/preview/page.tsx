@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
+import { useWorkspace } from '@/lib/workspace/context';
 import ContentAudit from '@/modules/templates/shared/ContentAudit';
 import { generateCoverImage } from '@/modules/templates/shared/coverImage';
 import { postProcessWithLinks } from '@/lib/ai/postProcess';
@@ -119,19 +120,21 @@ function ArticlePreviewContent() {
   const [articleStatus, setArticleStatus] = useState<'generating' | 'draft' | 'published'>('generating');
 
   const [workspace, setWorkspace] = useState<WorkspaceConfig | null>(null);
+  const { workspaceId } = useWorkspace();
 
   // Fetch workspace config on mount
   useEffect(() => {
     async function loadWorkspace() {
+      if (!workspaceId) return;
       const { data } = await supabase
         .from('workspaces')
         .select('*')
-        .eq('id', 'workspace-1')
+        .eq('id', workspaceId)
         .single();
       if (data) setWorkspace(data as WorkspaceConfig);
     }
     loadWorkspace();
-  }, []);
+  }, [workspaceId]);
 
   const steps = [
     { title: "Archetype Definition", desc: "Setting persona and intent context" },
@@ -159,7 +162,7 @@ function ArticlePreviewContent() {
       const { data: wsData } = await supabase
         .from('workspaces')
         .select('brand_name, brand_color')
-        .eq('id', 'workspace-1')
+        .eq('id', workspaceId)
         .single();
 
       const cover = generateCoverImage({
@@ -176,7 +179,7 @@ function ArticlePreviewContent() {
         description: `Deep-dive guide on ${topic} optimized for AI visibility.`,
         category: cluster,
         reading_time: wordCount.includes('1,000') ? '5 min read' : wordCount.includes('4,000') ? '20 min read' : '15 min read',
-        workspace_id: 'workspace-1',
+        workspace_id: workspaceId,
         status: 'Draft',
         visibility_score: 85 + Math.floor(Math.random() * 10),
         cta_text: ctaText || null,
@@ -242,7 +245,7 @@ function ArticlePreviewContent() {
 
       setArticleStatus('published');
       alert("🚀 ARTICLE PUBLISHED SUCCESSFULLY!");
-      router.push(`/pub/workspace-1/${slug}`);
+      router.push(`/pub/${workspaceId}/${slug}`);
 
     } catch (err: any) {
        console.error("Publish Error:", err);
@@ -323,8 +326,8 @@ function ArticlePreviewContent() {
           secondaryKeywords,
           callouts,
           currentSlug,
-          workspaceId: 'workspace-1',
-          linkBuilder: (s: string) => `/pub/workspace-1/${s}`,
+          workspaceId,
+          linkBuilder: (s: string) => `/pub/${workspaceId}/${s}`,
         });
         setMdxContent(processed);
         await saveDraft(processed);
@@ -563,7 +566,7 @@ function ArticlePreviewContent() {
                           reading_time: '',
                           published_at: new Date().toISOString(),
                           created_at: new Date().toISOString(),
-                          workspace_id: 'workspace-1',
+                          workspace_id: workspaceId,
                           cta_text: ctaText || undefined,
                           cta_link: ctaLink || undefined,
                           cta_description: ctaDescription || undefined,

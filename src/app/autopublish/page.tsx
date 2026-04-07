@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase/client';
+import { useWorkspace } from '@/lib/workspace/context';
 import type { QueueItem, ScheduleConfig } from '@/modules/autopublish/types';
 
 const DEFAULT_CONFIG: Partial<ScheduleConfig> = {
@@ -30,6 +31,7 @@ const DEFAULT_CONFIG: Partial<ScheduleConfig> = {
 };
 
 export default function AutoPublishPage() {
+  const { workspaceId } = useWorkspace();
   const [config, setConfig] = useState<Partial<ScheduleConfig>>(DEFAULT_CONFIG);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,7 +47,7 @@ export default function AutoPublishPage() {
       const { data: cfgData } = await supabase
         .from('autopublish_config')
         .select('*')
-        .eq('workspace_id', 'workspace-1')
+        .eq('workspace_id', workspaceId)
         .single();
 
       if (cfgData) setConfig(cfgData);
@@ -53,7 +55,7 @@ export default function AutoPublishPage() {
       const { data: queueData } = await supabase
         .from('autopublish_queue')
         .select('*')
-        .eq('workspace_id', 'workspace-1')
+        .eq('workspace_id', workspaceId)
         .order('created_at', { ascending: true });
 
       if (queueData) setQueue(queueData as QueueItem[]);
@@ -67,8 +69,8 @@ export default function AutoPublishPage() {
     setSaving(true);
     const payload = {
       ...config,
-      id: config.id || 'config-workspace-1',
-      workspace_id: 'workspace-1',
+      id: config.id || `config-${workspaceId}`,
+      workspace_id: workspaceId,
     };
 
     await supabase
@@ -84,7 +86,7 @@ export default function AutoPublishPage() {
     const { data } = await supabase
       .from('autopublish_queue')
       .insert([{
-        workspace_id: 'workspace-1',
+        workspace_id: workspaceId,
         topic: newTopic.trim(),
         status: 'pending',
         persona: config.default_persona || 'Intermediate',
@@ -109,7 +111,7 @@ export default function AutoPublishPage() {
     if (topics.length === 0) return;
 
     const items = topics.map(topic => ({
-      workspace_id: 'workspace-1',
+      workspace_id: workspaceId,
       topic,
       status: 'pending' as const,
       persona: config.default_persona || 'Intermediate',
@@ -156,7 +158,7 @@ export default function AutoPublishPage() {
         const { data: queueData } = await supabase
           .from('autopublish_queue')
           .select('*')
-          .eq('workspace_id', 'workspace-1')
+          .eq('workspace_id', workspaceId)
           .order('created_at', { ascending: true });
         if (queueData) setQueue(queueData as QueueItem[]);
 
@@ -164,7 +166,7 @@ export default function AutoPublishPage() {
         const { data: cfgData } = await supabase
           .from('autopublish_config')
           .select('*')
-          .eq('workspace_id', 'workspace-1')
+          .eq('workspace_id', workspaceId)
           .single();
         if (cfgData) setConfig(cfgData);
       } else {

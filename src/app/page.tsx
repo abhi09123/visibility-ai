@@ -16,9 +16,11 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase/client';
+import { useWorkspace } from '@/lib/workspace/context';
 import Link from 'next/link';
 
 export default function DashboardPage() {
+  const { workspaceId } = useWorkspace();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState([
     { name: 'AI Citations', value: '0', change: '+0%', icon: MessageSquare, color: 'text-blue-500' },
@@ -155,7 +157,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="grid grid-cols-1 divide-y divide-border/20">
                   {recentArticles.map((article) => (
-                    <Link href={`/pub/workspace-1/${article.slug}`} key={article.id} className="p-6 flex items-center justify-between hover:bg-secondary/40 transition-colors group">
+                    <Link href={`/pub/${workspaceId}/${article.slug}`} key={article.id} className="p-6 flex items-center justify-between hover:bg-secondary/40 transition-colors group">
                       <div className="flex items-center gap-6">
                         <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center shrink-0 border border-border/40">
                           <FileText className="w-6 h-6 text-muted-foreground" />
