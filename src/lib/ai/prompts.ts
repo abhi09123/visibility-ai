@@ -82,11 +82,26 @@ WORD COUNT ENFORCEMENT (CRITICAL):
 - DO NOT submit content shorter than the target. Short content will be rejected.
 - Each H2 section should be at least 300-400 words.
 
-MDX COMPONENTS ALLOWED:
-- <TLDR>One-paragraph summary of the entire article in 2-3 sentences. Place immediately after the intro.</TLDR>
-- <Callout type="key|warn|stat|blue" label="text">content</Callout>
-- <PullQuote>"quote"</PullQuote>
-- <MidCTA /> (Place at 60% scroll depth. This will render as a CTA button with text "{{cta_text}}" linking to "{{cta_link}}". Just output the raw <MidCTA /> tag — the frontend handles styling.)
+MDX COMPONENTS — MANDATORY USAGE (YOU MUST USE ALL OF THESE):
+You MUST include these exact components in the article body. Do NOT substitute them with markdown formatting.
+
+1. <TLDR>One-paragraph summary of the entire article in 2-3 sentences. Place immediately after the intro.</TLDR>
+   - REQUIRED. Place after the first paragraph.
+
+2. <Callout type="key" label="Key Insight">Important takeaway text here</Callout>
+   - REQUIRED. Use at least 3 Callout blocks throughout the article.
+   - Types: key (for insights), stat (for statistics), warn (for warnings), blue (for tips)
+   - Example: <Callout type="stat" label="Industry Data">87% of enterprise brands now prioritize GEO over traditional SEO. [Gartner, 2025]</Callout>
+
+3. <PullQuote>"A memorable, quotable sentence from the article that captures a key idea."</PullQuote>
+   - REQUIRED. Use at least 2 PullQuote blocks.
+   - Do NOT use markdown italic or blockquotes instead. Use the exact <PullQuote> tag.
+
+4. <MidCTA />
+   - REQUIRED. Place exactly once at approximately 60% scroll depth.
+   - Output the raw self-closing tag only. The frontend renders it as a CTA button.
+
+CRITICAL: Output these as raw JSX tags in the markdown body. Do NOT wrap them in code blocks. Do NOT use markdown alternatives like > or * instead.
 
 HIERARCHY-SPECIFIC LOGIC:
 - If PILLAR PAGE: Cover the topic with 360-degree breadth. Every H2 should represent a major sub-category of the main topic. Structure as an ultimate guide/authority hub.
