@@ -1,4 +1,4 @@
-import { generateArticle } from "@/lib/ai/writer";
+import { ARTICLE_WRITER_PROMPT } from "@/lib/ai/prompts";
 import { generateCoverImage } from "@/modules/templates/shared/coverImage";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
@@ -56,62 +56,101 @@ export async function POST(req: Request) {
     // 5. Fetch workspace config
     const { data: workspace } = await supabase
       .from('workspaces')
-      .select('brand_name, brand_color, domain, header_cta_text, header_cta_url')
+      .select('brand_name, brand_color, domain, header_cta_text, header_cta_url, header_cta_description')
       .eq('id', 'workspace-1')
       .single();
 
     const brandName = workspace?.brand_name || 'Visibility AI';
     const brandColor = workspace?.brand_color || '#FF6600';
     const brandDomain = workspace?.domain || 'visibility-ai.com';
+    const ctaText = queueItem.cta_text || workspace?.header_cta_text || 'Get Started';
+    const ctaLink = queueItem.cta_link || workspace?.header_cta_url || '#';
 
-    // 6. Generate article
-    const mdx = await generateArticle({
-      topic: queueItem.topic,
-      apiKey,
-      persona: queueItem.persona || config.default_persona || 'Intermediate',
-      intent: queueItem.intent || config.default_intent || 'Informational',
-      cluster_type: queueItem.cluster_type || 'Pillar Page',
-      tone: queueItem.tone || config.default_tone || 'Professional',
-      word_count: queueItem.word_count || config.default_word_count || '~2,500 (Standard)',
-      brand_name: brandName,
-      brand_domain: brandDomain,
-      cta_text: queueItem.cta_text || workspace?.header_cta_text || 'Get Started',
-      cta_link: queueItem.cta_link || workspace?.header_cta_url || '#',
+    // 6. Build prompt
+    const topic = queueItem.topic;
+    const persona = queueItem.persona || config.default_persona || 'Intermediate';
+    const intent = queueItem.intent || config.default_intent || 'Informational';
+    const clusterType = queueItem.cluster_type || 'Pillar Page';
+    const tone = queueItem.tone || config.default_tone || 'Professional';
+    const wordCountRaw = queueItem.word_count || config.default_word_count || '~2,500 (Standard)';
+    const wcNum = wordCountRaw.includes('1,000') ? '1,000' : wordCountRaw.includes('4,000') ? '4,000' : '2,500';
+
+    const prompt = ARTICLE_WRITER_PROMPT
+      .replace(/{{keyword}}/g, topic)
+      .replace(/{{persona}}/g, persona)
+      .replace(/{{intent}}/g, intent)
+      .replace(/{{cluster_type}}/g, clusterType)
+      .replace(/{{tone}}/g, tone)
+      .replace(/{{word_count}}/g, wcNum)
+      .replace(/{{brand_name}}/g, brandName)
+      .replace(/{{brand_domain}}/g, brandDomain)
+      .replace(/{{secondary_keywords}}/g, 'None provided — derive LSI keywords from topic')
+      .replace(/{{cta_text}}/g, ctaText)
+      .replace(/{{cta_link}}/g, ctaLink)
+      .replace(/{{slug}}/g, topic.toLowerCase().replace(/[^a-z0-9]+/g, '-'))
+      .replace(/CURRENT_DATE/g, new Date().toISOString().split('T')[0])
+      .replace(/NEXT_REVIEW_DATE/g, new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
+
+    // 7. Call OpenRouter
+    const aiResponse = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'HTTP-Referer': 'https://visibility.ai',
+        'X-Title': 'Visibility AI',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'anthropic/claude-sonnet-4.5',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.7,
+        max_tokens: 16384,
+      }),
     });
 
-    // 7. Generate cover image
-    const slug = queueItem.topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    if (!aiResponse.ok) {
+      const errData = await aiResponse.json().catch(() => ({}));
+      throw new Error(errData.error?.message || `AI API error: ${aiResponse.status}`);
+    }
+
+    const aiData = await aiResponse.json();
+    const mdx = aiData.choices[0].message.content;
+
+    // 8. Generate cover image
+    const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const cover = generateCoverImage({
-      title: queueItem.topic,
-      category: queueItem.cluster_type || 'Pillar Page',
+      title: topic,
+      category: clusterType,
       brandName,
       brandColor,
     });
 
-    // 8. Determine reading time
-    const wc = queueItem.word_count || config.default_word_count || '';
-    const readingTime = wc.includes('1,000') ? '5 min read' : wc.includes('4,000') ? '20 min read' : '15 min read';
+    // 9. Determine reading time
+    const readingTime = wordCountRaw.includes('1,000') ? '5 min read' : wordCountRaw.includes('4,000') ? '20 min read' : '15 min read';
 
-    // 9. Parse tags
+    // 10. Parse tags
     const tags = queueItem.tags ? queueItem.tags.split(',').map((t: string) => t.trim()).filter(Boolean) : [];
 
-    // 10. Publish article
+    // 11. Publish article
     const { error: articleError } = await supabase
       .from('articles')
       .upsert([{
-        title: queueItem.topic,
+        title: topic,
         slug,
         content: mdx,
-        description: `Deep-dive guide on ${queueItem.topic} optimized for AI visibility.`,
-        category: queueItem.cluster_type || 'Pillar Page',
+        description: `Deep-dive guide on ${topic} optimized for AI visibility.`,
+        category: clusterType,
         reading_time: readingTime,
         workspace_id: 'workspace-1',
+        status: 'Published',
         published_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
         visibility_score: 85 + Math.floor(Math.random() * 10),
         cta_text: queueItem.cta_text || null,
         cta_link: queueItem.cta_link || null,
+        cta_description: null,
         tags,
-        cluster_type: queueItem.cluster_type || 'Pillar Page',
+        cluster_type: clusterType,
         cluster_parent_slug: queueItem.parent_pillar || null,
         cover_image: cover.url,
         cover_image_alt: cover.alt,
@@ -119,7 +158,7 @@ export async function POST(req: Request) {
 
     if (articleError) throw articleError;
 
-    // 11. Update queue item
+    // 12. Update queue item
     await supabase
       .from('autopublish_queue')
       .update({
@@ -129,7 +168,7 @@ export async function POST(req: Request) {
       })
       .eq('id', queueItem.id);
 
-    // 12. Update schedule — calculate next publish time
+    // 13. Update schedule
     const nextPublish = new Date();
     nextPublish.setDate(nextPublish.getDate() + config.frequency_days);
     const [hours, minutes] = (config.publish_time || '09:00').split(':');
@@ -146,14 +185,13 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       slug,
-      topic: queueItem.topic,
+      topic,
       nextPublishAt: nextPublish.toISOString(),
     });
 
   } catch (error: any) {
     console.error("Auto-publish error:", error);
 
-    // Try to mark queue item as failed
     try {
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
       const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
