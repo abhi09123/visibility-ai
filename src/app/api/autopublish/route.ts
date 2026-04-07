@@ -123,7 +123,7 @@ export async function POST(req: Request) {
       ctaLink,
     });
 
-    // Server-side internal linking (can't use client supabase)
+    // Server-side internal linking — matches client-side semanticEngine logic
     const { data: existingArticles } = await supabase
       .from('articles')
       .select('title, slug')
@@ -140,11 +140,31 @@ export async function POST(req: Request) {
 
       for (const art of sorted) {
         if (linksInjected >= 5) break;
-        const escaped = art.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`(?<=[^\\[])\\b(${escaped})\\b(?=[^\\]])`, 'i');
-        if (regex.test(mdx)) {
-          mdx = mdx.replace(regex, `[$1](https://${brandDomain}/${art.slug})`);
-          linksInjected++;
+
+        // Try full title and simplified title (without year/power words)
+        const phrases = [
+          art.title,
+          art.title.replace(/\s*(20\d{2}|Ultimate|Complete|Definitive|Essential|Guide|Mastery)\s*/gi, ' ').trim(),
+        ].filter(p => p.length > 10);
+
+        for (const phrase of phrases) {
+          const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          // Match in paragraph text only — skip headings, links, code, fences
+          const lines = mdx.split('\n');
+          let matched = false;
+          for (let li = 0; li < lines.length; li++) {
+            const line = lines[li];
+            if (line.startsWith('#') || line.startsWith(':::') || line.startsWith('|') || line.startsWith('```') || line.includes(`](`) ) continue;
+            const re = new RegExp(`\\b(${escaped})\\b`, 'i');
+            const m = line.match(re);
+            if (m) {
+              lines[li] = line.replace(re, `[${m[1]}](https://${brandDomain}/${art.slug})`);
+              linksInjected++;
+              matched = true;
+              break;
+            }
+          }
+          if (matched) { mdx = lines.join('\n'); break; }
         }
       }
     }
@@ -186,7 +206,7 @@ export async function POST(req: Request) {
         cta_description: null,
         tags,
         cluster_type: clusterType,
-        cluster_parent_slug: queueItem.parent_pillar || null,
+        cluster_parent_slug: queueItem.cluster_parent_slug || queueItem.parent_pillar || null,
         cover_image: cover.url,
         cover_image_alt: cover.alt,
       }], { onConflict: 'slug' });

@@ -85,10 +85,62 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
     ],
   });
 
+  // Organization schema
+  const orgSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": workspace.brand_name,
+    "url": `https://${domain}`,
+    ...(workspace.logo_url ? { "logo": workspace.logo_url } : {}),
+  });
+
+  // WebSite schema with SearchAction
+  const webSiteSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": workspace.brand_name,
+    "url": `https://${domain}`,
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": `https://${domain}/search?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  });
+
+  // WebPage schema
+  const webPageSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": title,
+    "description": description,
+    "url": canonical,
+    "isPartOf": { "@type": "WebSite", "name": workspace.brand_name, "url": `https://${domain}` },
+    "breadcrumb": { "@type": "BreadcrumbList", "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home" },
+      { "@type": "ListItem", "position": 2, "name": article.category },
+      { "@type": "ListItem", "position": 3, "name": title },
+    ]},
+  });
+
+  // Speakable schema
+  const speakableSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": ["h1", "[data-speakable]", "h2", ".tldr"],
+    },
+    "url": canonical,
+  });
+
   const allSchemas = [
     ...jsonLdSchemas,
     articleSchema,
     breadcrumbSchema,
+    orgSchema,
+    webSiteSchema,
+    webPageSchema,
+    speakableSchema,
     ...(faqSchema ? [faqSchema] : []),
   ];
 

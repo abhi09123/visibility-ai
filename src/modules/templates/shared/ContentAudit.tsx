@@ -159,6 +159,31 @@ export default function ContentAudit({ content, topic, targetWordCount }: Conten
       detail: `${entityMentions} entity mentions detected`,
     });
 
+    // GEO-specific metrics
+    const citationPattern = /\[([A-Z][^\]]{2,30}),\s*\d{4}\]/g;
+    const citationCount = (rawBody.match(citationPattern) || []).length;
+    auditItems.push({
+      label: 'Source Citations',
+      status: citationCount >= 3 ? 'pass' : citationCount >= 1 ? 'warn' : 'fail',
+      detail: `${citationCount} [Source, Year] citations found`,
+    });
+
+    const h2Lines = rawBody.match(/^##\s+.+/gm) || [];
+    const questionH2s = h2Lines.filter(h => h.includes('?')).length;
+    auditItems.push({
+      label: 'Question Headings',
+      status: questionH2s >= 3 ? 'pass' : questionH2s >= 1 ? 'warn' : 'fail',
+      detail: `${questionH2s}/${h2Lines.length} H2s are questions (triggers PAA + AI citations)`,
+    });
+
+    const hedgingWords = ['it seems', 'possibly', 'perhaps', 'maybe', 'might be', 'could be'];
+    const hedgingCount = hedgingWords.reduce((sum, w) => sum + (bodyLower.split(w).length - 1), 0);
+    auditItems.push({
+      label: 'Answer Confidence',
+      status: hedgingCount === 0 ? 'pass' : hedgingCount <= 2 ? 'warn' : 'fail',
+      detail: hedgingCount === 0 ? 'No hedging language — strong AI citation signal' : `${hedgingCount} hedging phrases found (weakens AI citation)`,
+    });
+
     setItems(auditItems);
 
     async function checkDuplicates() {
