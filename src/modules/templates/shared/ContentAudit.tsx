@@ -16,6 +16,44 @@ interface AuditItem {
   detail: string;
 }
 
+/** Strip everything except readable body text */
+function extractCleanText(raw: string): string {
+  let text = raw;
+
+  // Remove frontmatter
+  const fmMatch = text.match(/^---[\s\S]*?---\s*/);
+  if (fmMatch) text = text.slice(fmMatch[0].length);
+
+  // Remove JSON-LD script blocks
+  text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
+
+  // Remove MDX components (Callout, PullQuote, MidCTA, TLDR)
+  text = text.replace(/<Callout[\s\S]*?<\/Callout>/gi, '');
+  text = text.replace(/<PullQuote>[\s\S]*?<\/PullQuote>/gi, '');
+  text = text.replace(/<MidCTA\s*\/>/gi, '');
+  text = text.replace(/<TLDR>[\s\S]*?<\/TLDR>/gi, '');
+  text = text.replace(/<[^>]+>/g, ''); // Any remaining HTML/JSX tags
+
+  // Remove markdown syntax
+  text = text.replace(/^#{1,6}\s+/gm, '');       // Headings
+  text = text.replace(/\*\*([^*]+)\*\*/g, '$1');  // Bold
+  text = text.replace(/\*([^*]+)\*/g, '$1');       // Italic
+  text = text.replace(/`([^`]+)`/g, '$1');         // Inline code
+  text = text.replace(/```[\s\S]*?```/g, '');      // Code blocks
+  text = text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'); // Links
+  text = text.replace(/!\[([^\]]*)\]\([^)]+\)/g, '');  // Images
+  text = text.replace(/^\|.*\|$/gm, '');           // Table rows
+  text = text.replace(/^[-*+]\s+/gm, '');          // List markers
+  text = text.replace(/^\d+\.\s+/gm, '');          // Numbered lists
+  text = text.replace(/^>\s+/gm, '');              // Blockquotes
+  text = text.replace(/---/g, '');                 // Horizontal rules
+
+  // Clean up whitespace
+  text = text.replace(/\n{3,}/g, '\n\n').trim();
+
+  return text;
+}
+
 export default function ContentAudit({ content, topic, targetWordCount }: ContentAuditProps) {
   const [duplicates, setDuplicates] = useState<string[]>([]);
   const [items, setItems] = useState<AuditItem[]>([]);
@@ -23,35 +61,39 @@ export default function ContentAudit({ content, topic, targetWordCount }: Conten
   useEffect(() => {
     if (!content) return;
 
-    const body = content.split('---').pop()?.trim() || content;
-    const words = body.split(/\s+/).filter(Boolean);
+    const body = extractCleanText(content);
+    const words = body.split(/\s+/).filter(w => w.length > 0);
     const wordCount = words.length;
 
-    // Parse target
     const target = targetWordCount.includes('1,000') ? 1000 : targetWordCount.includes('4,000') ? 4000 : 2500;
     const wcRatio = wordCount / target;
 
-    // Readability — Flesch-Kincaid approximation
-    const sentences = body.split(/[.!?]+/).filter((s) => s.trim().length > 0);
+    // Readability — only on clean text
+    const sentences = body.split(/[.!?]+/).filter((s) => s.trim().length > 5);
     const avgWordsPerSentence = wordCount / Math.max(sentences.length, 1);
     const syllables = words.reduce((sum, w) => sum + countSyllables(w), 0);
     const avgSyllablesPerWord = syllables / Math.max(wordCount, 1);
     const fleschScore = 206.835 - 1.015 * avgWordsPerSentence - 84.6 * avgSyllablesPerWord;
     const readabilityGrade = fleschScore > 60 ? 'pass' : fleschScore > 40 ? 'warn' : 'fail';
 
-    // Keyword presence
+    // Keyword — search individual words of the topic, not exact phrase only
     const topicLower = topic.toLowerCase();
     const bodyLower = body.toLowerCase();
-    const keywordCount = bodyLower.split(topicLower).length - 1;
-    const keywordDensity = ((keywordCount * topicLower.split(/\s+/).length) / Math.max(wordCount, 1)) * 100;
+    const exactCount = bodyLower.split(topicLower).length - 1;
 
-    // H2 count
-    const h2Count = (body.match(/^##\s+/gm) || []).length;
+    // Also check individual keyword words (e.g. "AI" + "search" + "visibility")
+    const topicWords = topicLower.split(/\s+/).filter(w => w.length > 2);
+    const partialMatches = topicWords.filter(w => bodyLower.includes(w)).length;
+    const keywordCoverage = topicWords.length > 0 ? Math.round((partialMatches / topicWords.length) * 100) : 0;
 
-    // FAQ check
-    const hasFAQ = body.toLowerCase().includes('faq') || body.includes('?');
+    const keywordStatus = exactCount >= 3 ? 'pass' : exactCount >= 1 ? 'pass' : keywordCoverage >= 80 ? 'pass' : keywordCoverage >= 50 ? 'warn' : 'fail';
 
-    // Build audit items
+    // H2 count — from raw content (needs markdown syntax)
+    const rawBody = content.match(/^---[\s\S]*?---\s*/) ? content.slice(content.match(/^---[\s\S]*?---\s*/)![0].length) : content;
+    const h2Count = (rawBody.match(/^##\s+/gm) || []).length;
+
+    const hasFAQ = bodyLower.includes('faq') || (rawBody.match(/\?/g) || []).length >= 5;
+
     const auditItems: AuditItem[] = [
       {
         label: 'Word Count',
@@ -61,12 +103,14 @@ export default function ContentAudit({ content, topic, targetWordCount }: Conten
       {
         label: 'Readability',
         status: readabilityGrade as 'pass' | 'warn' | 'fail',
-        detail: `Flesch score: ${Math.round(fleschScore)} — ${fleschScore > 60 ? 'Easy to read' : fleschScore > 40 ? 'Moderate' : 'Difficult'}`,
+        detail: `Flesch score: ${Math.round(fleschScore)} — ${fleschScore > 60 ? 'Easy to read' : fleschScore > 40 ? 'Moderate' : 'Technical/Expert'}`,
       },
       {
         label: 'Primary Keyword',
-        status: keywordCount >= 3 ? 'pass' : keywordCount >= 1 ? 'warn' : 'fail',
-        detail: `"${topic}" appears ${keywordCount}x (${keywordDensity.toFixed(1)}% density)`,
+        status: keywordStatus,
+        detail: exactCount > 0
+          ? `"${topic}" appears ${exactCount}x exact match`
+          : `${keywordCoverage}% keyword coverage (${partialMatches}/${topicWords.length} words found)`,
       },
       {
         label: 'Heading Structure',
@@ -80,14 +124,13 @@ export default function ContentAudit({ content, topic, targetWordCount }: Conten
       },
       {
         label: 'Avg Sentence Length',
-        status: avgWordsPerSentence <= 20 ? 'pass' : avgWordsPerSentence <= 28 ? 'warn' : 'fail',
+        status: avgWordsPerSentence <= 22 ? 'pass' : avgWordsPerSentence <= 30 ? 'warn' : 'fail',
         detail: `${Math.round(avgWordsPerSentence)} words/sentence`,
       },
     ];
 
     setItems(auditItems);
 
-    // Check for duplicates
     async function checkDuplicates() {
       const { data } = await supabase
         .from('articles')
