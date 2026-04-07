@@ -575,7 +575,7 @@ export default function ArticlePreview() {
   )
 }
 
-/** Extract body content after frontmatter, strip JSON-LD scripts */
+/** Extract body content after frontmatter, strip JSON-LD scripts and MDX components for editor */
 function extractBody(content: string): string {
   let text = content;
 
@@ -585,6 +585,16 @@ function extractBody(content: string): string {
 
   // Remove JSON-LD script blocks
   text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
+
+  // Remove MDX components that the editor can't handle
+  // Replace Callout with blockquote-style content
+  text = text.replace(/<Callout[^>]*>([\s\S]*?)<\/Callout>/gi, '> $1');
+  // Replace PullQuote with blockquote
+  text = text.replace(/<PullQuote>([\s\S]*?)<\/PullQuote>/gi, '> $1');
+  // Replace TLDR with bold paragraph
+  text = text.replace(/<TLDR>([\s\S]*?)<\/TLDR>/gi, '**TL;DR:** $1');
+  // Remove MidCTA (it's auto-inserted on publish)
+  text = text.replace(/<MidCTA\s*\/>/gi, '');
 
   // Clean up extra whitespace
   text = text.replace(/\n{3,}/g, '\n\n').trim();
