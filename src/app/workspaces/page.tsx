@@ -38,7 +38,6 @@ export default function WorkspacesPage() {
       footer_color: '#000000',
       footer_link_color: '#FFFFFF',
       logo_url: null,
-      font_family: 'Inter',
       motto: '',
       locale: 'en_US',
       twitter_handle: '',
