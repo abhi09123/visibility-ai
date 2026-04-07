@@ -229,21 +229,20 @@ function splitCustomComponents(body: string): Segment[] {
 // ── Custom styled components ──
 
 function CalloutBlock({ calloutType, label, content, brandColor }: { calloutType?: string; label?: string; content: string; brandColor: string }) {
-  const styles: Record<string, { bg: string; border: string; text: string; icon: React.ReactNode }> = {
-    key: { bg: `${brandColor}10`, border: `${brandColor}25`, text: brandColor, icon: <Zap className="w-4 h-4" /> },
-    stat: { bg: '#10b98110', border: '#10b98125', text: '#10b981', icon: <BarChart3 className="w-4 h-4" /> },
-    warn: { bg: '#f59e0b10', border: '#f59e0b25', text: '#f59e0b', icon: <AlertTriangle className="w-4 h-4" /> },
-    blue: { bg: '#3b82f610', border: '#3b82f625', text: '#3b82f6', icon: <Info className="w-4 h-4" /> },
+  const icons: Record<string, React.ReactNode> = {
+    key: <Zap className="w-4 h-4" />,
+    stat: <BarChart3 className="w-4 h-4" />,
+    warn: <AlertTriangle className="w-4 h-4" />,
+    blue: <Info className="w-4 h-4" />,
   };
-  const s = styles[calloutType || 'key'] || styles.key;
 
   return (
-    <div className="my-8 p-6 sm:p-8 rounded-2xl border-2" style={{ backgroundColor: s.bg, borderColor: s.border }}>
-      <div className="flex items-center gap-2 mb-3" style={{ color: s.text }}>
-        {s.icon}
+    <div className="my-8 p-6 sm:p-8 rounded-2xl border-2" style={{ backgroundColor: `${brandColor}10`, borderColor: `${brandColor}25` }}>
+      <div className="flex items-center gap-2 mb-3" style={{ color: brandColor }}>
+        {icons[calloutType || 'key'] || icons.key}
         <span className="text-[10px] font-black uppercase tracking-widest">{label || calloutType}</span>
       </div>
-      <p className="text-sm leading-relaxed font-medium" style={{ color: s.text }}>{content}</p>
+      <p className="text-sm leading-relaxed font-medium" style={{ color: brandColor }}>{content}</p>
     </div>
   );
 }

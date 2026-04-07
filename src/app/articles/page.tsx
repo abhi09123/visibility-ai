@@ -47,6 +47,7 @@ export default function ArticlesPage() {
   const [secondaryKeywords, setSecondaryKeywords] = useState("");
   const [tags, setTags] = useState("");
   const [parentPillar, setParentPillar] = useState("");
+  const [callouts, setCallouts] = useState("");
   const [pillarArticles, setPillarArticles] = useState<any[]>([]);
 
   const { push } = useRouter();
@@ -83,6 +84,7 @@ export default function ArticlesPage() {
       keywords: secondaryKeywords,
       tags,
       parentPillar,
+      callouts,
     }).toString();
     push(`/articles/preview?${query}`);
   };
@@ -410,6 +412,22 @@ export default function ArticlesPage() {
                      />
                    </div>
                    <p className="text-[9px] text-muted-foreground/40 italic font-medium">Appears as a styled CTA block at ~60% scroll depth in the published article. Leave blank to use branding defaults.</p>
+                 </div>
+
+                 {/* Callout Messages */}
+                 <div>
+                   <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest italic mb-3 ml-1 flex items-center gap-2">
+                     <Sparkles className="w-3 h-3 text-primary" />
+                     Callout Messages (Optional)
+                   </label>
+                   <textarea
+                     value={callouts}
+                     onChange={(e) => setCallouts(e.target.value)}
+                     placeholder={"87% of brands now prioritize GEO over traditional SEO. [Gartner, 2025]\nAlways test your schema markup before deploying to production.\nThe best time to start optimizing for AI search is now."}
+                     rows={3}
+                     className="w-full bg-secondary border border-border/40 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:border-primary/50 transition-all font-medium text-foreground placeholder:text-muted-foreground/30 shadow-inner italic resize-none"
+                   />
+                   <p className="text-[9px] text-muted-foreground/40 italic font-medium mt-2 ml-1">One per line. Injected as styled callout blocks throughout the article.</p>
                  </div>
 
                  {/* Tags */}

@@ -1,5 +1,6 @@
 import { ARTICLE_WRITER_PROMPT } from "@/lib/ai/prompts";
 import { generateCoverImage } from "@/modules/templates/shared/coverImage";
+import { postProcessArticle } from "@/lib/ai/postProcess";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
@@ -114,7 +115,8 @@ export async function POST(req: Request) {
     }
 
     const aiData = await aiResponse.json();
-    const mdx = aiData.choices[0].message.content;
+    const rawMdx = aiData.choices[0].message.content;
+    const mdx = postProcessArticle(rawMdx, { topic, secondaryKeywords: '', ctaText, ctaLink });
 
     // 8. Generate cover image
     const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');

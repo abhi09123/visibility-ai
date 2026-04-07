@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import ContentAudit from '@/modules/templates/shared/ContentAudit';
 import { generateCoverImage } from '@/modules/templates/shared/coverImage';
+import { postProcessArticle } from '@/lib/ai/postProcess';
 import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
 import { MOCK_WORKSPACE } from '@/modules/templates/shared/mock-data';
 import type { WorkspaceConfig } from '@/modules/templates/shared/types';
@@ -104,6 +105,7 @@ function ArticlePreviewContent() {
   const secondaryKeywords = searchParams.get('keywords') || '';
   const tags = searchParams.get('tags') || '';
   const parentPillar = searchParams.get('parentPillar') || '';
+  const callouts = searchParams.get('callouts') || '';
   
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
@@ -311,8 +313,17 @@ function ArticlePreviewContent() {
 
         const data = await response.json();
         const mdx = data.choices[0].message.content;
-        setMdxContent(mdx);
-        await saveDraft(mdx);
+        // Post-process: inject callouts, tldr, cta, pullquotes
+        const processed = postProcessArticle(mdx, {
+          topic,
+          ctaText,
+          ctaLink,
+          ctaDescription,
+          secondaryKeywords,
+          callouts,
+        });
+        setMdxContent(processed);
+        await saveDraft(processed);
       } catch (err: any) {
         setError(err.message || 'An unexpected error occurred.');
       }
