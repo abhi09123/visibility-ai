@@ -230,32 +230,68 @@ function ArticlePreviewContent() {
   useEffect(() => {
     const triggerGenerate = async () => {
       try {
-        const response = await fetch('/api/generate', {
+        // Fetch API key from server (one quick call)
+        const keyRes = await fetch('/api/generate', {
           method: 'POST',
-          body: JSON.stringify({ 
-            topic,
-            persona,
-            intent,
-            cluster_type: cluster,
-            tone,
-            wordCount,
-            ctaText,
-            ctaLink,
-            secondaryKeywords,
-          }),
-          headers: { 'Content-Type': 'application/json' }
+          body: JSON.stringify({ action: 'get-key' }),
+          headers: { 'Content-Type': 'application/json' },
         });
+        const keyData = await keyRes.json();
         
-        const data = await response.json();
-        if (data.success) {
-           setMdxContent(data.mdx);
-           // Auto-save as draft
-           await saveDraft(data.mdx);
-        } else {
-           setError(data.error || "Generation failed.");
+        if (!keyData.key) {
+          setError('API key not configured');
+          return;
         }
+
+        // Build prompt on client side
+        const { ARTICLE_WRITER_PROMPT } = await import('@/lib/ai/prompts');
+        const wcNum = wordCount.includes('1,000') ? '1,000' : wordCount.includes('4,000') ? '4,000' : '2,500';
+        const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+        const prompt = ARTICLE_WRITER_PROMPT
+          .replace(/{{keyword}}/g, topic)
+          .replace(/{{persona}}/g, persona)
+          .replace(/{{intent}}/g, intent)
+          .replace(/{{cluster_type}}/g, cluster)
+          .replace(/{{tone}}/g, tone)
+          .replace(/{{word_count}}/g, wcNum)
+          .replace(/{{brand_name}}/g, 'Visibility AI')
+          .replace(/{{brand_domain}}/g, 'visibility-ai.com')
+          .replace(/{{secondary_keywords}}/g, secondaryKeywords || 'None provided — derive LSI keywords from topic')
+          .replace(/{{cta_text}}/g, ctaText || 'Get Started')
+          .replace(/{{cta_link}}/g, ctaLink || '#')
+          .replace(/{{slug}}/g, slug)
+          .replace(/CURRENT_DATE/g, new Date().toISOString().split('T')[0])
+          .replace(/NEXT_REVIEW_DATE/g, new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
+
+        // Call OpenRouter directly from browser (no serverless timeout)
+        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${keyData.key}`,
+            'HTTP-Referer': window.location.origin,
+            'X-Title': 'Visibility AI',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'openrouter/auto',
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7,
+            max_tokens: 16384,
+          }),
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.error?.message || `API error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const mdx = data.choices[0].message.content;
+        setMdxContent(mdx);
+        await saveDraft(mdx);
       } catch (err: any) {
-         setError(err.message || "An unexpected error occurred.");
+        setError(err.message || 'An unexpected error occurred.');
       }
     };
     

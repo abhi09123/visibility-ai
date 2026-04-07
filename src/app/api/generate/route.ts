@@ -11,6 +11,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "API Key not configured" }, { status: 500 });
     }
 
+    // Client-side generation: just return the key
+    if (body.action === 'get-key') {
+      return NextResponse.json({ key: apiKey });
+    }
+
+    // Server-side generation (used by auto-publisher)
     if (!body.topic) {
       return NextResponse.json({ success: false, error: "Topic is required" }, { status: 400 });
     }
