@@ -18,6 +18,8 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import ContentAudit from '@/modules/templates/shared/ContentAudit';
 import { generateCoverImage } from '@/modules/templates/shared/coverImage';
+import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
+import { MOCK_WORKSPACE } from '@/modules/templates/shared/mock-data';
 
 const ArticleEditor = lazy(() => import('@/components/editor/ArticleEditor'));
 
@@ -493,8 +495,8 @@ function ArticlePreviewContent() {
                     </div>
                   )}
 
-                  {/* PREVIEW MODE — White background, black text */}
-                  {viewMode === 'preview' && (
+                  {/* PREVIEW MODE — White background, rendered with ArticleRenderer */}
+                  {viewMode === 'preview' && mdxContent && (
                     <div className="bg-white rounded-2xl overflow-hidden shadow-xl p-8 sm:p-12">
                       <div className="space-y-6 mb-10">
                         <span className="px-3 py-1 bg-zinc-100 rounded-full text-[10px] font-black uppercase tracking-widest text-zinc-900">
@@ -512,11 +514,10 @@ function ArticlePreviewContent() {
                           <span>{new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                         </div>
                       </div>
-                      <div className="whitespace-pre-wrap text-zinc-800 leading-relaxed text-base">
-                        {mdxContent ? extractBody(mdxContent).split('\n\n').map((para: string, i: number) => (
-                          <p key={i} className="mb-4">{para}</p>
-                        )) : <p>Generating...</p>}
-                      </div>
+                      <ArticleRenderer
+                        content={extractBody(mdxContent)}
+                        workspace={MOCK_WORKSPACE}
+                      />
                     </div>
                   )}
 
