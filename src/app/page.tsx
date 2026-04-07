@@ -18,8 +18,30 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase/client';
 import { useWorkspace } from '@/lib/workspace/context';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
+  const { workspaceId, workspaces } = useWorkspace();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (workspaces.length > 0 && !workspaceId) {
+      router.push('/workspaces');
+    }
+  }, [workspaces, workspaceId, router]);
+
+  if (!workspaceId) {
+    return (
+      <div className="flex items-center justify-center py-32">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  return <DashboardContent />;
+}
+
+function DashboardContent() {
   const { workspaceId } = useWorkspace();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState([
