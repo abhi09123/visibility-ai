@@ -23,12 +23,14 @@ import {
 import { cn } from '@/lib/utils';
 import { useTheme } from 'next-themes';
 import { useWorkspace } from '@/lib/workspace/context';
+import { useAuth } from '@/lib/auth/context';
 
 export function Sidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const { theme, setTheme } = useTheme();
   const { workspaceId, workspace, workspaces, setWorkspaceId } = useWorkspace();
+  const { user, signOut } = useAuth();
   const [wsOpen, setWsOpen] = useState(false);
 
   const sidebarItems = [
@@ -193,12 +195,14 @@ export function Sidebar() {
       <div className="p-4 border-t border-border/40">
         <div className="flex items-center gap-3 px-2 py-2">
           <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold border border-border/40">
-            JD
+            {user?.email?.charAt(0).toUpperCase() || 'U'}
           </div>
           {!collapsed && (
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">John Doe</p>
-              <p className="text-xs text-muted-foreground truncate">john@agency.com</p>
+              <p className="text-sm font-medium text-foreground truncate">{user?.email?.split('@')[0] || 'User'}</p>
+              <button onClick={signOut} className="text-[10px] text-red-400 hover:text-red-300 font-bold uppercase tracking-widest">
+                Sign Out
+              </button>
             </div>
           )}
         </div>

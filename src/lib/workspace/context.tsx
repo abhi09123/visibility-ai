@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase/client';
+import { useAuth } from '@/lib/auth/context';
 
 interface Workspace {
   id: string;
@@ -34,27 +35,47 @@ export function useWorkspace() {
 const STORAGE_KEY = 'visibility-ai-workspace-id';
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   const [workspaceId, setWorkspaceIdState] = useState('');
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
 
   const refreshWorkspaces = useCallback(async () => {
-    const { data } = await supabase
+    if (!user) return;
+
+    let query = supabase
       .from('workspaces')
       .select('id, brand_name, brand_color, logo_url, domain')
       .order('brand_name');
-    if (data && data.length > 0) {
-      setWorkspaces(data as Workspace[]);
-      // If no workspace selected yet, pick from localStorage or first
+
+    // Filter by user_id if the column exists (graceful fallback)
+    query = query.eq('user_id', user.id);
+
+    const { data, error } = await query;
+
+    // If user_id column doesn't exist yet, fetch all (backward compat)
+    let workspaceData = data;
+    if (error && error.message.includes('user_id')) {
+      const { data: allData } = await supabase
+        .from('workspaces')
+        .select('id, brand_name, brand_color, logo_url, domain')
+        .order('brand_name');
+      workspaceData = allData;
+    }
+
+    if (workspaceData && workspaceData.length > 0) {
+      setWorkspaces(workspaceData as Workspace[]);
       if (!workspaceId) {
         const stored = localStorage.getItem(STORAGE_KEY);
-        const valid = stored && data.some(w => w.id === stored);
-        const id = valid ? stored! : data[0].id;
+        const valid = stored && workspaceData.some(w => w.id === stored);
+        const id = valid ? stored! : workspaceData[0].id;
         setWorkspaceIdState(id);
-        setWorkspace(data.find(w => w.id === id) as Workspace);
+        setWorkspace(workspaceData.find(w => w.id === id) as Workspace);
       }
+    } else {
+      setWorkspaces([]);
     }
-  }, [workspaceId]);
+  }, [user, workspaceId]);
 
   const setWorkspaceId = useCallback((id: string) => {
     setWorkspaceIdState(id);
@@ -67,7 +88,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     refreshWorkspaces();
   }, [refreshWorkspaces]);
 
-  // Update workspace object when workspaceId or workspaces change
   useEffect(() => {
     if (workspaceId && workspaces.length > 0) {
       const ws = workspaces.find(w => w.id === workspaceId);

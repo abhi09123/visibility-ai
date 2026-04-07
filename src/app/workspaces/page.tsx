@@ -5,11 +5,13 @@ import { Building2, Plus, X, Trash2, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase/client';
 import { useWorkspace } from '@/lib/workspace/context';
+import { useAuth } from '@/lib/auth/context';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 
 export default function WorkspacesPage() {
   const { workspaces, workspaceId, setWorkspaceId, refreshWorkspaces } = useWorkspace();
+  const { user } = useAuth();
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState('');
   const [color, setColor] = useState('#FF6600');
@@ -23,7 +25,7 @@ export default function WorkspacesPage() {
 
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
-    const { error } = await supabase.from('workspaces').insert({
+    const insertData: any = {
       id,
       brand_name: name.trim(),
       brand_color: color,
@@ -45,7 +47,12 @@ export default function WorkspacesPage() {
       menu_config: [],
       footer_text: `© ${new Date().getFullYear()} ${name.trim()}`,
       footer_config: [],
-    });
+    };
+
+    // Add user_id if user is logged in
+    if (user) insertData.user_id = user.id;
+
+    const { error } = await supabase.from('workspaces').insert(insertData);
 
     if (error) {
       alert('Failed to create workspace: ' + error.message);
