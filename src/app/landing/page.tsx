@@ -126,7 +126,7 @@ export default function LandingPage() {
                 transition={{ delay: 0.2 }}
                 className="text-xl md:text-2xl text-zinc-400 max-w-3xl mx-auto leading-relaxed mb-12 font-medium"
              >
-                AI Gustoov is an <span className="text-white italic font-bold">automatic blog generator</span> that ranks in Google AND gets cited by ChatGPT, Perplexity, Claude, and Gemini — the ultimate <span className="text-white italic font-bold underline decoration-2 decoration-orange-500">ai blog automation.</span>
+                AI Gustoov is an <span className="text-white italic font-bold">automatic blog generator</span> that ranks in Google AND gets cited by ChatGPT, Perplexity, Claude, and Gemini — utilizing <span className="text-white italic font-bold underline decoration-2 decoration-orange-500">120+ proprietary SEO & GEO success signals.</span>
              </motion.p>
 
              <motion.div 
@@ -445,7 +445,7 @@ export default function LandingPage() {
       <section className="py-24 px-6 border-y border-white/5 bg-black/20">
           <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-12 md:gap-24">
               {[
-                { l: 'SEO CHECKS', v: '97%' },
+                { l: 'SEO SIGNALS', v: '120+' },
                 { l: 'SCHEMAS/POST', v: '7' },
                 { l: 'MAX TOKEN PAYLOAD', v: '16K' },
                 { l: 'AI ENGINES', v: '6+' },
