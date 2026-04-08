@@ -191,11 +191,13 @@ export async function POST(req: Request) {
 
     // 8. Generate cover image
     const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    const cover = generateCoverImage({
+    const cover = await generateCoverImage({
       title: topic,
       category: clusterType,
       brandName,
       brandColor,
+      slug,
+      workspaceId: wsId,
     });
 
     // 9. Determine reading time

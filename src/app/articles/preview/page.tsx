@@ -167,11 +167,13 @@ function ArticlePreviewContent() {
         .eq('id', workspaceId)
         .single();
 
-      const cover = generateCoverImage({
+      const cover = await generateCoverImage({
         title: topic,
         category: cluster,
         brandName: wsData?.brand_name || 'AI Gustoov',
         brandColor: wsData?.brand_color || '#FF6600',
+        slug,
+        workspaceId,
       });
 
       const articleData = {
