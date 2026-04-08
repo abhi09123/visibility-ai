@@ -7,7 +7,6 @@ import {
   Globe, 
   MessageSquare,
   ArrowUpRight,
-  MoreHorizontal,
   Bot,
   Zap,
   FileText,
@@ -17,10 +16,32 @@ import {
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase/client';
 import { useWorkspace } from '@/lib/workspace/context';
+import { useAuth } from '@/lib/auth/context';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import LandingPage from '@/app/landing/page';
 
-export default function DashboardPage() {
+export default function RootPage() {
+  const { user, loading: authLoading } = useAuth();
+
+  // Show landing page for unauthenticated users
+  if (!authLoading && !user) {
+    return <LandingPage />;
+  }
+
+  // Show spinner while auth loads
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#070708] flex items-center justify-center">
+        <Loader2 className="w-10 h-10 text-orange-500 animate-spin" />
+      </div>
+    );
+  }
+
+  return <DashboardPage />;
+}
+
+function DashboardPage() {
   const { workspaceId, loaded } = useWorkspace();
   const router = useRouter();
 

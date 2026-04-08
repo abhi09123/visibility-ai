@@ -8,14 +8,16 @@ import { DashboardShell } from '@/components/DashboardShell';
 import { Loader2, Rocket } from 'lucide-react';
 
 const PUBLIC_ROUTES = ['/auth', '/pub/', '/landing'];
+const SHELL_EXEMPT = ['/auth', '/pub/', '/landing']; // routes that skip DashboardShell even when authed
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 
-  const isPublic = PUBLIC_ROUTES.some(r => pathname.startsWith(r));
+  const isPublic = PUBLIC_ROUTES.some(r => pathname.startsWith(r)) || pathname === '/';
   const isAuthPage = pathname.startsWith('/auth');
+  const isShellExempt = SHELL_EXEMPT.some(r => pathname.startsWith(r));
 
   useEffect(() => {
     if (!loading && !user && !isPublic) {
@@ -34,14 +36,15 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Auth page — no shell, no workspace
-  if (isAuthPage) {
+  // Auth page or landing — no shell
+  if (isAuthPage || isShellExempt) {
     return <>{children}</>;
   }
 
-  // Public routes (hosted blogs) — no shell, no workspace
-  if (isPublic) {
+  // Public routes (hosted blogs) — no shell
+  if (isPublic && pathname !== '/') {
     return <>{children}</>;
+  }
   }
 
   // Not logged in — redirecting
