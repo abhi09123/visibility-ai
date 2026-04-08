@@ -62,10 +62,10 @@ function MarkdownBlock({ content, brandColor }: { content: string; brandColor: s
       remarkPlugins={[remarkGfm]}
       components={{
         h1: ({ children }) => (
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 mt-12 mb-6 leading-tight">{children}</h1>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 mt-12 mb-6 leading-tight" data-speakable="true">{children}</h1>
         ),
         h2: ({ children }) => (
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 mt-14 mb-5 pb-3 border-b border-zinc-100 leading-snug">{children}</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 mt-14 mb-5 pb-3 border-b border-zinc-100 leading-snug" data-speakable="true">{children}</h2>
         ),
         h3: ({ children }) => (
           <h3 className="text-xl font-bold text-zinc-900 mt-10 mb-4 leading-snug">{children}</h3>
@@ -282,7 +282,8 @@ function MidCTABlock({ ctaConfig, workspace }: { ctaConfig: { text: string; url:
 function TLDRBlock({ content, brandColor }: { content: string; brandColor: string }) {
   return (
     <div
-      className="my-8 p-6 sm:p-8 rounded-2xl border-2"
+      className="tldr my-8 p-6 sm:p-8 rounded-2xl border-2"
+      data-speakable="true"
       style={{ backgroundColor: `${brandColor}06`, borderColor: `${brandColor}20` }}
     >
       <div className="flex items-center gap-2 mb-3">

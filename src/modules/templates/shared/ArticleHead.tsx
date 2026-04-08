@@ -128,7 +128,7 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
     "@type": "WebPage",
     "speakable": {
       "@type": "SpeakableSpecification",
-      "cssSelector": ["h1", "[data-speakable]", "h2", ".tldr"],
+      "cssSelector": ["h1", "h2", "[data-speakable]", ".tldr"],
     },
     "url": canonical,
   });
