@@ -1,5 +1,5 @@
 // ============================================================
-// Visibility AI — Template Module
+// AI Gustoov — Template Module
 //
 // Self-contained template system. No dependencies on existing app code
 // except @/lib/utils (cn helper).

@@ -1,31 +1,123 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// Domains that are the main app — NOT client blogs
+// ─── App domains (not client blogs) ───
 const APP_DOMAINS = [
   'localhost',
+  'gustoov.com',
+  'www.gustoov.com',
   'animated-buttercream-67c8b9.netlify.app',
-  'visibilityai.app', // ← Replace with your actual domain
 ];
+
+// Valid domain pattern — prevents SSRF via Host header spoofing
+const VALID_DOMAIN_RE = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/;
 
 // Cache workspace lookups in memory (resets on deploy)
 const domainCache = new Map<string, string>();
 
-export async function middleware(req: NextRequest) {
-  const hostname = req.headers.get('host') || '';
-  const cleanHost = hostname.split(':')[0]; // Remove port for localhost
+// ─── In-memory rate limiter (sliding window) ───
+// Structure: ip → { count, windowStart }
+const rateLimitStore = new Map<string, { count: number; windowStart: number }>();
 
-  // If it's the main app domain, don't intercept — let normal routing handle it
+const RATE_LIMITS: Record<string, { max: number; windowMs: number }> = {
+  '/api/generate':    { max: 10,  windowMs: 60_000 },   // 10 req/min per IP
+  '/api/autopublish': { max: 5,   windowMs: 60_000 },   // 5 req/min per IP
+  '/api/domain':      { max: 10,  windowMs: 60_000 },   // 10 req/min per IP
+  '/api/':            { max: 60,  windowMs: 60_000 },   // 60 req/min for all other API
+};
+
+function getRateLimit(pathname: string) {
+  // Check specific routes first, then fall back to generic /api/
+  for (const [route, limit] of Object.entries(RATE_LIMITS)) {
+    if (pathname.startsWith(route) && route !== '/api/') return limit;
+  }
+  if (pathname.startsWith('/api/')) return RATE_LIMITS['/api/'];
+  return null;
+}
+
+function checkRateLimit(ip: string, pathname: string): { allowed: boolean; remaining: number; resetIn: number } {
+  const limit = getRateLimit(pathname);
+  if (!limit) return { allowed: true, remaining: 999, resetIn: 0 };
+
+  const key = `${ip}:${pathname.split('/').slice(0, 3).join('/')}`;
+  const now = Date.now();
+  const entry = rateLimitStore.get(key);
+
+  if (!entry || now - entry.windowStart > limit.windowMs) {
+    // New window
+    rateLimitStore.set(key, { count: 1, windowStart: now });
+    return { allowed: true, remaining: limit.max - 1, resetIn: limit.windowMs };
+  }
+
+  if (entry.count >= limit.max) {
+    const resetIn = limit.windowMs - (now - entry.windowStart);
+    return { allowed: false, remaining: 0, resetIn };
+  }
+
+  entry.count++;
+  return { allowed: true, remaining: limit.max - entry.count, resetIn: limit.windowMs - (now - entry.windowStart) };
+}
+
+// Cleanup old entries every 5 minutes to prevent memory leak
+let lastCleanup = Date.now();
+function cleanupRateLimitStore() {
+  const now = Date.now();
+  if (now - lastCleanup < 300_000) return;
+  lastCleanup = now;
+  for (const [key, entry] of rateLimitStore.entries()) {
+    if (now - entry.windowStart > 120_000) rateLimitStore.delete(key);
+  }
+}
+
+export async function middleware(req: NextRequest) {
+  const pathname = req.nextUrl.pathname;
+
+  // ─── Rate limiting for API routes ───
+  if (pathname.startsWith('/api/')) {
+    cleanupRateLimitStore();
+
+    const ip =
+      req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
+      req.headers.get('x-real-ip') ||
+      '127.0.0.1';
+
+    const { allowed, remaining, resetIn } = checkRateLimit(ip, pathname);
+
+    if (!allowed) {
+      return new NextResponse(
+        JSON.stringify({ error: 'Too many requests. Please slow down.', retryAfter: Math.ceil(resetIn / 1000) }),
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json',
+            'Retry-After': String(Math.ceil(resetIn / 1000)),
+            'X-RateLimit-Remaining': '0',
+          },
+        }
+      );
+    }
+
+    const res = NextResponse.next();
+    res.headers.set('X-RateLimit-Remaining', String(remaining));
+    return res;
+  }
+
+  // ─── Custom domain routing ───
+  const hostname = req.headers.get('host') || '';
+  const cleanHost = hostname.split(':')[0];
+
+  // SSRF guard — reject invalid hostnames
+  if (!cleanHost || (!VALID_DOMAIN_RE.test(cleanHost) && cleanHost !== 'localhost')) {
+    return NextResponse.next();
+  }
+
+  // Main app domains — pass through
   if (APP_DOMAINS.some(d => cleanHost === d || cleanHost.endsWith(`.${d}`))) {
     return NextResponse.next();
   }
 
-  // This is a custom domain — resolve workspace
-  const pathname = req.nextUrl.pathname;
-
   // Skip internal Next.js paths
   if (
     pathname.startsWith('/_next') ||
-    pathname.startsWith('/api') ||
     pathname.startsWith('/favicon') ||
     pathname.includes('.')
   ) {
@@ -55,22 +147,13 @@ export async function middleware(req: NextRequest) {
           workspaceId = data[0].id;
           domainCache.set(cleanHost, workspaceId);
         }
-      } catch (e) {
-        console.error('Domain lookup failed:', e);
+      } catch {
+        // Domain lookup failed — pass through
       }
     }
   }
 
-  if (!workspaceId) {
-    // Domain not found — show 404 or redirect to main app
-    return NextResponse.next();
-  }
-
-  // Rewrite clean URLs to internal /pub/[workspaceId] routes
-  // blog.client.com/                    → /pub/workspace-id
-  // blog.client.com/my-article          → /pub/workspace-id/my-article
-  // blog.client.com/sitemap.xml         → /pub/workspace-id/sitemap.xml
-  // blog.client.com/robots.txt          → /pub/workspace-id/robots.txt
+  if (!workspaceId) return NextResponse.next();
 
   const internalPath = pathname === '/'
     ? `/pub/${workspaceId}`
@@ -78,13 +161,12 @@ export async function middleware(req: NextRequest) {
 
   const url = req.nextUrl.clone();
   url.pathname = internalPath;
-
   return NextResponse.rewrite(url);
 }
 
 export const config = {
-  // Exclude API routes, static files, and internal Next.js paths
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/api/:path*',
+    '/((?!_next/static|_next/image|favicon.ico).*)',
   ],
 };

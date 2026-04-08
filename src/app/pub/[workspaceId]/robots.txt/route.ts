@@ -10,7 +10,7 @@ export async function GET(
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-  let sitemapUrl = `https://animated-buttercream-67c8b9.netlify.app/pub/${workspaceId}/sitemap.xml`;
+  let sitemapUrl = `https://gustoov.com/pub/${workspaceId}/sitemap.xml`;
 
   if (supabaseUrl && supabaseKey) {
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -25,7 +25,7 @@ export async function GET(
     }
   }
 
-  const robots = `# Visibility AI — Hosted Blog Robots.txt
+  const robots = `# AI Gustoov — Hosted Blog Robots.txt
 # Workspace: ${workspaceId}
 
 # Allow all search engine crawlers

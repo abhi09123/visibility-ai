@@ -11,7 +11,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 /**
- * Visibility AI Schema Definitions (For Reference)
+ * AI Gustoov Schema Definitions (For Reference)
  * 
  * 1. WORKSPACES:
  *    id (UUID, pk)

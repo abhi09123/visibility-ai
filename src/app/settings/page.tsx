@@ -48,7 +48,7 @@ export default function SettingsPage() {
     <div className="space-y-10 pb-20">
       <section>
         <h1 className="text-4xl font-black tracking-tight text-foreground italic uppercase italic font-black">System Settings</h1>
-        <p className="text-muted-foreground mt-1 font-medium italic">Configure your Visibility AI instance and global infrastructure.</p>
+        <p className="text-muted-foreground mt-1 font-medium italic">Configure your AI Gustoov instance and global infrastructure.</p>
       </section>
 
       <div className="flex flex-col lg:flex-row gap-12">
@@ -105,7 +105,7 @@ export default function SettingsPage() {
                                 <Globe className="absolute left-6 top-1/2 -translate-y-1/2 w-6 h-6 text-muted-foreground/30 group-focus-within:text-primary transition-colors" />
                                 <input 
                                     type="text" 
-                                    defaultValue="blog.visibility-ai.io"
+                                    defaultValue="blog.gustoov.com"
                                     className="w-full bg-secondary border border-border/40 rounded-[1.5rem] pl-16 pr-8 py-6 text-base focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all font-black text-foreground shadow-inner italic"
                                 />
                             </div>
@@ -132,7 +132,7 @@ export default function SettingsPage() {
                                 <div className="bg-secondary border border-border/40 rounded-2xl p-6 grid grid-cols-3 gap-4 items-center group shadow-inner">
                                     <span className="text-xs font-black text-primary italic uppercase tracking-widest">CNAME</span>
                                     <span className="text-xs font-black text-foreground italic">blog</span>
-                                    <span className="text-xs font-mono text-muted-foreground truncate">hosting.visibility.ai</span>
+                                    <span className="text-xs font-mono text-muted-foreground truncate">hosting.gustoov.com</span>
                                 </div>
                             </div>
                          </div>
@@ -143,7 +143,7 @@ export default function SettingsPage() {
                             <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-4 px-1 italic leading-none">Internal Instance Name</label>
                             <input 
                                 type="text" 
-                                defaultValue="Visibility_Prod_01" 
+                                defaultValue="Gustoov_Prod_01" 
                                 className="w-full bg-secondary border border-border/40 p-6 rounded-[1.5rem] text-sm font-black text-foreground focus:outline-none transition-all shadow-inner font-mono uppercase italic" 
                             />
                          </div>

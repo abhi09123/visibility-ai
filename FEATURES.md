@@ -1,8 +1,8 @@
-# Visibility AI — Content Infrastructure Platform
+# AI Gustoov — Content Infrastructure Platform
 
 ## Complete Feature Reference
 
-> Visibility AI is a Content Operating System for SEO agencies, purpose-built for the AI search era.
+> AI Gustoov is a Content Operating System for SEO agencies, purpose-built for the AI search era.
 > It generates, optimizes, hosts, and distributes blog content that ranks in both traditional search engines and AI-powered answer engines (ChatGPT, Perplexity, Claude, Gemini).
 
 ---
@@ -410,7 +410,7 @@ Final Processed Article → Supabase
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    VISIBILITY AI                         │
+│                    AI Gustoov                         │
 │              Content Infrastructure Platform              │
 ├─────────────────────────────────────────────────────────┤
 │                                                          │
@@ -478,4 +478,4 @@ Final Processed Article → Supabase
 
 ---
 
-*Generated from codebase audit — Visibility AI v1.0*
+*Generated from codebase audit — AI Gustoov v1.0*

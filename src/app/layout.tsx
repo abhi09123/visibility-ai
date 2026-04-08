@@ -19,7 +19,7 @@ import { WorkspaceProvider } from "@/lib/workspace/context";
 import { AuthGuard } from "@/components/AuthGuard";
 
 export const metadata: Metadata = {
-  title: "Visibility AI | Content Operating System",
+  title: "AI Gustoov | Content Operating System",
   description: "Modern content pipeline for AI and Search visibility.",
 };
 

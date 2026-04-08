@@ -1,5 +1,5 @@
 // ============================================================
-// VISIBILITY AI — Template Module Types
+// AI Gustoov — Template Module Types
 // All templates must conform to these interfaces.
 // ============================================================
 

@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 
 const APP_DOMAINS = [
   'localhost',
-  'animated-buttercream-67c8b9.netlify.app',
-  'visibilityai.app', // ← Replace with your actual domain
+  'gustoov.com',
+  'gustoov.com', // ← Replace with your actual domain
 ];
 
 /**

@@ -14,6 +14,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "API Key not configured" }, { status: 500 });
     }
 
+    // Allow cron jobs (internal) or authenticated users only
+    const cronSecret = req.headers.get('x-cron-secret');
+    const isCron = cronSecret && cronSecret === process.env.CRON_SECRET;
+
+    if (!isCron) {
+      const authHeader = req.headers.get('authorization');
+      const token = authHeader?.replace('Bearer ', '');
+      if (!token) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+      }
+      const { createClient: createSbClient } = await import('@supabase/supabase-js');
+      const sb = createSbClient(supabaseUrl, supabaseKey);
+      const { data: { user } } = await sb.auth.getUser(token);
+      if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+      }
+    }
+
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // 1. Check for any enabled auto-publish config (across all workspaces)
@@ -61,9 +79,9 @@ export async function POST(req: Request) {
       .eq('id', wsId)
       .single();
 
-    const brandName = workspace?.brand_name || 'Visibility AI';
+    const brandName = workspace?.brand_name || 'AI Gustoov';
     const brandColor = workspace?.brand_color || '#FF6600';
-    const brandDomain = workspace?.domain || 'visibility-ai.com';
+    const brandDomain = workspace?.domain || 'gustoov.com';
     const ctaText = queueItem.cta_text || workspace?.header_cta_text || 'Get Started';
     const ctaLink = queueItem.cta_link || workspace?.header_cta_url || '#';
 
@@ -98,7 +116,7 @@ export async function POST(req: Request) {
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'HTTP-Referer': 'https://visibility.ai',
-        'X-Title': 'Visibility AI',
+        'X-Title': 'AI Gustoov',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -169,7 +187,7 @@ export async function POST(req: Request) {
       }
     }
 
-    console.log(`Auto-publish "${topic}": ${entities.length} entities, intent=${detectedIntent}, links injected`);
+    console.log(`Auto-publish "${topic.replace(/[\r\n]/g, ' ')}": ${entities.length} entities, intent=${detectedIntent}, links injected`);
 
     // 8. Generate cover image
     const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');

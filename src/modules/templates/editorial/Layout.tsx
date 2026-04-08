@@ -164,7 +164,7 @@ export default function EditorialLayout({ workspace, children, onSearch }: Templ
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <p className="text-xs text-zinc-600 font-medium">
               © {new Date().getFullYear()} {workspace.brand_name}. All rights reserved.
-              Powered by <span className="text-white font-black italic">Visibility AI</span>.
+              Powered by <span className="text-white font-black italic">AI Gustoov</span>.
             </p>
           </div>
         </div>

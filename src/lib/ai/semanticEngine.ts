@@ -50,7 +50,7 @@ export async function injectInternalLinks(
     const phrases = [
       art.title,
       art.title.replace(/\s*(20\d{2}|Ultimate|Complete|Definitive|Essential|Guide|Mastery)\s*/gi, ' ').trim(),
-    ].filter(p => p.length > 10);
+    ].filter(p => p.length > 10 && p.length < 150); // length cap prevents ReDoS
 
     for (const phrase of phrases) {
       // Only match in paragraph text, not in headings/links/code/fences

@@ -2,12 +2,15 @@
 // Calls the auto-publish API to process the next queued topic
 
 export default async () => {
-  const siteUrl = process.env.URL || process.env.DEPLOY_PRIME_URL || 'https://animated-buttercream-67c8b9.netlify.app';
+  const siteUrl = process.env.URL || process.env.DEPLOY_PRIME_URL || 'https://gustoov.com';
 
   try {
     const response = await fetch(`${siteUrl}/api/autopublish`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-cron-secret': process.env.CRON_SECRET || '',
+      },
     });
 
     const data = await response.json();

@@ -67,7 +67,7 @@ export default function IntegrationsPage() {
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white">Integrations & Adapters</h1>
-          <p className="text-zinc-400 mt-1">Connect your publishing destinations to the Visibility AI pipeline.</p>
+          <p className="text-zinc-400 mt-1">Connect your publishing destinations to the AI Gustoov pipeline.</p>
         </div>
         <button className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 self-start transition-all">
           <Plus className="w-4 h-4" />

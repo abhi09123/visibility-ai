@@ -32,7 +32,7 @@ export default function HostedBlogLayout({
   brandColor = "#FF6600", 
   headerColor = "#ffffff",
   logoUrl,
-  brandName = "Visibility AI Client",
+  brandName = "AI Gustoov Client",
   motto = "Forging high-fidelity AI content...",
   menuItems = [
     { label: 'Home', href: '#' },
@@ -145,7 +145,7 @@ export default function HostedBlogLayout({
           </div>
 
           <div className="pt-12 flex flex-col md:flex-row justify-between items-center gap-6">
-            <p className="text-xs text-zinc-600 font-medium">© 2026 {brandName}. All rights reserved. Powered by <span className="text-white font-black italic">Visibility AI</span>.</p>
+            <p className="text-xs text-zinc-600 font-medium">© 2026 {brandName}. All rights reserved. Powered by <span className="text-white font-black italic">AI Gustoov</span>.</p>
             <div className="flex items-center gap-8 text-xs text-zinc-600">
                <span className="hover:text-white cursor-pointer transition-colors italic">GE Optimization v2.0</span>
                <span className="hover:text-white cursor-pointer transition-colors italic uppercase tracking-widest font-black text-[10px]">Cloud Active</span>

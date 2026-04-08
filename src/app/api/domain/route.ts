@@ -5,8 +5,10 @@ export async function POST(req: Request) {
   try {
     const { domain, workspaceId } = await req.json();
 
-    if (!domain) {
-      return NextResponse.json({ success: false, error: 'Domain is required' }, { status: 400 });
+    // SSRF guard — validate domain format before passing to Netlify API
+    const VALID_DOMAIN_RE = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/;
+    if (!domain || !VALID_DOMAIN_RE.test(domain)) {
+      return NextResponse.json({ success: false, error: 'Invalid domain format' }, { status: 400 });
     }
 
     const netlifyToken = process.env.NETLIFY_ACCESS_TOKEN;
@@ -61,7 +63,7 @@ export async function POST(req: Request) {
       dns: {
         type: 'CNAME',
         host: domain.split('.')[0],
-        value: 'animated-buttercream-67c8b9.netlify.app',
+        value: process.env.NETLIFY_SITE_URL || 'gustoov.com',
       },
     });
 

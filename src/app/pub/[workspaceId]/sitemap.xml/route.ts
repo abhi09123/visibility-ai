@@ -32,11 +32,11 @@ export async function GET(
 
   const domain = workspace?.domain
     ? `https://${workspace.domain}`
-    : `https://animated-buttercream-67c8b9.netlify.app/pub/${workspaceId}`;
+    : `https://gustoov.com/pub/${workspaceId}`;
 
   const blogBase = workspace?.domain
     ? `https://${workspace.domain}`
-    : `https://animated-buttercream-67c8b9.netlify.app/pub/${workspaceId}`;
+    : `https://gustoov.com/pub/${workspaceId}`;
 
   const now = new Date().toISOString();
 

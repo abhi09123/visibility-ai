@@ -162,7 +162,7 @@ export default function MagazineLayout({ workspace, children, onSearch }: Templa
             ))}
           </div>
           <p className="text-xs text-zinc-600">
-            © {new Date().getFullYear()} {workspace.brand_name}. Powered by <span className="text-white font-bold">Visibility AI</span>.
+            © {new Date().getFullYear()} {workspace.brand_name}. Powered by <span className="text-white font-bold">AI Gustoov</span>.
           </p>
         </div>
       </footer>

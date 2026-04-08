@@ -56,7 +56,7 @@ export default function AuthPage() {
           </div>
           <div>
             <h1 className="text-2xl font-black text-white tracking-tight">
-              Visibility <span className="text-primary">AI</span>
+              AI <span className="text-primary">Gustoov</span>
             </h1>
             <p className="text-sm text-zinc-500 mt-1">Content Infrastructure for the AI Search Era</p>
           </div>

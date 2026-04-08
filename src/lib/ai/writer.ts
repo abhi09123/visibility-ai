@@ -23,8 +23,8 @@ export async function generateArticle({
   cluster_type = "Pillar Page",
   tone = "Professional",
   word_count = "~2,500 (Standard)",
-  brand_name = "Visibility AI",
-  brand_domain = "visibility-ai.com",
+  brand_name = "AI Gustoov",
+  brand_domain = "gustoov.com",
   secondary_keywords = "",
   cta_text = "Get Started",
   cta_link = "#",
@@ -55,7 +55,7 @@ export async function generateArticle({
     headers: {
       'Authorization': `Bearer ${apiKey}`,
       'HTTP-Referer': 'https://visibility.ai',
-      'X-Title': 'Visibility AI',
+      'X-Title': 'AI Gustoov',
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({

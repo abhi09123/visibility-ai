@@ -61,8 +61,8 @@ export default function BrandingHub() {
   const [headerCtaColor, setHeaderCtaColor] = useState('#18181b');
   const [footerColor, setFooterColor] = useState('#09090b');
   const [footerLinkColor, setFooterLinkColor] = useState('#a1a1aa');
-  const [brandName, setBrandName] = useState('Visibility AI Agency');
-  const [domain, setDomain] = useState('visibility-ai.com');
+  const [brandName, setBrandName] = useState('AI Gustoov Agency');
+  const [domain, setDomain] = useState('gustoov.com');
   const [locale, setLocale] = useState('en_US');
   const [twitterHandle, setTwitterHandle] = useState('');
   const [authorName, setAuthorName] = useState('');
@@ -96,8 +96,8 @@ export default function BrandingHub() {
         setHeaderCtaColor(data.header_cta_color || '#18181b');
         setFooterColor(data.footer_color || '#09090b');
         setFooterLinkColor(data.footer_link_color || '#a1a1aa');
-        setBrandName(data.brand_name || 'Visibility AI Agency');
-        setDomain(data.domain || 'visibility-ai.com');
+        setBrandName(data.brand_name || 'AI Gustoov Agency');
+        setDomain(data.domain || 'gustoov.com');
         setLocale(data.locale || 'en_US');
         setTwitterHandle(data.twitter_handle || '');
         setAuthorName(data.author_name || '');
@@ -119,7 +119,7 @@ export default function BrandingHub() {
     setIsSaving(true);
 
     // If domain changed, register with Netlify
-    if (domain && domain !== previousDomain && domain !== 'visibility-ai.com') {
+    if (domain && domain !== previousDomain && domain !== 'gustoov.com') {
       setDomainStatus('registering');
       try {
         const res = await fetch('/api/domain', {
@@ -410,7 +410,7 @@ export default function BrandingHub() {
                 </p>
                 <p className="text-[10px] text-zinc-400">Add this DNS record:</p>
                 <div className="bg-zinc-900 rounded p-2 font-mono text-[10px] text-zinc-300">
-                  CNAME → {domain.split('.')[0]} → animated-buttercream-67c8b9.netlify.app
+                  CNAME → {domain.split('.')[0]} → gustoov.com (or your Netlify URL)
                 </div>
               </div>
             )}

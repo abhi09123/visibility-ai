@@ -17,6 +17,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import { useWorkspace } from '@/lib/workspace/context';
+import { useAuth } from '@/lib/auth/context';
 import ContentAudit from '@/modules/templates/shared/ContentAudit';
 import { generateCoverImage } from '@/modules/templates/shared/coverImage';
 import { postProcessWithLinks } from '@/lib/ai/postProcess';
@@ -121,6 +122,7 @@ function ArticlePreviewContent() {
 
   const [workspace, setWorkspace] = useState<WorkspaceConfig | null>(null);
   const { workspaceId } = useWorkspace();
+  const { session } = useAuth();
 
   // Fetch workspace config on mount
   useEffect(() => {
@@ -168,7 +170,7 @@ function ArticlePreviewContent() {
       const cover = generateCoverImage({
         title: topic,
         category: cluster,
-        brandName: wsData?.brand_name || 'Visibility AI',
+        brandName: wsData?.brand_name || 'AI Gustoov',
         brandColor: wsData?.brand_color || '#FF6600',
       });
 
@@ -199,7 +201,7 @@ function ArticlePreviewContent() {
       if (sbError) {
         console.error('Draft save error:', sbError);
       } else {
-        console.log('Draft saved successfully:', slug);
+        console.log('Draft saved successfully:', slug.replace(/[\r\n]/g, ''));
         setSavedSlug(slug);
         setArticleStatus('draft');
       }
@@ -262,7 +264,10 @@ function ArticlePreviewContent() {
         const keyRes = await fetch('/api/generate', {
           method: 'POST',
           body: JSON.stringify({ action: 'get-key' }),
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session?.access_token || ''}`,
+          },
         });
         const keyData = await keyRes.json();
         
@@ -283,8 +288,8 @@ function ArticlePreviewContent() {
           .replace(/{{cluster_type}}/g, cluster)
           .replace(/{{tone}}/g, tone)
           .replace(/{{word_count}}/g, wcNum)
-          .replace(/{{brand_name}}/g, 'Visibility AI')
-          .replace(/{{brand_domain}}/g, 'visibility-ai.com')
+          .replace(/{{brand_name}}/g, 'AI Gustoov')
+          .replace(/{{brand_domain}}/g, 'gustoov.com')
           .replace(/{{secondary_keywords}}/g, secondaryKeywords || 'None provided — derive LSI keywords from topic')
           .replace(/{{cta_text}}/g, ctaText || 'Get Started')
           .replace(/{{cta_link}}/g, ctaLink || '#')
@@ -298,7 +303,7 @@ function ArticlePreviewContent() {
           headers: {
             'Authorization': `Bearer ${keyData.key}`,
             'HTTP-Referer': window.location.origin,
-            'X-Title': 'Visibility AI',
+            'X-Title': 'AI Gustoov',
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
@@ -548,7 +553,7 @@ function ArticlePreviewContent() {
                           Advanced guide for {persona} audiences seeking {intent} depth.
                         </p>
                         <div className="flex items-center gap-4 text-xs text-zinc-400 pt-4 border-t border-zinc-100">
-                          <span>By Visibility AI</span>
+                          <span>By AI Gustoov</span>
                           <span className="w-1 h-1 bg-zinc-300 rounded-full" />
                           <span>{new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                         </div>
