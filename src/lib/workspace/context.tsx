@@ -16,6 +16,7 @@ interface WorkspaceContextType {
   workspaceId: string;
   workspace: Workspace | null;
   workspaces: Workspace[];
+  loaded: boolean;
   setWorkspaceId: (id: string) => void;
   refreshWorkspaces: () => Promise<void>;
 }
@@ -24,6 +25,7 @@ const WorkspaceContext = createContext<WorkspaceContextType>({
   workspaceId: '',
   workspace: null,
   workspaces: [],
+  loaded: false,
   setWorkspaceId: () => {},
   refreshWorkspaces: async () => {},
 });
@@ -39,6 +41,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [workspaceId, setWorkspaceIdState] = useState('');
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   const refreshWorkspaces = useCallback(async () => {
     if (!user) return;
@@ -75,6 +78,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     } else {
       setWorkspaces([]);
     }
+    setLoaded(true);
   }, [user, workspaceId]);
 
   const setWorkspaceId = useCallback((id: string) => {
@@ -96,7 +100,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, [workspaceId, workspaces]);
 
   return (
-    <WorkspaceContext.Provider value={{ workspaceId, workspace, workspaces, setWorkspaceId, refreshWorkspaces }}>
+    <WorkspaceContext.Provider value={{ workspaceId, workspace, workspaces, loaded, setWorkspaceId, refreshWorkspaces }}>
       {children}
     </WorkspaceContext.Provider>
   );

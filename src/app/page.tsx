@@ -21,16 +21,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
-  const { workspaceId, workspaces } = useWorkspace();
+  const { workspaceId, loaded } = useWorkspace();
   const router = useRouter();
 
   useEffect(() => {
-    if (workspaces.length > 0 && !workspaceId) {
+    if (loaded && !workspaceId) {
       router.push('/workspaces');
     }
-  }, [workspaces, workspaceId, router]);
+  }, [loaded, workspaceId, router]);
 
-  if (!workspaceId) {
+  if (!loaded || !workspaceId) {
     return (
       <div className="flex items-center justify-center py-32">
         <Loader2 className="w-10 h-10 text-primary animate-spin" />
