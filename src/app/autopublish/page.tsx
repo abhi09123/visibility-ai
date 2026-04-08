@@ -43,6 +43,7 @@ export default function AutoPublishPage() {
 
   // Load config + queue
   useEffect(() => {
+    if (!workspaceId) return;
     async function load() {
       const { data: cfgData } = await supabase
         .from('autopublish_config')
@@ -62,7 +63,7 @@ export default function AutoPublishPage() {
       setLoading(false);
     }
     load();
-  }, []);
+  }, [workspaceId]);
 
   // Save schedule config
   const saveConfig = async () => {

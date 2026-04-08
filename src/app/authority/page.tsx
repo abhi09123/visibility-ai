@@ -20,6 +20,7 @@ export default function AuthorityDashboard() {
   const [totalArticles, setTotalArticles] = useState(0);
 
   useEffect(() => {
+    if (!workspaceId) return;
     async function load() {
       const [authority, edges] = await Promise.all([
         analyzeTopicalAuthority(workspaceId),
@@ -52,7 +53,7 @@ export default function AuthorityDashboard() {
       setLoading(false);
     }
     load();
-  }, []);
+  }, [workspaceId]);
 
   if (loading) {
     return (

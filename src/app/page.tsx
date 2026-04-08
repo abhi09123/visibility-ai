@@ -53,6 +53,7 @@ function DashboardContent() {
   const [recentArticles, setRecentArticles] = useState<any[]>([]);
 
   useEffect(() => {
+    if (!workspaceId) return;
     async function loadDashboardData() {
       setLoading(true);
       // Fetch latest 4 articles
@@ -72,7 +73,7 @@ function DashboardContent() {
       setLoading(false);
     }
     loadDashboardData();
-  }, []);
+  }, [workspaceId]);
 
   return (
     <div className="space-y-10">
