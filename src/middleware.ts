@@ -119,6 +119,7 @@ export async function middleware(req: NextRequest) {
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
+    pathname.startsWith('/landing') ||
     pathname.includes('.')
   ) {
     return NextResponse.next();

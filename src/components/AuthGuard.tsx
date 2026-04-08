@@ -7,7 +7,7 @@ import { WorkspaceProvider } from '@/lib/workspace/context';
 import { DashboardShell } from '@/components/DashboardShell';
 import { Loader2, Rocket } from 'lucide-react';
 
-const PUBLIC_ROUTES = ['/auth', '/pub/'];
+const PUBLIC_ROUTES = ['/auth', '/pub/', '/landing'];
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -19,7 +19,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!loading && !user && !isPublic) {
-      router.push('/auth');
+      router.push('/landing');
     }
   }, [loading, user, isPublic, router]);
 
