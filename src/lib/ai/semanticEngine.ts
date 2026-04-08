@@ -173,11 +173,28 @@ export function detectSearchIntent(body: string, title: string): SearchIntent {
   return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0] as SearchIntent;
 }
 
-// ─── 4. INTERNAL LINK GRAPH ───
+// ─── 4. INTERNAL LINK GRAPH + SCORING ───
 
 export interface LinkEdge {
-  from: string; // slug
-  to: string;   // slug
+  from: string;
+  to: string;
+}
+
+export interface LinkScore {
+  slug: string;
+  title: string;
+  inbound: number;   // how many articles link TO this
+  outbound: number;  // how many articles this links TO
+  score: number;     // combined link authority score
+}
+
+export interface CrossLinkRecommendation {
+  fromSlug: string;
+  fromTitle: string;
+  toSlug: string;
+  toTitle: string;
+  reason: string;
+  overlap: number; // 0-100 similarity score
 }
 
 export function extractOutboundLinks(body: string, allSlugs: string[]): string[] {
@@ -214,10 +231,112 @@ export async function buildLinkGraph(workspaceId: string): Promise<LinkEdge[]> {
     for (const to of outbound) {
       edges.push({ from: art.slug, to });
     }
-    // Also count pillar-cluster as edges
   }
 
   return edges;
+}
+
+/** Score every article by inbound + outbound link count */
+export async function scoreLinkGraph(workspaceId: string): Promise<LinkScore[]> {
+  const supabase = await getSupabase();
+  const { data: articles } = await supabase
+    .from('articles')
+    .select('slug, title, content')
+    .eq('workspace_id', workspaceId)
+    .eq('status', 'Published');
+
+  if (!articles || articles.length === 0) return [];
+
+  const allSlugs = articles.map(a => a.slug);
+  const outboundMap: Record<string, number> = {};
+  const inboundMap: Record<string, number> = {};
+
+  for (const art of articles) {
+    const outbound = extractOutboundLinks(art.content, allSlugs.filter(s => s !== art.slug));
+    outboundMap[art.slug] = outbound.length;
+    for (const to of outbound) {
+      inboundMap[to] = (inboundMap[to] || 0) + 1;
+    }
+  }
+
+  return articles.map(a => ({
+    slug: a.slug,
+    title: a.title,
+    inbound: inboundMap[a.slug] || 0,
+    outbound: outboundMap[a.slug] || 0,
+    score: (inboundMap[a.slug] || 0) * 2 + (outboundMap[a.slug] || 0), // inbound weighted higher
+  })).sort((a, b) => b.score - a.score);
+}
+
+/** Recommend cross-links between articles with topic overlap but no existing link */
+export async function getCrossLinkRecommendations(workspaceId: string): Promise<CrossLinkRecommendation[]> {
+  const supabase = await getSupabase();
+  const { data: articles } = await supabase
+    .from('articles')
+    .select('slug, title, content, tags, category')
+    .eq('workspace_id', workspaceId)
+    .eq('status', 'Published');
+
+  if (!articles || articles.length < 2) return [];
+
+  const allSlugs = articles.map(a => a.slug);
+
+  // Build existing link map to avoid recommending existing links
+  const existingLinks = new Set<string>();
+  for (const art of articles) {
+    const outbound = extractOutboundLinks(art.content, allSlugs);
+    for (const to of outbound) existingLinks.add(`${art.slug}→${to}`);
+  }
+
+  const recommendations: CrossLinkRecommendation[] = [];
+
+  for (let i = 0; i < articles.length; i++) {
+    for (let j = i + 1; j < articles.length; j++) {
+      const a = articles[i];
+      const b = articles[j];
+
+      // Skip if link already exists in either direction
+      if (existingLinks.has(`${a.slug}→${b.slug}`) || existingLinks.has(`${b.slug}→${a.slug}`)) continue;
+
+      // Calculate overlap score
+      let overlap = 0;
+      const reasons: string[] = [];
+
+      // Same category
+      if (a.category === b.category) { overlap += 30; reasons.push(`same category "${a.category}"`) }
+
+      // Shared tags
+      const aTags = a.tags || [];
+      const bTags = b.tags || [];
+      const sharedTags = aTags.filter((t: string) => bTags.includes(t));
+      if (sharedTags.length > 0) { overlap += sharedTags.length * 20; reasons.push(`shared tags: ${sharedTags.join(', ')}`) }
+
+      // Title keyword overlap
+      const aWords = new Set(a.title.toLowerCase().split(/\s+/).filter((w: string) => w.length > 4));
+      const bWords = b.title.toLowerCase().split(/\s+/).filter((w: string) => w.length > 4);
+      const sharedWords = bWords.filter((w: string) => aWords.has(w));
+      if (sharedWords.length > 0) { overlap += sharedWords.length * 15; reasons.push(`related keywords`) }
+
+      // Mention of each other's title in content
+      const aTitle = a.title.toLowerCase();
+      const bTitle = b.title.toLowerCase();
+      if (b.content?.toLowerCase().includes(aTitle.slice(0, 20))) { overlap += 25; reasons.push(`B mentions A's topic`) }
+      if (a.content?.toLowerCase().includes(bTitle.slice(0, 20))) { overlap += 25; reasons.push(`A mentions B's topic`) }
+
+      if (overlap >= 30) {
+        recommendations.push({
+          fromSlug: a.slug,
+          fromTitle: a.title,
+          toSlug: b.slug,
+          toTitle: b.title,
+          reason: reasons.join(' · '),
+          overlap: Math.min(overlap, 100),
+        });
+      }
+    }
+  }
+
+  return recommendations.sort((a, b) => b.overlap - a.overlap).slice(0, 20);
 }
 
 // ─── 5. TOPICAL AUTHORITY ANALYSIS ───

@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'AI Gustoov — Content Infrastructure for AI Search & SEO',
-  description: 'AI Gustoov is the Content Operating System built for SEO agencies. Generate, optimize, and publish AI-powered blog content that ranks in Google, ChatGPT, Perplexity, and Gemini.',
-  keywords: 'AI content generation, GEO optimization, SEO agency tools, AI search optimization, content operating system, Perplexity SEO, ChatGPT content ranking',
+  description: 'AI Gustoov is the ultimate AI blog writer and automatic blog generator for agencies. Automate your content with the best ai blog automation and auto blogging software. Scale with SEO AI and an advanced AI SEO content generator.',
+  keywords: 'ai blog writer, automatic blog generator, ai blog automation, auto blogging software, seo ai, ai seo content generator, AI content generation, GEO optimization, SEO agency tools, AI search optimization, content operating system, Perplexity SEO, ChatGPT content ranking',
   openGraph: {
     title: 'AI Gustoov — Content Infrastructure for AI Search & SEO',
     description: 'The Content Operating System built for SEO agencies. Rank in Google AND AI search engines.',

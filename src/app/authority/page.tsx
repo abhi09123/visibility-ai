@@ -5,7 +5,7 @@ import { Layers, ArrowRight, AlertTriangle, CheckCircle2, Link2, Target, BrainCi
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase/client';
 import { useWorkspace } from '@/lib/workspace/context';
-import { analyzeTopicalAuthority, buildLinkGraph, detectSearchIntent, type LinkEdge } from '@/lib/ai/semanticEngine';
+import { analyzeTopicalAuthority, buildLinkGraph, detectSearchIntent, scoreLinkGraph, getCrossLinkRecommendations, type LinkEdge, type LinkScore, type CrossLinkRecommendation } from '@/lib/ai/semanticEngine';
 import Link from 'next/link';
 
 export default function AuthorityDashboard() {
@@ -16,15 +16,19 @@ export default function AuthorityDashboard() {
   const [gaps, setGaps] = useState<{ suggestedTopic: string; reason: string; parentPillar?: string }[]>([]);
   const [authorityScore, setAuthorityScore] = useState(0);
   const [linkGraph, setLinkGraph] = useState<LinkEdge[]>([]);
+  const [linkScores, setLinkScores] = useState<LinkScore[]>([]);
+  const [crossLinks, setCrossLinks] = useState<CrossLinkRecommendation[]>([]);
   const [intentDist, setIntentDist] = useState<Record<string, number>>({});
   const [totalArticles, setTotalArticles] = useState(0);
 
   useEffect(() => {
     if (!workspaceId) return;
     async function load() {
-      const [authority, edges] = await Promise.all([
+      const [authority, edges, scores, recommendations] = await Promise.all([
         analyzeTopicalAuthority(workspaceId),
         buildLinkGraph(workspaceId),
+        scoreLinkGraph(workspaceId),
+        getCrossLinkRecommendations(workspaceId),
       ]);
 
       setPillars(authority.pillars);
@@ -32,6 +36,8 @@ export default function AuthorityDashboard() {
       setGaps(authority.gaps);
       setAuthorityScore(authority.authorityScore);
       setLinkGraph(edges);
+      setLinkScores(scores);
+      setCrossLinks(recommendations);
 
       // Intent distribution
       const { data: articles } = await supabase
@@ -198,6 +204,72 @@ export default function AuthorityDashboard() {
                 <span className="font-bold text-foreground truncate max-w-[200px]">{edge.from}</span>
                 <ArrowRight className="w-3 h-3 text-primary shrink-0" />
                 <span className="font-bold text-foreground truncate max-w-[200px]">{edge.to}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Link Scoring */}
+      {linkScores.length > 0 && (
+        <div className="bg-card border border-border/40 rounded-3xl p-8 space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Link2 className="w-4 h-4 text-primary" />
+              <h2 className="text-sm font-black text-foreground uppercase italic tracking-wide">Link Score per Article</h2>
+            </div>
+            <span className="text-[9px] text-muted-foreground italic">Inbound links weighted 2x</span>
+          </div>
+          <div className="space-y-3">
+            {linkScores.slice(0, 10).map((s, i) => (
+              <div key={s.slug} className="flex items-center gap-4">
+                <span className="text-[10px] font-black text-muted-foreground w-5 text-right">{i + 1}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-bold text-foreground truncate max-w-[60%]">{s.title}</span>
+                    <div className="flex items-center gap-3 text-[10px] text-muted-foreground shrink-0">
+                      <span className="text-emerald-500 font-bold">↓{s.inbound} in</span>
+                      <span className="text-blue-500 font-bold">↑{s.outbound} out</span>
+                    </div>
+                  </div>
+                  <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-primary rounded-full"
+                      style={{ width: `${Math.min((s.score / (linkScores[0]?.score || 1)) * 100, 100)}%` }}
+                    />
+                  </div>
+                </div>
+                <span className="text-xs font-black text-foreground w-8 text-right">{s.score}</span>
+              </div>
+            ))}
+          </div>
+          {linkScores.some(s => s.score === 0) && (
+            <p className="text-xs text-amber-500 font-medium">
+              ⚠️ {linkScores.filter(s => s.score === 0).length} article{linkScores.filter(s => s.score === 0).length !== 1 ? 's' : ''} have zero internal links — consider linking to them.
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Cross-Link Recommendations */}
+      {crossLinks.length > 0 && (
+        <div className="bg-card border border-border/40 rounded-3xl p-8 space-y-6">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+            <h2 className="text-sm font-black text-foreground uppercase italic tracking-wide">Cross-Link Recommendations</h2>
+            <span className="text-[9px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">{crossLinks.length} opportunities</span>
+          </div>
+          <p className="text-xs text-muted-foreground">These article pairs have topic overlap but no existing link between them.</p>
+          <div className="space-y-3">
+            {crossLinks.slice(0, 10).map((rec, i) => (
+              <div key={i} className="p-4 rounded-2xl bg-secondary/20 border border-border/20 space-y-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Link href={`/articles/edit/${rec.fromSlug}`} className="text-xs font-bold text-primary hover:underline truncate max-w-[35%]">{rec.fromTitle}</Link>
+                  <ArrowRight className="w-3 h-3 text-muted-foreground shrink-0" />
+                  <Link href={`/articles/edit/${rec.toSlug}`} className="text-xs font-bold text-primary hover:underline truncate max-w-[35%]">{rec.toTitle}</Link>
+                  <span className="ml-auto text-[9px] font-black px-2 py-0.5 rounded-full bg-primary/10 text-primary shrink-0">{rec.overlap}% match</span>
+                </div>
+                <p className="text-[10px] text-muted-foreground">{rec.reason}</p>
               </div>
             ))}
           </div>

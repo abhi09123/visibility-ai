@@ -106,7 +106,7 @@ export default function LandingPage() {
                 className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-orange-500/5 border border-orange-500/20 text-orange-400 text-[10px] font-black uppercase tracking-widest mb-10 italic"
              >
                 <div className="w-2 h-2 rounded-full bg-orange-500 animate-pulse shadow-[0_0_10px_rgba(249,115,22,0.5)]" />
-                The Content Infrastructure for AI Search & SEO
+                The Next-Gen AI Blog Writer & SEO AI Infrastructure
              </motion.div>
 
              <motion.h1 
@@ -126,7 +126,7 @@ export default function LandingPage() {
                 transition={{ delay: 0.2 }}
                 className="text-xl md:text-2xl text-zinc-400 max-w-3xl mx-auto leading-relaxed mb-12 font-medium"
              >
-                AI Gustoov generates, optimizes, and publishes blog content that ranks in Google AND gets cited by ChatGPT, Perplexity, Claude, and Gemini — <span className="text-white italic font-bold underline decoration-2 decoration-orange-500">fully automated.</span>
+                AI Gustoov is an <span className="text-white italic font-bold">automatic blog generator</span> that ranks in Google AND gets cited by ChatGPT, Perplexity, Claude, and Gemini — the ultimate <span className="text-white italic font-bold underline decoration-2 decoration-orange-500">ai blog automation.</span>
              </motion.p>
 
              <motion.div 
@@ -264,8 +264,9 @@ export default function LandingPage() {
       <section id="features" className="py-32 px-6 bg-[#09090b]">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-24">
-            <p className="text-orange-500 text-[10px] font-black uppercase tracking-widest italic mb-4">Master Capability Matrix</p>
-            <h2 className="text-5xl md:text-7xl font-black tracking-tighter uppercase italic py-4">One Platform. Every Signal.<br /><span className="text-zinc-600">Every Search Engine.</span></h2>
+            <p className="text-orange-500 text-[10px] font-black uppercase tracking-widest italic mb-4">The 120+ Point Infrastructure</p>
+            <h2 className="text-5xl md:text-7xl font-black tracking-tighter uppercase italic py-4">High-Performance<br /><span className="text-zinc-600">Auto Blogging Software</span></h2>
+            <p className="text-zinc-500 mt-6 max-w-2xl mx-auto text-lg">AI Gustoov handles the complexity of 120+ background optimizations, blending traditional SEO AI with next-gen <span className="text-white italic font-bold">Generative Engine Optimization (GEO).</span></p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -390,7 +391,7 @@ export default function LandingPage() {
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
               <div>
                   <p className="text-orange-500 text-[10px] font-black uppercase tracking-widest italic mb-6">Expert Knowledge Base</p>
-                  <h2 className="text-5xl font-black tracking-tight uppercase italic mb-8 leading-[0.9]">What is GEO and Why Does It Matter?</h2>
+                  <h2 className="text-5xl font-black tracking-tight uppercase italic mb-8 leading-[0.9]">AI SEO Content Generator Depth</h2>
                   <article className="space-y-8 text-zinc-400 leading-relaxed font-medium">
                       <p>
                         <strong className="text-white italic">Generative Engine Optimization (GEO)</strong> is the strategic practice of structuring content to rank within AI-generated answers. AI engines like Perplexity, ChatGPT, and Gemini use Retrieval-Augmented Generation (RAG) to synthesize answers from high-confidence web passages.
@@ -567,8 +568,8 @@ export default function LandingPage() {
       <section className="py-48 px-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-orange-500/5 -z-10" />
         <div className="max-w-4xl mx-auto text-center">
-             <h2 className="text-6xl md:text-8xl font-black tracking-tighter uppercase italic mb-8 py-4 leading-[0.9]">Start Building Content<br /><span className="text-orange-500">Infrastructure</span> Today</h2>
-             <p className="text-xl text-zinc-400 mb-16 leading-relaxed max-w-2xl mx-auto font-medium italic">Join SEO agencies using AI Gustoov to generate, optimize, and publish content that ranks in the AI Search era.</p>
+             <h2 className="text-6xl md:text-8xl font-black tracking-tighter uppercase italic mb-8 py-4 leading-[0.9]">Start Your AI Blog<br /><span className="text-orange-500">Automation Engine</span> Today</h2>
+             <p className="text-xl text-zinc-400 mb-16 leading-relaxed max-w-2xl mx-auto font-medium italic">Join SEO agencies using AI Gustoov's automatic blog generator and SEO AI to publish content that ranks.</p>
              <Link href="/auth" className="inline-flex items-center gap-3 bg-orange-500 hover:bg-orange-400 text-white px-16 py-6 rounded-3xl text-xl font-black uppercase italic tracking-widest transition-all shadow-2xl shadow-orange-500/40 active:scale-95 group">
                 Start Free — No Card
                 <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />

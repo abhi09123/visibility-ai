@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 const APP_DOMAINS = [
   'localhost',
   'gustoov.com',
-  'gustoov.com', // ← Replace with your actual domain
+  'www.gustoov.com',
+  'animated-buttercream-67c8b9.netlify.app',
 ];
 
 /**
@@ -39,6 +40,9 @@ export function useBlogUrl(workspaceId: string) {
 
     /** URL for a specific article */
     article: (slug: string) => isCustomDomain ? `/${slug}` : `/pub/${workspaceId}/${slug}`,
+
+    /** URL for a tag archive page */
+    tag: (tag: string) => isCustomDomain ? `/tag/${encodeURIComponent(tag)}` : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
 
     /** Whether we're on a custom domain */
     isCustomDomain,

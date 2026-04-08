@@ -1,22 +1,27 @@
 "use client";
 
 import React from 'react';
+import Link from 'next/link';
+import { useBlogUrl } from './blogUrl';
 import type { Article } from './types';
 
-/** Renders small tag pills on article cards */
-export function TagPills({ tags, brandColor }: { tags?: string[]; brandColor: string }) {
+/** Renders small tag pills on article cards — links to tag archive */
+export function TagPills({ tags, brandColor, workspaceId }: { tags?: string[]; brandColor: string; workspaceId?: string }) {
+  const { tag: tagUrl } = useBlogUrl(workspaceId || '');
   if (!tags || tags.length === 0) return null;
 
   return (
     <div className="flex flex-wrap gap-1.5 mt-2">
       {tags.slice(0, 3).map((tag: string) => (
-        <span
+        <Link
           key={tag}
-          className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-widest"
+          href={workspaceId ? tagUrl(tag) : '#'}
+          onClick={e => !workspaceId && e.preventDefault()}
+          className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-widest hover:opacity-80 transition-opacity"
           style={{ backgroundColor: `${brandColor}10`, color: brandColor }}
         >
           {tag}
-        </span>
+        </Link>
       ))}
       {tags.length > 3 && (
         <span className="text-[9px] text-zinc-400 font-bold">+{tags.length - 3}</span>

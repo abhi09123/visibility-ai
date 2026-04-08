@@ -26,7 +26,7 @@ export async function GET(
   // Fetch all published articles
   const { data: articles } = await supabase
     .from('articles')
-    .select('slug, published_at, updated_at, title, category')
+    .select('slug, published_at, updated_at, title, category, cover_image, cover_image_alt')
     .eq('workspace_id', workspaceId)
     .order('published_at', { ascending: false });
 
@@ -42,6 +42,20 @@ export async function GET(
 
   const urls: string[] = [];
 
+  // Static pages — blog index only
+  const staticPages = [
+    { path: '', priority: '1.0', changefreq: 'daily' },
+  ];
+  for (const page of staticPages) {
+    urls.push(`
+  <url>
+    <loc>${blogBase}${page.path}</loc>
+    <lastmod>${articles?.[0]?.published_at || now}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>`);
+  }
+
   // Blog index page
   urls.push(`
   <url>
@@ -51,15 +65,37 @@ export async function GET(
     <priority>1.0</priority>
   </url>`);
 
-  // Individual article pages
+  // Individual article pages with image sitemap support
   if (articles) {
     for (const article of articles) {
+      const imageTag = article.cover_image && !article.cover_image.startsWith('data:')
+        ? `
+    <image:image>
+      <image:loc>${article.cover_image}</image:loc>
+      <image:title>${article.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</image:title>
+      ${article.cover_image_alt ? `<image:caption>${article.cover_image_alt.replace(/&/g, '&amp;')}</image:caption>` : ''}
+    </image:image>`
+        : '';
       urls.push(`
   <url>
     <loc>${blogBase}/${article.slug}</loc>
     <lastmod>${article.updated_at || article.published_at}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.8</priority>${imageTag}
+  </url>`);
+    }
+  }
+
+  // Tag archive pages
+  if (articles) {
+    const allTags = [...new Set(articles.flatMap((a: any) => a.tags || []))];
+    for (const tag of allTags) {
+      urls.push(`
+  <url>
+    <loc>${blogBase}/tag/${encodeURIComponent(tag)}</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
   </url>`);
     }
   }
