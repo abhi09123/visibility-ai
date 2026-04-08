@@ -7,24 +7,30 @@ import { WorkspaceProvider } from '@/lib/workspace/context';
 import { DashboardShell } from '@/components/DashboardShell';
 import { Loader2, Rocket } from 'lucide-react';
 
-const PUBLIC_ROUTES = ['/auth', '/pub/', '/landing'];
-const SHELL_EXEMPT = ['/auth', '/pub/', '/landing']; // routes that skip DashboardShell even when authed
+// Routes accessible without login
+const PUBLIC_ROUTES = ['/', '/auth', '/pub/', '/landing'];
+
+// Routes that never get the DashboardShell
+const NO_SHELL_ROUTES = ['/auth', '/pub/', '/landing'];
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 
-  const isPublic = PUBLIC_ROUTES.some(r => pathname.startsWith(r)) || pathname === '/';
-  const isAuthPage = pathname.startsWith('/auth');
-  const isShellExempt = SHELL_EXEMPT.some(r => pathname.startsWith(r));
+  const isPublic = PUBLIC_ROUTES.some(r =>
+    r === '/' ? pathname === '/' : pathname.startsWith(r)
+  );
+
+  const noShell = NO_SHELL_ROUTES.some(r => pathname.startsWith(r));
 
   useEffect(() => {
     if (!loading && !user && !isPublic) {
-      router.push('/landing');
+      router.push('/');
     }
   }, [loading, user, isPublic, router]);
 
+  // Show loading spinner while auth resolves
   if (loading) {
     return (
       <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center gap-4">
@@ -36,18 +42,24 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Auth page or landing — no shell
-  if (isAuthPage || isShellExempt) {
+  // Routes that never need the shell (auth page, public blogs, landing)
+  if (noShell) {
     return <>{children}</>;
   }
 
-  // Public routes (hosted blogs) — no shell
-  if (isPublic && pathname !== '/') {
-    return <>{children}</>;
-  }
+  // Root / — page.tsx handles showing landing vs dashboard itself
+  if (pathname === '/') {
+    // If not logged in, page.tsx shows landing (no shell needed)
+    // If logged in, wrap with shell
+    if (!user) return <>{children}</>;
+    return (
+      <WorkspaceProvider>
+        <DashboardShell>{children}</DashboardShell>
+      </WorkspaceProvider>
+    );
   }
 
-  // Not logged in — redirecting
+  // Not logged in on a protected route — show spinner while redirecting
   if (!user) {
     return (
       <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
@@ -59,9 +71,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   // Authenticated — full app shell
   return (
     <WorkspaceProvider>
-      <DashboardShell>
-        {children}
-      </DashboardShell>
+      <DashboardShell>{children}</DashboardShell>
     </WorkspaceProvider>
   );
 }
