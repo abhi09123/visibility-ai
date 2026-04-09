@@ -41,7 +41,6 @@ export async function generateMetadata(
     title,
     description: article.description,
     metadataBase,
-    alternates: { canonical },
     openGraph: {
       title,
       description: article.description,
