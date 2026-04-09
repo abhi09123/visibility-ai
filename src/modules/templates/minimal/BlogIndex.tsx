@@ -29,8 +29,14 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId, dom
 
   const { visible, hasMore, remaining, loadMore } = usePagination(filtered);
   const { article: articleUrl, useAnchor } = useBlogUrl(workspaceId, domain);
-  const ArticleLink = ({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) =>
-    useAnchor ? <a href={href} className={className}>{children}</a> : <Link href={href} className={className}>{children}</Link>;
+
+  const handleArticleClick = (e: React.MouseEvent, slug: string) => {
+    if (useAnchor) { e.preventDefault(); window.location.href = articleUrl(slug); }
+  };
+
+  const ArticleLink = ({ href, slug, className, children }: { href: string; slug: string; className?: string; children: React.ReactNode }) => (
+    <Link href={href} className={className} onClick={(e) => handleArticleClick(e, slug)}>{children}</Link>
+  );
 
   return (
     <MinimalLayout workspace={workspace} onSearch={setSearchQuery}>
@@ -52,6 +58,7 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId, dom
                 <ArticleLink
                   key={article.id}
                   href={articleUrl(article.slug)}
+                  slug={article.slug}
                   className="block py-10 group"
                 >
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-zinc-400 mb-3">

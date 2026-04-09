@@ -32,8 +32,14 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
   const rest = filtered.slice(3);
   const { visible: visibleRest, hasMore, remaining, loadMore } = usePagination(rest);
   const { article: articleUrl, useAnchor } = useBlogUrl(workspaceId, domain);
-  const ArticleLink = ({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) =>
-    useAnchor ? <a href={href} className={className}>{children}</a> : <Link href={href} className={className}>{children}</Link>;
+
+  const handleArticleClick = (e: React.MouseEvent, slug: string) => {
+    if (useAnchor) { e.preventDefault(); window.location.href = articleUrl(slug); }
+  };
+
+  const ArticleLink = ({ href, slug, className, children }: { href: string; slug: string; className?: string; children: React.ReactNode }) => (
+    <Link href={href} className={className} onClick={(e) => handleArticleClick(e, slug)}>{children}</Link>
+  );
 
   return (
     <MagazineLayout workspace={workspace} onSearch={setSearchQuery}>
@@ -47,7 +53,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
         {/* Hero Grid */}
         {filtered.length > 0 ? (
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <ArticleLink href={articleUrl(featured.slug)} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-6 sm:p-10 text-white">
+            <ArticleLink href={articleUrl(featured.slug)} slug={featured.slug} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-6 sm:p-10 text-white">
               {featured.cover_image ? (
                 featured.cover_image.startsWith('data:') ? (
                   <div className="absolute inset-0" style={{ background: `url('${featured.cover_image}') center/cover no-repeat` }} />
@@ -73,7 +79,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
 
             <div className="grid grid-rows-2 gap-6">
               {secondary.map((article: Article) => (
-                <ArticleLink key={article.id} href={articleUrl(article.slug)} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-200 flex items-end p-5 sm:p-8 text-zinc-900">
+                <ArticleLink key={article.id} href={articleUrl(article.slug)} slug={article.slug} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-200 flex items-end p-5 sm:p-8 text-zinc-900">
                   {article.cover_image ? (
                     article.cover_image.startsWith('data:') ? (
                       <div className="absolute inset-0" style={{ background: `url('${article.cover_image}') center/cover no-repeat` }} />
@@ -118,7 +124,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
 
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {visibleRest.map((article: Article) => (
-            <ArticleLink key={article.id} href={articleUrl(article.slug)} className="group bg-white rounded-2xl overflow-hidden border border-zinc-100 hover:border-zinc-300 hover:shadow-lg transition-all">
+            <ArticleLink key={article.id} href={articleUrl(article.slug)} slug={article.slug} className="group bg-white rounded-2xl overflow-hidden border border-zinc-100 hover:border-zinc-300 hover:shadow-lg transition-all">
               <div className="aspect-[16/9] bg-zinc-100 relative overflow-hidden">
                 {article.cover_image ? (
                   article.cover_image.startsWith('data:') ? (

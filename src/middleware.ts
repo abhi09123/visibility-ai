@@ -159,8 +159,6 @@ export async function middleware(req: NextRequest) {
   }
 
   if (!workspaceId) {
-    // Domain not found — pass through, Next.js will handle 404
-    // Don't redirect to avoid loops
     return NextResponse.next();
   }
 
