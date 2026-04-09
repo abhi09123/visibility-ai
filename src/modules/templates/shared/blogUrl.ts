@@ -22,22 +22,13 @@ export function useIsCustomDomain(): boolean {
 }
 
 export function useBlogUrl(workspaceId: string, domain?: string) {
-  // Always call hooks unconditionally (React rules)
-  const [detectedCustom, setDetectedCustom] = useState(false);
-
-  useEffect(() => {
-    setDetectedCustom(checkIsCustomDomain());
-  }, []);
-
-  // If domain prop is passed, use it — no client detection needed, no hydration issues
-  const isCustomDomain = domain ? true : detectedCustom;
-
+  // Always use /pub/workspaceId/slug for Next.js client-side navigation
+  // The middleware handles 301 redirect to clean URL on custom domains
+  // This ensures Next.js router can find the page regardless of domain
   return {
-    index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
-    article: (slug: string) => isCustomDomain ? `/${slug}` : `/pub/${workspaceId}/${slug}`,
-    tag: (tag: string) => isCustomDomain
-      ? `/tag/${encodeURIComponent(tag)}`
-      : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
-    isCustomDomain,
+    index: `/pub/${workspaceId}`,
+    article: (slug: string) => `/pub/${workspaceId}/${slug}`,
+    tag: (tag: string) => `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
+    isCustomDomain: !!domain,
   };
 }

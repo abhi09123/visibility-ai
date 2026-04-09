@@ -141,12 +141,16 @@ export async function middleware(req: NextRequest) {
               'apikey': supabaseKey,
               'Authorization': `Bearer ${supabaseKey}`,
             },
+            // Add cache: no-store to always get fresh data
+            cache: 'no-store',
           }
         );
-        const data = await res.json();
-        if (data && data.length > 0) {
-          workspaceId = data[0].id;
-          domainCache.set(cleanHost, workspaceId);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.length > 0) {
+            workspaceId = data[0].id;
+            domainCache.set(cleanHost, workspaceId);
+          }
         }
       } catch {
         // Domain lookup failed — pass through
