@@ -28,7 +28,9 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId, dom
   }, [articles, searchQuery, activeTag]);
 
   const { visible, hasMore, remaining, loadMore } = usePagination(filtered);
-  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
+  const { article: articleUrl, useAnchor } = useBlogUrl(workspaceId, domain);
+  const ArticleLink = ({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) =>
+    useAnchor ? <a href={href} className={className}>{children}</a> : <Link href={href} className={className}>{children}</Link>;
 
   return (
     <MinimalLayout workspace={workspace} onSearch={setSearchQuery}>
@@ -47,7 +49,7 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId, dom
           <>
             <div className="divide-y divide-zinc-100">
               {visible.map((article: Article) => (
-                <Link
+                <ArticleLink
                   key={article.id}
                   href={articleUrl(article.slug)}
                   className="block py-10 group"
@@ -68,7 +70,7 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId, dom
                     {article.description}
                   </p>
                   <TagPills tags={article.tags} brandColor={workspace.brand_color} />
-                </Link>
+                </ArticleLink>
               ))}
             </div>
 

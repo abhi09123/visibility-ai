@@ -31,7 +31,9 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
   const secondary = filtered.slice(1, 3);
   const rest = filtered.slice(3);
   const { visible: visibleRest, hasMore, remaining, loadMore } = usePagination(rest);
-  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
+  const { article: articleUrl, useAnchor } = useBlogUrl(workspaceId, domain);
+  const ArticleLink = ({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) =>
+    useAnchor ? <a href={href} className={className}>{children}</a> : <Link href={href} className={className}>{children}</Link>;
 
   return (
     <MagazineLayout workspace={workspace} onSearch={setSearchQuery}>
@@ -45,7 +47,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
         {/* Hero Grid */}
         {filtered.length > 0 ? (
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Link href={articleUrl(featured.slug)} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-6 sm:p-10 text-white">
+            <ArticleLink href={articleUrl(featured.slug)} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-6 sm:p-10 text-white">
               {featured.cover_image ? (
                 featured.cover_image.startsWith('data:') ? (
                   <div className="absolute inset-0" style={{ background: `url('${featured.cover_image}') center/cover no-repeat` }} />
@@ -67,11 +69,11 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
                   <span>{featured.reading_time}</span>
                 </div>
               </div>
-            </Link>
+            </ArticleLink>
 
             <div className="grid grid-rows-2 gap-6">
               {secondary.map((article: Article) => (
-                <Link key={article.id} href={articleUrl(article.slug)} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-200 flex items-end p-5 sm:p-8 text-zinc-900">
+                <ArticleLink key={article.id} href={articleUrl(article.slug)} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-200 flex items-end p-5 sm:p-8 text-zinc-900">
                   {article.cover_image ? (
                     article.cover_image.startsWith('data:') ? (
                       <div className="absolute inset-0" style={{ background: `url('${article.cover_image}') center/cover no-repeat` }} />
@@ -90,7 +92,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
                       <span>{article.reading_time}</span>
                     </div>
                   </div>
-                </Link>
+                </ArticleLink>
               ))}
               {secondary.length < 2 && (
                 <div className="rounded-3xl bg-zinc-100 border-2 border-dashed border-zinc-200 flex items-center justify-center">
@@ -116,7 +118,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
 
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {visibleRest.map((article: Article) => (
-            <Link key={article.id} href={articleUrl(article.slug)} className="group bg-white rounded-2xl overflow-hidden border border-zinc-100 hover:border-zinc-300 hover:shadow-lg transition-all">
+            <ArticleLink key={article.id} href={articleUrl(article.slug)} className="group bg-white rounded-2xl overflow-hidden border border-zinc-100 hover:border-zinc-300 hover:shadow-lg transition-all">
               <div className="aspect-[16/9] bg-zinc-100 relative overflow-hidden">
                 {article.cover_image ? (
                   article.cover_image.startsWith('data:') ? (
@@ -140,7 +142,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
                   <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-[var(--brand-primary)] transition-colors" />
                 </div>
               </div>
-            </Link>
+            </ArticleLink>
           ))}
         </section>
 

@@ -28,7 +28,11 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId, d
   }, [articles, searchQuery, activeTag]);
 
   const { visible, hasMore, remaining, loadMore } = usePagination(filtered);
-  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
+  const { article: articleUrl, useAnchor } = useBlogUrl(workspaceId, domain);
+  const ArticleLink = ({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) =>
+    useAnchor
+      ? <a href={href} className={className}>{children}</a>
+      : <Link href={href} className={className}>{children}</Link>;
 
   return (
     <EditorialLayout workspace={workspace} onSearch={setSearchQuery}>
@@ -52,12 +56,12 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId, d
                 {filtered[0].description}
               </p>
               <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-                <Link
+                <ArticleLink
                   href={articleUrl(filtered[0].slug)}
                   className="bg-white text-black px-8 py-3 rounded-full text-sm font-black hover:opacity-90 transition-all active:scale-95"
                 >
                   Read the Guide
-                </Link>
+                </ArticleLink>
                 <div className="flex items-center gap-2 text-xs font-bold text-zinc-400">
                   <Clock className="w-4 h-4" />
                   <span>{filtered[0].reading_time}</span>
@@ -97,7 +101,7 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId, d
         {/* Article Grid */}
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
           {visible.map((article: Article) => (
-            <Link key={article.id} href={articleUrl(article.slug)} className="group">
+            <ArticleLink key={article.id} href={articleUrl(article.slug)} className="group">
               <div className="aspect-[16/10] bg-zinc-100 rounded-[2rem] overflow-hidden mb-6 relative">
                 {article.cover_image ? (
                   article.cover_image.startsWith('data:') ? (
@@ -132,7 +136,7 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId, d
                   <ArrowRight className="w-4 h-4" style={{ color: workspace.brand_color }} />
                 </div>
               </div>
-            </Link>
+            </ArticleLink>
           ))}
         </section>
 

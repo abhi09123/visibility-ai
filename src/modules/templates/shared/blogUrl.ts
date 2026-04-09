@@ -22,13 +22,23 @@ export function useIsCustomDomain(): boolean {
 }
 
 export function useBlogUrl(workspaceId: string, domain?: string) {
-  // Always use /pub/workspaceId/slug for Next.js client-side navigation
-  // The middleware handles 301 redirect to clean URL on custom domains
-  // This ensures Next.js router can find the page regardless of domain
+  const [isCustomDomain, setIsCustomDomain] = useState(!!domain);
+
+  useEffect(() => {
+    setIsCustomDomain(checkIsCustomDomain());
+  }, []);
+
+  // On custom domains: use clean /slug URLs
+  // On app domain: use /pub/workspaceId/slug
   return {
-    index: `/pub/${workspaceId}`,
-    article: (slug: string) => `/pub/${workspaceId}/${slug}`,
-    tag: (tag: string) => `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
-    isCustomDomain: !!domain,
+    index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
+    article: (slug: string) => isCustomDomain ? `/${slug}` : `/pub/${workspaceId}/${slug}`,
+    tag: (tag: string) => isCustomDomain
+      ? `/tag/${encodeURIComponent(tag)}`
+      : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
+    isCustomDomain,
+    // Whether links should use <a> (full page load) vs <Link> (client nav)
+    // On custom domains, use <a> so middleware can rewrite the URL
+    useAnchor: isCustomDomain,
   };
 }
