@@ -258,6 +258,8 @@ function PullQuoteBlock({ content, brandColor }: { content: string; brandColor: 
 }
 
 function MidCTABlock({ ctaConfig, workspace }: { ctaConfig: { text: string; url: string; color: string; description: string }; workspace: WorkspaceConfig }) {
+  const isExternal = ctaConfig.url.startsWith('http://') || ctaConfig.url.startsWith('https://');
+
   return (
     <div
       className="my-12 p-8 sm:p-10 rounded-2xl text-center space-y-4"
@@ -267,14 +269,27 @@ function MidCTABlock({ ctaConfig, workspace }: { ctaConfig: { text: string; url:
       <p className="text-sm text-zinc-500 max-w-md mx-auto leading-relaxed">
         {ctaConfig.description || `Ready to take the next step? Explore how ${workspace.brand_name} can help you achieve your goals.`}
       </p>
-      <Link
-        href={ctaConfig.url}
-        className="inline-flex items-center gap-2 text-white px-8 py-3 rounded-full text-sm font-bold transition-all hover:opacity-90 shadow-lg"
-        style={{ backgroundColor: ctaConfig.color }}
-      >
-        {ctaConfig.text}
-        <ArrowRight className="w-4 h-4" />
-      </Link>
+      {isExternal ? (
+        <a
+          href={ctaConfig.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 text-white px-8 py-3 rounded-full text-sm font-bold transition-all hover:opacity-90 shadow-lg"
+          style={{ backgroundColor: ctaConfig.color }}
+        >
+          {ctaConfig.text}
+          <ArrowRight className="w-4 h-4" />
+        </a>
+      ) : (
+        <Link
+          href={ctaConfig.url}
+          className="inline-flex items-center gap-2 text-white px-8 py-3 rounded-full text-sm font-bold transition-all hover:opacity-90 shadow-lg"
+          style={{ backgroundColor: ctaConfig.color }}
+        >
+          {ctaConfig.text}
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      )}
     </div>
   );
 }

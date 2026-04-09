@@ -43,9 +43,9 @@ export function MagazineHeader({ workspace, blogIndex, onSearch }: { workspace: 
             ))}
             <div className="w-px h-5 bg-zinc-200 mx-2" />
             {onSearch && <button onClick={() => setSearchOpen(true)} className="p-2 text-zinc-400 hover:text-zinc-900 rounded-full hover:bg-zinc-100"><Search className="w-4 h-4" /></button>}
-            <Link href={workspace.header_cta_url || '#'} className="ml-2 text-white px-5 py-2 rounded-full text-xs font-bold hover:opacity-90" style={{ backgroundColor: workspace.header_cta_color || workspace.brand_color }}>
+            <a href={workspace.header_cta_url || '#'} target={workspace.header_cta_url?.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="ml-2 text-white px-5 py-2 rounded-full text-xs font-bold hover:opacity-90" style={{ backgroundColor: workspace.header_cta_color || workspace.brand_color }}>
               {workspace.header_cta_text || 'Subscribe'}
-            </Link>
+            </a>
           </nav>
         )}
 

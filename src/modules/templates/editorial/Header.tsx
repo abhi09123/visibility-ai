@@ -52,9 +52,9 @@ export function EditorialHeader({ workspace, blogIndex, onSearch }: Props) {
             ))}
             <div className="h-4 w-px bg-zinc-200 mx-2" />
             {onSearch && <button onClick={() => setSearchOpen(true)} className="p-2 text-zinc-400 hover:text-zinc-900"><Search className="w-5 h-5" /></button>}
-            <Link href={workspace.header_cta_url || '#'} className="text-white px-5 py-2.5 rounded-full text-xs font-bold hover:opacity-90 transition-opacity" style={{ backgroundColor: workspace.header_cta_color || '#18181b' }}>
+            <a href={workspace.header_cta_url || '#'} target={workspace.header_cta_url?.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="text-white px-5 py-2.5 rounded-full text-xs font-bold hover:opacity-90 transition-opacity" style={{ backgroundColor: workspace.header_cta_color || '#18181b' }}>
               {workspace.header_cta_text || 'Get Started'}
-            </Link>
+            </a>
           </nav>
         )}
 

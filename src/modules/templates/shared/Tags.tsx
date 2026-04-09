@@ -42,9 +42,14 @@ export function TagFilter({
   onTagChange: (tag: string) => void;
   brandColor: string;
 }) {
-  // Extract all unique tags
+  // Extract all unique tags — normalize to lowercase and trim to prevent duplicates
   const allTags = Array.from(
-    new Set(articles.flatMap((a: Article) => a.tags || []))
+    new Set(
+      articles
+        .flatMap((a: Article) => a.tags || [])
+        .map((t: string) => t.toLowerCase().trim())
+        .filter(Boolean)
+    )
   ).sort();
 
   if (allTags.length === 0) return null;
@@ -83,5 +88,8 @@ export function TagFilter({
 /** Filter articles by tag */
 export function filterByTag(articles: Article[], tag: string): Article[] {
   if (!tag) return articles;
-  return articles.filter((a: Article) => a.tags && a.tags.includes(tag));
+  const normalizedTag = tag.toLowerCase().trim();
+  return articles.filter((a: Article) =>
+    a.tags && a.tags.some((t: string) => t.toLowerCase().trim() === normalizedTag)
+  );
 }
