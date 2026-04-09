@@ -89,7 +89,7 @@ export default function SettingsPage() {
                          <h2 className="text-2xl font-black tracking-tight flex items-center gap-3 italic font-black uppercase">
                             Global Infrastructure
                          </h2>
-                         <p className="text-muted-foreground text-sm mt-1 font-medium italic">Manage your system domains, API endpoints, and instance-wide routing.</p>
+                         <p className="text-muted-foreground text-sm mt-1 font-medium italic">Your app domain and Netlify deployment settings. Client blog domains are set per-workspace in Branding Studio.</p>
                       </div>
                       <div className="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 px-5 py-2.5 rounded-2xl">
                          <ShieldCheck className="w-5 h-5 text-emerald-500" />
@@ -100,41 +100,59 @@ export default function SettingsPage() {
                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 relative z-10">
                       <div className="space-y-10">
                          <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-4 px-1 italic leading-none">CMS Master Domain</label>
+                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-4 px-1 italic leading-none">App Domain (gustoov.com)</label>
+                            <p className="text-[10px] text-zinc-500 mb-3 px-1 italic">Your agency dashboard domain. Client blog domains are configured per-workspace in Branding Studio.</p>
                             <div className="relative group">
                                 <Globe className="absolute left-6 top-1/2 -translate-y-1/2 w-6 h-6 text-muted-foreground/30 group-focus-within:text-primary transition-colors" />
                                 <input 
                                     type="text" 
-                                    defaultValue="blog.gustoov.com"
+                                    defaultValue="gustoov.com"
                                     className="w-full bg-secondary border border-border/40 rounded-[1.5rem] pl-16 pr-8 py-6 text-base focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all font-black text-foreground shadow-inner italic"
                                 />
                             </div>
                          </div>
 
                          {/* DNS Configuration Panel */}
-                         <div className="bg-card border border-border/40 rounded-[2.5rem] p-10 space-y-8 shadow-sm">
-                            <div className="flex items-center justify-between border-b border-border/20 pb-8">
-                                <div>
-                                    <h4 className="text-sm font-black text-foreground italic uppercase tracking-tighter">DNS Configuration Required</h4>
-                                    <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-widest font-black italic">Add these records to your DNS provider</p>
-                                </div>
-                                <button className="bg-foreground text-background text-[10px] font-black px-6 py-3 rounded-xl shadow-xl hover:scale-105 active:scale-95 transition-all uppercase tracking-widest italic">
-                                    Verify Configuration
-                                </button>
+                         <div className="bg-card border border-border/40 rounded-[2.5rem] p-8 space-y-6 shadow-sm">
+                            <div className="border-b border-border/20 pb-6">
+                                <h4 className="text-sm font-black text-foreground uppercase tracking-tight">Client Blog DNS Setup</h4>
+                                <p className="text-xs text-muted-foreground mt-1">Share these instructions with each client. They add one DNS record to point their subdomain to AI Gustoov.</p>
                             </div>
-                            
-                            <div className="space-y-6">
-                                <div className="grid grid-cols-3 gap-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest px-6 italic">
-                                    <span>Type</span>
-                                    <span>Host</span>
-                                    <span>Value</span>
-                                </div>
-                                <div className="bg-secondary border border-border/40 rounded-2xl p-6 grid grid-cols-3 gap-4 items-center group shadow-inner">
-                                    <span className="text-xs font-black text-primary italic uppercase tracking-widest">CNAME</span>
-                                    <span className="text-xs font-black text-foreground italic">blog</span>
-                                    <span className="text-xs font-mono text-muted-foreground truncate">hosting.gustoov.com</span>
-                                </div>
+
+                            {/* DNS Table */}
+                            <div className="rounded-xl overflow-hidden border border-border/40">
+                              <div className="grid grid-cols-3 bg-secondary/60 px-4 py-2.5">
+                                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Type</span>
+                                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Host</span>
+                                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Value</span>
+                              </div>
+                              <div className="grid grid-cols-3 px-4 py-3 border-t border-border/20 bg-card">
+                                <span className="text-sm font-black text-primary">CNAME</span>
+                                <span className="text-sm font-bold text-foreground font-mono">blog</span>
+                                <span className="text-xs font-mono text-muted-foreground break-all">animated-buttercream-67c8b9.netlify.app</span>
+                              </div>
                             </div>
+
+                            {/* Help tip */}
+                            <div className="bg-primary/5 border border-primary/15 rounded-xl p-4 space-y-3">
+                              <p className="text-[10px] font-black text-primary uppercase tracking-widest">💡 Host Examples</p>
+                              <div className="space-y-2 text-xs text-muted-foreground">
+                                <div className="flex items-center gap-3">
+                                  <code className="bg-secondary px-2 py-0.5 rounded font-mono text-foreground">blog</code>
+                                  <span>→ creates <strong className="text-foreground">blog.clientdomain.com</strong></span>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                  <code className="bg-secondary px-2 py-0.5 rounded font-mono text-foreground">news</code>
+                                  <span>→ creates <strong className="text-foreground">news.clientdomain.com</strong></span>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                  <code className="bg-secondary px-2 py-0.5 rounded font-mono text-foreground">@</code>
+                                  <span>→ root domain — use <strong className="text-foreground">A record</strong> instead of CNAME</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <p className="text-[10px] text-zinc-500 italic">After the client adds the DNS record, set their domain in their workspace Branding Studio. The middleware routes it automatically — no further config needed.</p>
                          </div>
                       </div>
 

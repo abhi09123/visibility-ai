@@ -24,6 +24,7 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
   const imageAlt = frontmatter.featuredImage?.alt || article.cover_image_alt || title;
   const locale = workspace.locale || 'en_US';
   const twitterHandle = workspace.twitter_handle || '';
+  const gaMeasurementId = workspace.ga_measurement_id || '';
 
   // FAQ schema from frontmatter
   const faqSchema = frontmatter.faqs && frontmatter.faqs.length > 0 ? JSON.stringify({
@@ -190,6 +191,18 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
       {article.tags && article.tags.map((tag: string, i: number) => (
         <meta key={`tag-${i}`} property="article:tag" content={tag} />
       ))}
+
+      {/* Google Analytics 4 */}
+      {gaMeasurementId && (
+        <>
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`} />
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaMeasurementId}',{page_path:window.location.pathname});`,
+            }}
+          />
+        </>
+      )}
 
       {/* JSON-LD Schemas */}
       {allSchemas.map((schema, i) => {

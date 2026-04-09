@@ -65,6 +65,7 @@ export default function BrandingHub() {
   const [domain, setDomain] = useState('gustoov.com');
   const [locale, setLocale] = useState('en_US');
   const [twitterHandle, setTwitterHandle] = useState('');
+  const [gaId, setGaId] = useState('');
   const [authorName, setAuthorName] = useState('');
   const [authorBio, setAuthorBio] = useState('');
   const [authorImage, setAuthorImage] = useState('');
@@ -100,6 +101,7 @@ export default function BrandingHub() {
         setDomain(data.domain || 'gustoov.com');
         setLocale(data.locale || 'en_US');
         setTwitterHandle(data.twitter_handle || '');
+        setGaId(data.ga_measurement_id || '');
         setAuthorName(data.author_name || '');
         setAuthorBio(data.author_bio || '');
         setAuthorImage(data.author_image || '');
@@ -158,6 +160,7 @@ export default function BrandingHub() {
         domain: domain,
         locale: locale,
         twitter_handle: twitterHandle,
+        ga_measurement_id: gaId || null,
         author_name: authorName,
         author_bio: authorBio,
         author_image: authorImage,
@@ -426,6 +429,16 @@ export default function BrandingHub() {
               placeholder="@yourbrand"
               className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-xs font-mono text-zinc-400 focus:outline-none focus:border-orange-500/50 transition-colors"
             />
+
+            <FieldLabel>Google Analytics 4 ID</FieldLabel>
+            <input
+              type="text"
+              value={gaId}
+              onChange={(e) => setGaId(e.target.value)}
+              placeholder="G-XXXXXXXXXX"
+              className="w-full bg-zinc-800 border border-white/5 rounded-lg px-3 py-2.5 text-xs font-mono text-zinc-400 focus:outline-none focus:border-orange-500/50 transition-colors"
+            />
+            <p className="text-[9px] text-zinc-600 mt-1">Injected into every blog page. Leave blank to disable tracking.</p>
 
             <FieldLabel>Locale</FieldLabel>
             <select

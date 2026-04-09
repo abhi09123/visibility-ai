@@ -29,6 +29,7 @@ export interface WorkspaceConfig {
   menu_config: MenuItem[];
   footer_text: string;
   footer_config: MenuItem[];
+  ga_measurement_id?: string;
 }
 
 export interface MenuItem {
