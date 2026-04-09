@@ -20,7 +20,7 @@ export default function EditorialArticlePage({ workspace, article, workspaceId }
       <ArticleHead article={article} workspace={workspace} frontmatter={parsed.frontmatter} jsonLdSchemas={parsed.jsonLdSchemas} />
       <ScrollProgress color={workspace.brand_color} />
 
-      <div className="max-w-4xl mx-auto py-12 px-6">
+      <div className="max-w-6xl mx-auto py-12 px-6">
         <Breadcrumb
           workspaceId={workspaceId}
           brandName={workspace.brand_name}

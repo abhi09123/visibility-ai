@@ -39,7 +39,7 @@ export default function MinimalLayout({ workspace, children, onSearch }: Templat
     <div style={style} className="min-h-screen bg-white text-zinc-900 selection:bg-[var(--brand-primary)] selection:text-white">
 
       <header className="border-b border-zinc-100">
-        <div className="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
           {!searchOpen && (
             <Link href={blogIndex} className="flex items-center gap-2">
               {workspace.logo_url ? (
@@ -94,10 +94,10 @@ export default function MinimalLayout({ workspace, children, onSearch }: Templat
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-6 py-16">{children}</main>
+      <main className="max-w-4xl mx-auto px-6 py-16">{children}</main>
 
       <footer className="border-t border-zinc-100" style={{ backgroundColor: 'var(--footer-bg)' }}>
-        <div className="max-w-3xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-4xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-zinc-400">
             © {new Date().getFullYear()} {workspace.brand_name}
           </p>
