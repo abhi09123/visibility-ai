@@ -72,7 +72,8 @@ export function postProcessFull(content: string, input: PostProcessInput): PostP
 
   const hasTldr = /:::tldr/i.test(body);
   const hasCta = /:::cta:::/i.test(body);
-  const hasCallout = /:::callout-/i.test(body);
+  const calloutCount = (body.match(/:::callout-/gi) || []).length;
+  const hasCallout = calloutCount >= 3; // only skip if AI already included 3+
   const hasPullquote = /:::pullquote/i.test(body);
 
   // Split body into lines for insertion

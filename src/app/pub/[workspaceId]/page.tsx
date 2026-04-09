@@ -1,58 +1,45 @@
-"use client";
-
-import React from 'react';
-import { useParams } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
-import { supabase } from '@/lib/supabase/client';
+import { createClient } from '@supabase/supabase-js';
 import { resolveTemplate } from '@/modules/templates';
 import type { WorkspaceConfig, Article } from '@/modules/templates/shared/types';
+import Link from 'next/link';
 
-export default function HostedBlogIndex() {
-  const { workspaceId } = useParams();
-  const [articles, setArticles] = React.useState<Article[]>([]);
-  const [workspace, setWorkspace] = React.useState<WorkspaceConfig | null>(null);
-  const [loading, setLoading] = React.useState(true);
+interface Props {
+  params: Promise<{ workspaceId: string }>;
+}
 
-  React.useEffect(() => {
-    async function fetchData() {
-      const { data: wsData } = await supabase
-        .from('workspaces')
-        .select('*')
-        .eq('id', workspaceId || 'workspace-1')
-        .single();
+async function getData(workspaceId: string) {
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+  );
 
-      if (wsData) setWorkspace(wsData as WorkspaceConfig);
+  const [{ data: workspace }, { data: articles }] = await Promise.all([
+    supabase.from('workspaces').select('*').eq('id', workspaceId).single(),
+    supabase.from('articles').select('*').eq('workspace_id', workspaceId).eq('status', 'Published').order('published_at', { ascending: false }),
+  ]);
 
-      const { data, error } = await supabase
-        .from('articles')
-        .select('*')
-        .eq('workspace_id', workspaceId)
-        .eq('status', 'Published')
-        .order('published_at', { ascending: false });
+  return { workspace, articles: articles || [] };
+}
 
-      if (!error && data) setArticles(data as Article[]);
-      setLoading(false);
-    }
-    fetchData();
-  }, [workspaceId]);
+export default async function HostedBlogIndex({ params }: Props) {
+  const { workspaceId } = await params;
+  const { workspace, articles } = await getData(workspaceId);
 
-  if (loading || !workspace) {
+  if (!workspace) {
     return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
-        <Loader2 className="w-12 h-12 text-orange-500 animate-spin mb-4" />
-        <p className="text-sm font-black text-zinc-400 uppercase tracking-widest">Syncing Brand Payload...</p>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <p className="text-zinc-400">Blog not found.</p>
       </div>
     );
   }
 
   const template = resolveTemplate(workspace.template_id);
-  const wid = (workspaceId as string) || 'workspace-1';
 
   return (
     <template.BlogIndex
-      workspace={workspace}
-      articles={articles}
-      workspaceId={wid}
+      workspace={workspace as WorkspaceConfig}
+      articles={articles as Article[]}
+      workspaceId={workspaceId}
     />
   );
 }

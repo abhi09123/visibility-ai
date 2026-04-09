@@ -1,5 +1,3 @@
-"use client";
-
 import React from 'react';
 import type { WorkspaceConfig, Article } from './types';
 import type { ArticleFrontmatter } from './frontmatter';
@@ -17,12 +15,7 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
   const domain = workspace.domain || 'gustoov.com';
   const canonical = frontmatter.canonical || `https://${domain}/${article.slug}`;
   const robots = frontmatter.robots || 'index, follow';
-  // On the main app domain /pub/ routes, force noindex to prevent duplicate content
-  // The canonical URL points to the custom domain which is the authoritative version
-  const robotsContent = typeof window !== 'undefined' && 
-    window.location.hostname === 'gustoov.com' 
-    ? 'noindex, nofollow' 
-    : `${robots}, max-snippet:-1, max-image-preview:large, max-video-preview:-1`;
+  const robotsContent = `${robots}, max-snippet:-1, max-image-preview:large, max-video-preview:-1`;
   const author = frontmatter.author || `${workspace.brand_name} Team`;
   const publishedAt = frontmatter.publishedAt || article.published_at;
   const updatedAt = frontmatter.updatedAt || publishedAt;

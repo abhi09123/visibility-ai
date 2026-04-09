@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect, Suspense, lazy, use } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowLeft, Rocket, Pencil, Eye, CheckCircle2, X } from 'lucide-react';
+import { Loader2, ArrowLeft, Rocket, Pencil, Eye, CheckCircle2, X, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import { useWorkspace } from '@/lib/workspace/context';
+import { postProcessArticle } from '@/lib/ai/postProcess';
 import ContentAudit from '@/modules/templates/shared/ContentAudit';
 import ArticleRenderer from '@/modules/templates/shared/ArticleRenderer';
 import { MOCK_WORKSPACE } from '@/modules/templates/shared/mock-data';
@@ -53,6 +54,17 @@ export default function EditArticlePage({ params }: { params: Promise<{ slug: st
     }, 2000);
     return () => clearTimeout(timeout);
   }, [mdxContent, slug, article]);
+
+  const [reprocessing, setReprocessing] = useState(false);
+
+  const handleReprocess = async () => {
+    if (!mdxContent || !article) return;
+    setReprocessing(true);
+    const processed = postProcessArticle(mdxContent, { topic: article.title });
+    setMdxContent(processed);
+    await supabase.from('articles').update({ content: processed }).eq('slug', slug);
+    setReprocessing(false);
+  };
 
   const handlePublish = async () => {
     if (!mdxContent) return;
@@ -111,6 +123,15 @@ export default function EditArticlePage({ params }: { params: Promise<{ slug: st
               <Eye className="w-3.5 h-3.5" /> Preview
             </button>
           </div>
+          <button
+            onClick={handleReprocess}
+            disabled={reprocessing}
+            title="Re-inject callouts, TL;DR, CTA and GEO signals"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800 border border-white/10 transition-all disabled:opacity-50"
+          >
+            <RefreshCw className={cn('w-3.5 h-3.5', reprocessing && 'animate-spin')} />
+            {reprocessing ? 'Processing...' : 'Re-process'}
+          </button>
           {article.status !== 'Published' && (
             <button onClick={handlePublish} disabled={isPublishing} className="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-xl text-xs font-bold shadow-lg shadow-primary/20 transition-all flex items-center gap-2 disabled:opacity-50">
               {isPublishing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Rocket className="w-4 h-4" />}
