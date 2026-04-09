@@ -171,7 +171,7 @@ export async function middleware(req: NextRequest) {
   }
 
   const internalPath = pathname === '/'
-    ? `/pub/${workspaceId}/`
+    ? `/pub/${workspaceId}`
     : pathname.startsWith('/pub/')
       ? pathname
       : `/pub/${workspaceId}${pathname}`;
