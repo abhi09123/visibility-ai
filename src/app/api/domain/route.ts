@@ -21,27 +21,36 @@ export async function POST(req: Request) {
       }, { status: 500 });
     }
 
-    // 1. Register domain alias with Netlify
-    const netlifyRes = await fetch(
-      `https://api.netlify.com/api/v1/sites/${netlifySiteId}/domain-aliases`,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${netlifyToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ hostname: domain }),
-      }
+    // 1. Register domain alias with Netlify using PUT /sites/{id}
+    // First get existing domain aliases
+    const getRes = await fetch(
+      `https://api.netlify.com/api/v1/sites/${netlifySiteId}`,
+      { headers: { 'Authorization': `Bearer ${netlifyToken}` } }
     );
+    const siteData = await getRes.json();
+    const existingAliases: string[] = siteData.domain_aliases || [];
 
-    const netlifyData = await netlifyRes.json();
+    if (!existingAliases.includes(domain)) {
+      const netlifyRes = await fetch(
+        `https://api.netlify.com/api/v1/sites/${netlifySiteId}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${netlifyToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ domain_aliases: [...existingAliases, domain] }),
+        }
+      );
 
-    // 409 = domain already exists (that's fine)
-    if (!netlifyRes.ok && netlifyRes.status !== 409) {
-      return NextResponse.json({
-        success: false,
-        error: netlifyData.message || `Netlify API error: ${netlifyRes.status}`,
-      }, { status: 500 });
+      const netlifyData = await netlifyRes.json();
+
+      if (!netlifyRes.ok) {
+        return NextResponse.json({
+          success: false,
+          error: netlifyData.message || `Netlify API error: ${netlifyRes.status}`,
+        }, { status: 500 });
+      }
     }
 
     // 2. Update workspace domain in Supabase

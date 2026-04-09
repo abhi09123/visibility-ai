@@ -9,11 +9,6 @@ const APP_DOMAINS = [
   'animated-buttercream-67c8b9.netlify.app',
 ];
 
-/**
- * Returns true if the current page is being served from a custom domain
- * (not the main app domain). On custom domains, links should be /slug
- * instead of /pub/workspaceId/slug.
- */
 export function useIsCustomDomain(): boolean {
   const [isCustom, setIsCustom] = useState(false);
 
@@ -26,25 +21,25 @@ export function useIsCustomDomain(): boolean {
   return isCustom;
 }
 
-/**
- * Generates the correct URL for a blog article.
- * - Custom domain: /slug
- * - Main app: /pub/workspaceId/slug
- */
 export function useBlogUrl(workspaceId: string) {
-  const isCustomDomain = useIsCustomDomain();
+  // Detect custom domain synchronously on first render using document.location
+  // to avoid the flash of wrong URL
+  const getIsCustom = () => {
+    if (typeof window === 'undefined') return false;
+    const host = window.location.hostname;
+    return !APP_DOMAINS.some(d => host === d || host.endsWith(`.${d}`));
+  };
+
+  const [isCustomDomain, setIsCustomDomain] = useState(getIsCustom);
+
+  useEffect(() => {
+    setIsCustomDomain(getIsCustom());
+  }, []);
 
   return {
-    /** URL for the blog index */
     index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
-
-    /** URL for a specific article */
     article: (slug: string) => isCustomDomain ? `/${slug}` : `/pub/${workspaceId}/${slug}`,
-
-    /** URL for a tag archive page */
     tag: (tag: string) => isCustomDomain ? `/tag/${encodeURIComponent(tag)}` : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
-
-    /** Whether we're on a custom domain */
     isCustomDomain,
   };
 }

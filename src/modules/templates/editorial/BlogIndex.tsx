@@ -100,7 +100,11 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId }:
             <Link key={article.id} href={articleUrl(article.slug)} className="group">
               <div className="aspect-[16/10] bg-zinc-100 rounded-[2rem] overflow-hidden mb-6 relative">
                 {article.cover_image ? (
-                  <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  article.cover_image.startsWith('data:') ? (
+                    <div className="absolute inset-0" style={{ background: `url('${article.cover_image}') center/cover no-repeat` }} />
+                  ) : (
+                    <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  )
                 ) : (
                   <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" />
                 )}

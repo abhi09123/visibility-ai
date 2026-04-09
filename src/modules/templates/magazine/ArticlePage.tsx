@@ -40,7 +40,15 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
       {/* Full-bleed Hero Banner */}
       <div className="-mx-6 -mt-12 mb-8 sm:mb-16">
         <div className="relative bg-zinc-900 aspect-[4/3] sm:aspect-[16/7] lg:aspect-[21/7] flex items-end overflow-hidden">
-          <div className="absolute inset-0 bg-zinc-800" />
+          {article.cover_image ? (
+            article.cover_image.startsWith('data:') ? (
+              <div className="absolute inset-0" style={{ background: `url('${article.cover_image}') center/cover no-repeat` }} />
+            ) : (
+              <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover" />
+            )
+          ) : (
+            <div className="absolute inset-0" style={{ backgroundColor: workspace.brand_color }} />
+          )}
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-zinc-900 to-transparent z-10" />
           <div className="relative z-20 max-w-4xl mx-auto px-6 pb-8 sm:pb-16 w-full space-y-3 sm:space-y-4">
             <Breadcrumb
