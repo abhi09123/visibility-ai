@@ -11,11 +11,12 @@ interface RelatedArticlesProps {
   currentArticle: Article;
   workspace: WorkspaceConfig;
   workspaceId: string;
+  domain?: string;
 }
 
-export default function RelatedArticles({ currentArticle, workspace, workspaceId }: RelatedArticlesProps) {
+export default function RelatedArticles({ currentArticle, workspace, workspaceId, domain }: RelatedArticlesProps) {
   const [articles, setArticles] = useState<Article[]>([]);
-  const { article: articleUrl } = useBlogUrl(workspaceId);
+  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
 
   useEffect(() => {
     async function fetch() {

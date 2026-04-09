@@ -12,7 +12,7 @@ import { ScrollProgress } from '@/modules/templates/shared/ScrollProgress';
 import { parseArticleContent } from '@/modules/templates/shared/frontmatter';
 import MagazineLayout from './Layout';
 
-export default function MagazineArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
+export default function MagazineArticlePage({ workspace, article, workspaceId, domain }: TemplateArticlePageProps) {
   const parsed = parseArticleContent(article.content);
 
   return (
@@ -62,13 +62,13 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
       </div>
 
       <article className="w-full pb-40 px-2">
-        <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} />
+        <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} domain={domain} />
         <ArticleRenderer content={parsed.body} workspace={workspace} article={article} />
         <AuthorCard workspace={workspace} />
-        <RelatedArticles currentArticle={article} workspace={workspace} workspaceId={workspaceId} />
+        <RelatedArticles currentArticle={article} workspace={workspace} workspaceId={workspaceId} domain={domain} />
 
         <div className="mt-20 pt-10 border-t border-zinc-200 flex items-center justify-between">
-          <Link href={`/pub/${workspaceId}`} className="text-sm font-bold hover:text-zinc-900 transition-colors flex items-center gap-2">
+          <Link href={domain ? '/' : `/pub/${workspaceId}`} className="text-sm font-bold hover:text-zinc-900 transition-colors flex items-center gap-2">
             <ChevronLeft className="w-4 h-4" />
             Back to all articles
           </Link>

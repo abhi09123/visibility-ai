@@ -40,6 +40,7 @@ export default async function HostedBlogIndex({ params }: Props) {
       workspace={workspace as WorkspaceConfig}
       articles={articles as Article[]}
       workspaceId={workspaceId}
+      domain={workspace.domain || undefined}
     />
   );
 }

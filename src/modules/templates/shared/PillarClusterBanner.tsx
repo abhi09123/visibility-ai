@@ -11,6 +11,7 @@ interface PillarClusterBannerProps {
   article: Article;
   workspace: WorkspaceConfig;
   workspaceId: string;
+  domain?: string;
 }
 
 /**
@@ -18,10 +19,10 @@ interface PillarClusterBannerProps {
  * 1. On CLUSTER posts: "Part of the [Pillar Title] Guide" banner linking to parent
  * 2. On PILLAR pages: "Topics in this guide" section listing all cluster posts
  */
-export default function PillarClusterBanner({ article, workspace, workspaceId }: PillarClusterBannerProps) {
+export default function PillarClusterBanner({ article, workspace, workspaceId, domain }: PillarClusterBannerProps) {
   const [pillarArticle, setPillarArticle] = useState<Article | null>(null);
   const [clusterArticles, setClusterArticles] = useState<Article[]>([]);
-  const { article: articleUrl } = useBlogUrl(workspaceId);
+  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
 
   useEffect(() => {
     async function fetch() {

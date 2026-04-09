@@ -74,12 +74,14 @@ export interface TemplateBlogIndexProps {
   workspace: WorkspaceConfig;
   articles: Article[];
   workspaceId: string;
+  domain?: string;
 }
 
 export interface TemplateArticlePageProps {
   workspace: WorkspaceConfig;
   article: Article;
   workspaceId: string;
+  domain?: string;
 }
 
 // A complete template set — what the registry stores per template

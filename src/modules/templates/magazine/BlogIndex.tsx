@@ -10,7 +10,7 @@ import LoadMoreButton from '@/modules/templates/shared/LoadMore';
 import { useBlogUrl } from '@/modules/templates/shared/blogUrl';
 import MagazineLayout from './Layout';
 
-export default function MagazineBlogIndex({ workspace, articles, workspaceId }: TemplateBlogIndexProps) {
+export default function MagazineBlogIndex({ workspace, articles, workspaceId, domain }: TemplateBlogIndexProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTag, setActiveTag] = useState('');
 
@@ -31,7 +31,7 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId }: 
   const secondary = filtered.slice(1, 3);
   const rest = filtered.slice(3);
   const { visible: visibleRest, hasMore, remaining, loadMore } = usePagination(rest);
-  const { article: articleUrl } = useBlogUrl(workspaceId);
+  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
 
   return (
     <MagazineLayout workspace={workspace} onSearch={setSearchQuery}>

@@ -37,6 +37,7 @@ export default async function HostedArticlePage({ params }: Props) {
       workspace={workspace as WorkspaceConfig}
       article={article as Article}
       workspaceId={workspaceId}
+      domain={workspace.domain || undefined}
     />
   );
 }

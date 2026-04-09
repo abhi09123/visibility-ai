@@ -11,7 +11,7 @@ import { ScrollProgress } from '@/modules/templates/shared/ScrollProgress';
 import { parseArticleContent } from '@/modules/templates/shared/frontmatter';
 import MinimalLayout from './Layout';
 
-export default function MinimalArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
+export default function MinimalArticlePage({ workspace, article, workspaceId, domain }: TemplateArticlePageProps) {
   const parsed = parseArticleContent(article.content);
 
   return (
@@ -46,14 +46,14 @@ export default function MinimalArticlePage({ workspace, article, workspaceId }: 
         </header>
 
         <article className="prose prose-zinc prose-lg prose-p:text-zinc-600 prose-p:leading-[1.8] prose-h2:text-2xl prose-h2:font-bold prose-h2:tracking-tight max-w-none">
-          <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} />
+          <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} domain={domain} />
           <ArticleRenderer content={parsed.body} workspace={workspace} article={article} />
           <AuthorCard workspace={workspace} />
-          <RelatedArticles currentArticle={article} workspace={workspace} workspaceId={workspaceId} />
+          <RelatedArticles currentArticle={article} workspace={workspace} workspaceId={workspaceId} domain={domain} />
         </article>
 
         <div className="mt-20 pt-8 border-t border-zinc-100 text-center">
-          <Link href={`/pub/${workspaceId}`} className="text-sm text-zinc-400 hover:text-zinc-900 transition-colors">
+          <Link href={domain ? '/' : `/pub/${workspaceId}`} className="text-sm text-zinc-400 hover:text-zinc-900 transition-colors">
             ← Read more articles
           </Link>
         </div>

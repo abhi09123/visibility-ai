@@ -11,7 +11,7 @@ import { ScrollProgress } from '@/modules/templates/shared/ScrollProgress';
 import { parseArticleContent } from '@/modules/templates/shared/frontmatter';
 import EditorialLayout from './Layout';
 
-export default function EditorialArticlePage({ workspace, article, workspaceId }: TemplateArticlePageProps) {
+export default function EditorialArticlePage({ workspace, article, workspaceId, domain }: TemplateArticlePageProps) {
   const parsed = parseArticleContent(article.content);
   const headings = (parsed.body.match(/^##\s+(.+)$/gm) || []).map(h => h.replace(/^##\s+/, ''));
 
@@ -86,10 +86,10 @@ export default function EditorialArticlePage({ workspace, article, workspaceId }
           </aside>
 
           <div className="max-w-none flex-1 pb-40">
-            <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} />
+            <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} domain={domain} />
             <ArticleRenderer content={parsed.body} workspace={workspace} article={article} />
             <AuthorCard workspace={workspace} />
-            <RelatedArticles currentArticle={article} workspace={workspace} workspaceId={workspaceId} />
+            <RelatedArticles currentArticle={article} workspace={workspace} workspaceId={workspaceId} domain={domain} />
           </div>
         </div>
       </div>

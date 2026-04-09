@@ -10,7 +10,7 @@ import LoadMoreButton from '@/modules/templates/shared/LoadMore';
 import { useBlogUrl } from '@/modules/templates/shared/blogUrl';
 import MinimalLayout from './Layout';
 
-export default function MinimalBlogIndex({ workspace, articles, workspaceId }: TemplateBlogIndexProps) {
+export default function MinimalBlogIndex({ workspace, articles, workspaceId, domain }: TemplateBlogIndexProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTag, setActiveTag] = useState('');
 
@@ -28,7 +28,7 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId }: T
   }, [articles, searchQuery, activeTag]);
 
   const { visible, hasMore, remaining, loadMore } = usePagination(filtered);
-  const { article: articleUrl } = useBlogUrl(workspaceId);
+  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
 
   return (
     <MinimalLayout workspace={workspace} onSearch={setSearchQuery}>
