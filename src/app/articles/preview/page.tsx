@@ -231,11 +231,17 @@ function ArticlePreviewContent() {
     setIsPublishing(true);
     
     try {
+      // Always use savedSlug — it's the slug actually saved to DB
+      // Fallback to computed slug only if draft save hasn't happened yet
       const slug = savedSlug || topic.toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
 
-      // Update existing draft to published
+      if (!savedSlug) {
+        // Draft wasn't saved yet — save it first
+        await saveDraft(mdxContent);
+      }
+
       const { error: sbError } = await supabase
         .from('articles')
         .update({
@@ -243,17 +249,18 @@ function ArticlePreviewContent() {
           status: 'Published',
           published_at: new Date().toISOString(),
         })
-        .eq('slug', slug);
+        .eq('slug', slug)
+        .eq('workspace_id', workspaceId);
 
       if (sbError) throw sbError;
 
       setArticleStatus('published');
-      alert("🚀 ARTICLE PUBLISHED SUCCESSFULLY!");
+      alert('🚀 ARTICLE PUBLISHED SUCCESSFULLY!');
       router.push(`/pub/${workspaceId}/${slug}`);
 
     } catch (err: any) {
-       console.error("Publish Error:", err);
-       alert("❌ Failed to publish: " + (err.message || "Cloud connection error"));
+       console.error('Publish Error:', err);
+       alert('❌ Failed to publish: ' + (err.message || 'Cloud connection error'));
     } finally {
        setIsPublishing(false);
     }

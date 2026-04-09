@@ -22,22 +22,15 @@ export function useIsCustomDomain(): boolean {
 }
 
 export function useBlogUrl(workspaceId: string, domain?: string) {
-  // If domain is passed (server-side), use it directly — no client detection needed
-  if (domain) {
-    return {
-      index: '/',
-      article: (slug: string) => `/${slug}`,
-      tag: (tag: string) => `/tag/${encodeURIComponent(tag)}`,
-      isCustomDomain: true,
-    };
-  }
-
-  // Client-side fallback for components that don't receive domain prop
-  const [isCustomDomain, setIsCustomDomain] = useState(false);
+  // Always call hooks unconditionally (React rules)
+  const [detectedCustom, setDetectedCustom] = useState(false);
 
   useEffect(() => {
-    setIsCustomDomain(checkIsCustomDomain());
+    setDetectedCustom(checkIsCustomDomain());
   }, []);
+
+  // If domain prop is passed, use it — no client detection needed, no hydration issues
+  const isCustomDomain = domain ? true : detectedCustom;
 
   return {
     index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
