@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     template: '%s | AI Gustoov',
   },
   description: 'AI Gustoov generates, optimizes, and publishes blog content that ranks in Google, ChatGPT, Perplexity, and Gemini. The Content OS for SEO agencies.',
+  metadataBase: new URL('https://gustoov.com'),
 };
 
 export default function RootLayout({

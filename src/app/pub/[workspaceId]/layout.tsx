@@ -20,7 +20,7 @@ export async function generateMetadata(
   const { workspaceId } = await params;
   const workspace = await getWorkspace(workspaceId);
 
-  if (!workspace) return { title: 'Blog' };
+  if (!workspace) return { title: 'Blog', metadataBase: new URL('https://gustoov.com') };
 
   const domain = workspace.domain || null;
   const baseUrl = domain ? `https://${domain}` : `https://gustoov.com/pub/${workspaceId}`;

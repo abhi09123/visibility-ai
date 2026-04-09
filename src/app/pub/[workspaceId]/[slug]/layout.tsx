@@ -25,7 +25,7 @@ export async function generateMetadata(
       .single(),
   ]);
 
-  if (!article || !workspace) return { title: 'Article' };
+  if (!article || !workspace) return { title: 'Article', metadataBase: new URL('https://gustoov.com') };
 
   const domain = workspace.domain || null;
   const baseUrl = domain ? `https://${domain}` : `https://gustoov.com/pub/${workspaceId}`;
