@@ -10,19 +10,35 @@ import { Loader2, Rocket } from 'lucide-react';
 // Routes accessible without login
 const PUBLIC_ROUTES = ['/', '/auth', '/pub/', '/landing'];
 
+// On custom domains, all paths are public (blog content)
+// We detect this by checking if the path looks like a blog slug (single segment, no app routes)
+function isPublicPath(pathname: string): boolean {
+  if (PUBLIC_ROUTES.some(r => r === '/' ? pathname === '/' : pathname.startsWith(r))) return true;
+  // Single-segment paths like /my-article-slug are blog articles on custom domains
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.length === 1 && !['articles', 'branding', 'settings', 'analytics', 'integrations', 'autopublish', 'authority', 'workspaces'].includes(segments[0])) return true;
+  return false;
+}
+
 // Routes that never get the DashboardShell
 const NO_SHELL_ROUTES = ['/auth', '/pub/', '/landing'];
+
+function noShellPath(pathname: string): boolean {
+  if (NO_SHELL_ROUTES.some(r => pathname.startsWith(r))) return true;
+  // Single-segment paths are blog articles — no shell needed
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.length === 1 && !['articles', 'branding', 'settings', 'analytics', 'integrations', 'autopublish', 'authority', 'workspaces'].includes(segments[0])) return true;
+  return false;
+}
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 
-  const isPublic = PUBLIC_ROUTES.some(r =>
-    r === '/' ? pathname === '/' : pathname.startsWith(r)
-  );
+  const isPublic = isPublicPath(pathname);
 
-  const noShell = NO_SHELL_ROUTES.some(r => pathname.startsWith(r));
+  const noShell = noShellPath(pathname);
 
   useEffect(() => {
     if (!loading && !user && !isPublic) {

@@ -28,19 +28,9 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId, d
   }, [articles, searchQuery, activeTag]);
 
   const { visible, hasMore, remaining, loadMore } = usePagination(filtered);
-  const { article: articleUrl, useAnchor } = useBlogUrl(workspaceId, domain);
-
-  const handleArticleClick = (e: React.MouseEvent, slug: string) => {
-    if (useAnchor) {
-      e.preventDefault();
-      window.location.href = articleUrl(slug);
-    }
-  };
-
+  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
   const ArticleLink = ({ href, slug, className, children }: { href: string; slug: string; className?: string; children: React.ReactNode }) => (
-    <Link href={href} className={className} onClick={(e) => handleArticleClick(e, slug)}>
-      {children}
-    </Link>
+    <Link href={href} className={className}>{children}</Link>
   );
 
   return (

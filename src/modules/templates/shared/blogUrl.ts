@@ -28,8 +28,6 @@ export function useBlogUrl(workspaceId: string, domain?: string) {
     setIsCustomDomain(checkIsCustomDomain());
   }, []);
 
-  // On custom domains: use clean /slug URLs
-  // On app domain: use /pub/workspaceId/slug
   return {
     index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
     article: (slug: string) => isCustomDomain ? `/${slug}` : `/pub/${workspaceId}/${slug}`,
@@ -37,8 +35,6 @@ export function useBlogUrl(workspaceId: string, domain?: string) {
       ? `/tag/${encodeURIComponent(tag)}`
       : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
     isCustomDomain,
-    // Whether links should use <a> (full page load) vs <Link> (client nav)
-    // On custom domains, use <a> so middleware can rewrite the URL
-    useAnchor: isCustomDomain,
+    useAnchor: false, // No longer needed - [slug] page handles routing directly
   };
 }

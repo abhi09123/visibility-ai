@@ -178,7 +178,9 @@ export async function middleware(req: NextRequest) {
 
   const url = req.nextUrl.clone();
   url.pathname = internalPath;
-  return NextResponse.rewrite(url);
+  const rewriteRes = NextResponse.rewrite(url);
+  rewriteRes.headers.set('x-middleware-rewrite', internalPath);
+  return rewriteRes;
 }
 
 export const config = {

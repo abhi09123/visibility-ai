@@ -31,14 +31,9 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
   const secondary = filtered.slice(1, 3);
   const rest = filtered.slice(3);
   const { visible: visibleRest, hasMore, remaining, loadMore } = usePagination(rest);
-  const { article: articleUrl, useAnchor } = useBlogUrl(workspaceId, domain);
-
-  const handleArticleClick = (e: React.MouseEvent, slug: string) => {
-    if (useAnchor) { e.preventDefault(); window.location.href = articleUrl(slug); }
-  };
-
+  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
   const ArticleLink = ({ href, slug, className, children }: { href: string; slug: string; className?: string; children: React.ReactNode }) => (
-    <Link href={href} className={className} onClick={(e) => handleArticleClick(e, slug)}>{children}</Link>
+    <Link href={href} className={className}>{children}</Link>
   );
 
   return (
