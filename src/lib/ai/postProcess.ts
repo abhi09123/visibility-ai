@@ -73,8 +73,8 @@ export function postProcessFull(content: string, input: PostProcessInput): PostP
   const hasTldr = /:::tldr/i.test(body);
   const hasCta = /:::cta:::/i.test(body);
   const calloutCount = (body.match(/:::callout-/gi) || []).length;
-  const hasCallout = calloutCount >= 3; // only skip if AI already included 3+
-  const hasPullquote = /:::pullquote/i.test(body);
+  const hasEnoughCallouts = calloutCount >= 3;
+  const hasPullquote = (body.match(/:::pullquote/gi) || []).length >= 2;
 
   // Split body into lines for insertion
   const lines = body.split('\n');
@@ -106,27 +106,59 @@ export function postProcessFull(content: string, input: PostProcessInput): PostP
     return `\n:::callout-${type} ${calloutLabels[type]}\n${text}\n:::\n`;
   });
 
-  // If no user callouts provided, generate from secondary keywords / topic
-  if (calloutBlocks.length === 0 && !hasCallout) {
+  // If no user callouts provided, extract from article content
+  if (calloutBlocks.length === 0 && !hasEnoughCallouts) {
     const keywords = input.secondaryKeywords
       ? input.secondaryKeywords.split(',').map(k => k.trim()).filter(Boolean)
       : [];
-    if (keywords.length > 0) {
-      calloutBlocks.push(`\n:::callout-key Key Insight\n${input.topic} is closely tied to ${keywords.slice(0, 2).join(' and ')} — understanding this connection is critical for any modern strategy.\n:::\n`);
-    }
-    if (keywords.length > 2) {
-      calloutBlocks.push(`\n:::callout-blue Pro Tip\nWhen implementing ${input.topic}, prioritize ${keywords[2]} as your first optimization target for maximum impact.\n:::\n`);
-    }
-    calloutBlocks.push(`\n:::callout-stat Industry Data\nOrganizations that invest in ${input.topic} see measurable improvements within the first 90 days of implementation. [Industry Report, 2025]\n:::\n`);
+
+    // Extract stat sentences (contain % or numbers with context)
+    const statSentences = body.match(/[^.!?]*\b\d+[%x]\b[^.!?]*[.!?]/g) || [];
+    const statText = statSentences[0]
+      ? statSentences[0].trim().replace(/^\*\*|\*\*$/g, '')
+      : `Organizations investing in ${input.topic} see measurable improvements within 90 days. [Industry Report, 2025]`;
+
+    // Extract bold sentences as key insights
+    const boldSentences = (body.match(/\*\*([^*]{20,120})\*\*/g) || []).map(s => s.replace(/\*\*/g, ''));
+    const keyText = boldSentences[0] || `${input.topic} is a critical strategy for any organization looking to improve visibility and drive measurable results.`;
+    const proTipText = boldSentences[1] || (keywords.length > 0
+      ? `Focus on ${keywords[0]} as your first optimization target when implementing ${input.topic}.`
+      : `Start with a content audit before implementing ${input.topic} to identify your highest-impact opportunities.`);
+    const warnText = `Avoid implementing ${input.topic} without a clear measurement framework — track your KPIs from day one to prove ROI.`;
+
+    calloutBlocks.push(`\n:::callout-key Key Insight\n${keyText}\n:::\n`);
+    calloutBlocks.push(`\n:::callout-stat Industry Data\n${statText}\n:::\n`);
+    calloutBlocks.push(`\n:::callout-blue Pro Tip\n${proTipText}\n:::\n`);
+    calloutBlocks.push(`\n:::callout-warn Important Note\n${warnText}\n:::\n`);
   }
 
   const insertions: { index: number; block: string }[] = [];
 
   if (!hasTldr && breakpoints.length > 0) {
-    insertions.push({ index: breakpoints[0], block: `\n:::tldr\nThis guide covers everything you need to know about ${input.topic} — from core concepts to advanced implementation strategies and measurable outcomes.\n:::\n` });
+    // Extract first paragraph after intro as TLDR source
+    const paragraphs = body.split(/\n\n+/).filter(p =>
+      p.trim().length > 80 &&
+      !p.startsWith('#') &&
+      !p.startsWith(':::') &&
+      !p.startsWith('|') &&
+      !p.startsWith('-') &&
+      !p.startsWith('>')
+    );
+    // Use second paragraph (first is usually intro) stripped of markdown
+    const tldrSource = paragraphs[1] || paragraphs[0] || '';
+    const tldrText = tldrSource
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .slice(0, 280)
+      .trim();
+    const tldrBlock = tldrText
+      ? `\n:::tldr\n${tldrText}\n:::\n`
+      : `\n:::tldr\n${input.topic} is a critical discipline that combines strategic content creation with technical optimization to maximize visibility across both traditional search engines and AI-powered answer platforms. This guide covers the core concepts, implementation strategies, and measurable outcomes you need to succeed.\n:::\n`;
+    insertions.push({ index: breakpoints[0], block: tldrBlock });
   }
 
-  if (!hasCallout && calloutBlocks.length > 0 && breakpoints.length > 2) {
+  if (!hasEnoughCallouts && calloutBlocks.length > 0 && breakpoints.length > 2) {
     const spacing = Math.floor(breakpoints.length / (calloutBlocks.length + 1));
     calloutBlocks.forEach((block, i) => {
       const bpIndex = Math.min(spacing * (i + 1), breakpoints.length - 1);
@@ -137,7 +169,9 @@ export function postProcessFull(content: string, input: PostProcessInput): PostP
   if (!hasPullquote && breakpoints.length > 3) {
     const pqIndex = breakpoints[Math.floor(breakpoints.length * 0.3)];
     const nearbyLine = findQuotableSentence(lines, pqIndex);
-    const pqText = nearbyLine || `Mastering ${input.topic} isn't optional anymore — it's the baseline for competitive visibility.`;
+    // Also try finding a sentence with strong claim words
+    const strongSentence = findStrongSentence(body);
+    const pqText = nearbyLine || strongSentence || `${input.topic} is no longer optional — it is the baseline requirement for competitive visibility in the AI search era.`;
     insertions.push({ index: pqIndex, block: `\n:::pullquote\n${pqText}\n:::\n` });
   }
 
@@ -182,6 +216,50 @@ function findQuotableSentence(lines: string[], nearIndex: number): string | null
     if (boldMatch) return boldMatch[1];
     if (line.length >= 50 && line.length <= 150 && !line.startsWith('#') && !line.startsWith('-') && !line.startsWith('|') && !line.startsWith(':::')) {
       return line;
+    }
+  }
+  return null;
+}
+
+/** Find a strong quotable sentence from the full body */
+function findStrongSentence(body: string): string | null {
+  const patterns = [
+    /[^.!?]*\b(critical|essential|fundamental|transforms?|ensures?|proven|significant)\b[^.!?]{20,120}[.!?]/gi,
+    /[^.!?]*\b\d+[%x][^.!?]{20,100}[.!?]/gi,
+    /[^.!?]*\b(the key|the most important|the foundation|the difference)\b[^.!?]{20,120}[.!?]/gi,
+  ];
+  for (const pattern of patterns) {
+    const matches = body.match(pattern);
+    if (matches) {
+      const clean = matches[0]
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .trim();
+      if (clean.length >= 40 && clean.length <= 180) return clean;
+    }
+  }
+  return null;
+}
+
+/** Find a strong, quotable sentence from the full body */
+function findStrongSentence(body: string): string | null {
+  // Look for sentences with strong claim patterns
+  const strongPatterns = [
+    /[^.!?]*\b(critical|essential|fundamental|revolutionary|transforms?|enables?|ensures?|guarantees?|proven|significant)\b[^.!?]{20,120}[.!?]/gi,
+    /[^.!?]*\b(\d+[%x]|\d+ times|\d+x)\b[^.!?]{20,100}[.!?]/gi,
+    /[^.!?]*\b(the key|the secret|the difference|the most important|the foundation)\b[^.!?]{20,120}[.!?]/gi,
+  ];
+
+  for (const pattern of strongPatterns) {
+    const matches = body.match(pattern);
+    if (matches) {
+      const clean = matches[0]
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .trim();
+      if (clean.length >= 40 && clean.length <= 180) return clean;
     }
   }
   return null;

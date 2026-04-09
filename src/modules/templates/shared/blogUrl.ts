@@ -9,23 +9,38 @@ const APP_DOMAINS = [
   'animated-buttercream-67c8b9.netlify.app',
 ];
 
+function isAppDomain(host: string): boolean {
+  return APP_DOMAINS.some(d => host === d || host.endsWith(`.${d}`));
+}
+
 export function useIsCustomDomain(): boolean {
-  const [isCustom, setIsCustom] = useState(false);
+  const [isCustom, setIsCustom] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return !isAppDomain(window.location.hostname);
+  });
 
   useEffect(() => {
-    const host = window.location.hostname;
-    const isApp = APP_DOMAINS.some(d => host === d || host.endsWith(`.${d}`));
-    setIsCustom(!isApp);
+    setIsCustom(!isAppDomain(window.location.hostname));
   }, []);
 
   return isCustom;
 }
 
 export function useBlogUrl(workspaceId: string) {
+  const isCustomDomain = useIsCustomDomain();
+
   return {
-    index: `/pub/${workspaceId}`,
-    article: (slug: string) => `/pub/${workspaceId}/${slug}`,
-    tag: (tag: string) => `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
-    isCustomDomain: false,
+    /** Blog index URL */
+    index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
+
+    /** Article URL — clean /slug on custom domain, /pub/id/slug on app */
+    article: (slug: string) => isCustomDomain ? `/${slug}` : `/pub/${workspaceId}/${slug}`,
+
+    /** Tag archive URL */
+    tag: (tag: string) => isCustomDomain
+      ? `/tag/${encodeURIComponent(tag)}`
+      : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
+
+    isCustomDomain,
   };
 }

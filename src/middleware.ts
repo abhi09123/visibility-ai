@@ -160,10 +160,18 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // If path starts with /pub/workspaceId on a custom domain, redirect to clean URL
+  if (pathname.startsWith(`/pub/${workspaceId}`)) {
+    const cleanPath = pathname.slice(`/pub/${workspaceId}`.length) || '/';
+    const url = req.nextUrl.clone();
+    url.pathname = cleanPath;
+    return NextResponse.redirect(url, { status: 301 });
+  }
+
   const internalPath = pathname === '/'
     ? `/pub/${workspaceId}`
     : pathname.startsWith('/pub/')
-      ? pathname  // already a full internal path, use as-is
+      ? pathname
       : `/pub/${workspaceId}${pathname}`;
 
   const url = req.nextUrl.clone();

@@ -1,9 +1,6 @@
-"use client";
-
 import React from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
-import { useBlogUrl } from './blogUrl';
 
 interface BreadcrumbProps {
   workspaceId: string;
@@ -14,11 +11,11 @@ interface BreadcrumbProps {
 }
 
 export default function Breadcrumb({ workspaceId, brandName, category, articleTitle, brandColor }: BreadcrumbProps) {
-  const { index } = useBlogUrl(workspaceId);
+  const blogIndex = `/pub/${workspaceId}`;
 
   const items = [
-    { label: brandName, href: index },
-    { label: category, href: index },
+    { label: brandName, href: blogIndex },
+    { label: category, href: blogIndex },
     { label: articleTitle, href: '' },
   ];
 

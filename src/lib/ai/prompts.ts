@@ -1,4 +1,4 @@
-export const ARTICLE_WRITER_PROMPT = `Write a high-fidelity, GEO-optimized blog post .mdx file.
+export const ARTICLE_WRITER_PROMPT = `Write a high-fidelity, GEO-optimized blog post in MDX frontmatter format.
 
 INPUT PARAMETERS:
 - TOPIC: {{keyword}}
@@ -60,7 +60,11 @@ CONTENT STRUCTURE:
 - H2 DEFINITIONS: First sentence of every H2 must define the subheading topic.
 - H2/H3 HEADINGS: Phrase as direct questions (e.g., "What is {{keyword}}?") to trigger PAA and AI citations.
 - TABLES: Include 1 comparison table to trigger featured snippet formats.
-- CONCLUSION: End with a ## Final Intelligence Summary including a bulleted list of 3 actionable next steps.
+- CONCLUSION: End with a ## Final Summary including a bulleted list of 3 actionable next steps.
+
+FAQ SECTION (MANDATORY):
+- Include a ## Frequently Asked Questions section with 8-10 Q&A pairs before the final summary.
+- Format each as: ### Question text here? followed by the answer paragraph.
 
 SECONDARY KEYWORD INTEGRATION:
 - If secondary keywords are provided ({{secondary_keywords}}), naturally weave them into H2/H3 headings, topic sentences, and meta description.
@@ -78,57 +82,12 @@ TONE OF VOICE:
 WORD COUNT ENFORCEMENT (CRITICAL):
 - Target word count: {{word_count}} words. This is a HARD REQUIREMENT.
 - You MUST write at least {{word_count}} words of body content (excluding frontmatter and schemas).
-- Count your words before finalizing. If the body is under {{word_count}} words, you MUST expand sections with more detail, examples, case studies, implementation steps, or expert analysis.
-- DO NOT submit content shorter than the target. Short content will be rejected.
+- Count your words before finalizing. If the body is under {{word_count}} words, you MUST expand sections.
 - Each H2 section should be at least 300-400 words.
 
-MDX COMPONENTS — MANDATORY USAGE:
-You MUST include these special blocks in the article. Use the EXACT syntax shown below.
-
-1. TL;DR BLOCK (place after intro):
-:::tldr
-One-paragraph summary of the entire article in 2-3 sentences.
-:::
-
-2. CALLOUT BLOCKS (use at least 3 throughout the article):
-:::callout-key Key Insight
-Important takeaway text here.
-:::
-
-:::callout-stat Industry Data
-87% of enterprise brands now prioritize GEO. [Gartner, 2025]
-:::
-
-:::callout-warn Warning
-Avoid this common mistake.
-:::
-
-:::callout-blue Pro Tip
-Helpful tip text here.
-:::
-
-3. PULL QUOTES (use at least 2):
-:::pullquote
-A memorable, quotable sentence that captures a key idea.
-:::
-
-4. MID-ARTICLE CTA (place once at ~60% depth):
-:::cta:::
-
-5. FAQ SECTION (MANDATORY — place before the final summary):
-Include a ## Frequently Asked Questions section with 8-10 Q&A pairs formatted as:
-### Question text here?
-Answer text here.
-
-CRITICAL RULES:
-- You MUST use ::: blocks, not HTML tags or markdown alternatives.
-- Every article MUST have: 1 tldr, 3+ callouts, 2+ pullquotes, 1 cta, 1 FAQ section.
-- Do NOT write a CTA as plain text. Use :::cta::: only.
-- Do NOT skip the FAQ section.
-
 HIERARCHY-SPECIFIC LOGIC:
-- If PILLAR PAGE: Cover the topic with 360-degree breadth. Every H2 should represent a major sub-category of the main topic. Structure as an ultimate guide/authority hub.
-- If CLUSTER POST: Go 10 layers deep on a SPECIFIC sub-topic. Provide granular, tactical implementation details that a broad pillar page would overlook.
+- If PILLAR PAGE: Cover the topic with 360-degree breadth. Every H2 should represent a major sub-category. Structure as an ultimate guide/authority hub.
+- If CLUSTER POST: Go 10 layers deep on a SPECIFIC sub-topic. Provide granular, tactical implementation details.
 
 SEARCH INTENT ADAPTATION:
 - If INFORMATIONAL: Focus on clear definitions, "Why it matters," and historical context.

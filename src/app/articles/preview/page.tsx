@@ -334,7 +334,9 @@ function ArticlePreviewContent() {
           callouts,
           currentSlug,
           workspaceId,
-          linkBuilder: (s: string) => `/pub/${workspaceId}/${s}`,
+          linkBuilder: (s: string) => workspace?.domain
+            ? `https://${workspace.domain}/${s}`
+            : `/pub/${workspaceId}/${s}`,
         });
         setMdxContent(processed);
         await saveDraft(processed);

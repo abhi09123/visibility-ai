@@ -33,6 +33,11 @@ export async function injectInternalLinks(
 ): Promise<string> {
   const supabase = await getSupabase();
   const { data: articles } = await supabase
+    .from('articles')
+    .select('title, slug')
+    .eq('workspace_id', workspaceId)
+    .eq('status', 'Published')
+    .neq('slug', currentSlug);
 
   if (!articles || articles.length === 0) return body;
 
