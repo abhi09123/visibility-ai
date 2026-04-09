@@ -260,6 +260,7 @@ function ArticlePreviewContent() {
   };
 
   useEffect(() => {
+    if (!session) return; // wait for auth session before generating
     const triggerGenerate = async () => {
       try {
         // Fetch API key from server (one quick call)
@@ -346,7 +347,7 @@ function ArticlePreviewContent() {
     };
     
     triggerGenerate();
-  }, [topic, persona, intent, cluster]);
+  }, [topic, persona, intent, cluster, session]);
 
   useEffect(() => {
     if (loading) {
