@@ -27,17 +27,20 @@ export async function generateMetadata(
 
   if (!article || !workspace) return { title: 'Article' };
 
-  const domain = workspace.domain;
+  const domain = workspace.domain || null;
   const baseUrl = domain ? `https://${domain}` : `https://gustoov.com/pub/${workspaceId}`;
   const canonical = `${baseUrl}/${slug}`;
   const title = `${article.title} | ${workspace.brand_name}`;
   const hasRealImage = article.cover_image && !article.cover_image.startsWith('data:');
   const isIndexable = !!domain;
 
+  let metadataBase: URL;
+  try { metadataBase = new URL(baseUrl); } catch { metadataBase = new URL('https://gustoov.com'); }
+
   return {
     title,
     description: article.description,
-    metadataBase: new URL(baseUrl),
+    metadataBase,
     alternates: { canonical },
     openGraph: {
       title,
