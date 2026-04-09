@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 const APP_DOMAINS = [
   'localhost',
@@ -9,38 +9,27 @@ const APP_DOMAINS = [
   'animated-buttercream-67c8b9.netlify.app',
 ];
 
-function isAppDomain(host: string): boolean {
-  return APP_DOMAINS.some(d => host === d || host.endsWith(`.${d}`));
-}
-
 export function useIsCustomDomain(): boolean {
-  const [isCustom, setIsCustom] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return !isAppDomain(window.location.hostname);
-  });
-
-  useEffect(() => {
-    setIsCustom(!isAppDomain(window.location.hostname));
-  }, []);
-
-  return isCustom;
+  const pathname = usePathname();
+  // If pathname starts with /pub/, we're on the app domain (middleware rewrote it)
+  // If not, we're on a custom domain being served directly
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return !APP_DOMAINS.some(d => host === d || host.endsWith(`.${d}`));
 }
 
 export function useBlogUrl(workspaceId: string) {
-  const isCustomDomain = useIsCustomDomain();
+  const pathname = usePathname();
+  // Detect if we're on a custom domain by checking if the current path
+  // starts with /pub/ — if it does, we're on the app domain
+  const isOnAppDomain = pathname.startsWith('/pub/');
 
   return {
-    /** Blog index URL */
-    index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
-
-    /** Article URL — clean /slug on custom domain, /pub/id/slug on app */
-    article: (slug: string) => isCustomDomain ? `/${slug}` : `/pub/${workspaceId}/${slug}`,
-
-    /** Tag archive URL */
-    tag: (tag: string) => isCustomDomain
-      ? `/tag/${encodeURIComponent(tag)}`
-      : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
-
-    isCustomDomain,
+    index: isOnAppDomain ? `/pub/${workspaceId}` : '/',
+    article: (slug: string) => isOnAppDomain ? `/pub/${workspaceId}/${slug}` : `/${slug}`,
+    tag: (tag: string) => isOnAppDomain
+      ? `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`
+      : `/tag/${encodeURIComponent(tag)}`,
+    isCustomDomain: !isOnAppDomain,
   };
 }
