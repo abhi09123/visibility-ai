@@ -115,11 +115,12 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Skip internal Next.js paths
+  // Skip internal Next.js paths and already-rewritten pub paths
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
     pathname.startsWith('/landing') ||
+    pathname.startsWith('/pub/') ||
     pathname.includes('.')
   ) {
     return NextResponse.next();
