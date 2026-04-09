@@ -221,27 +221,6 @@ function findQuotableSentence(lines: string[], nearIndex: number): string | null
   return null;
 }
 
-/** Find a strong quotable sentence from the full body */
-function findStrongSentence(body: string): string | null {
-  const patterns = [
-    /[^.!?]*\b(critical|essential|fundamental|transforms?|ensures?|proven|significant)\b[^.!?]{20,120}[.!?]/gi,
-    /[^.!?]*\b\d+[%x][^.!?]{20,100}[.!?]/gi,
-    /[^.!?]*\b(the key|the most important|the foundation|the difference)\b[^.!?]{20,120}[.!?]/gi,
-  ];
-  for (const pattern of patterns) {
-    const matches = body.match(pattern);
-    if (matches) {
-      const clean = matches[0]
-        .replace(/\*\*([^*]+)\*\*/g, '$1')
-        .replace(/\*([^*]+)\*/g, '$1')
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-        .trim();
-      if (clean.length >= 40 && clean.length <= 180) return clean;
-    }
-  }
-  return null;
-}
-
 /** Find a strong, quotable sentence from the full body */
 function findStrongSentence(body: string): string | null {
   // Look for sentences with strong claim patterns
