@@ -22,24 +22,10 @@ export function useIsCustomDomain(): boolean {
 }
 
 export function useBlogUrl(workspaceId: string) {
-  // Detect custom domain synchronously on first render using document.location
-  // to avoid the flash of wrong URL
-  const getIsCustom = () => {
-    if (typeof window === 'undefined') return false;
-    const host = window.location.hostname;
-    return !APP_DOMAINS.some(d => host === d || host.endsWith(`.${d}`));
-  };
-
-  const [isCustomDomain, setIsCustomDomain] = useState(getIsCustom);
-
-  useEffect(() => {
-    setIsCustomDomain(getIsCustom());
-  }, []);
-
   return {
-    index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
-    article: (slug: string) => isCustomDomain ? `/${slug}` : `/pub/${workspaceId}/${slug}`,
-    tag: (tag: string) => isCustomDomain ? `/tag/${encodeURIComponent(tag)}` : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
-    isCustomDomain,
+    index: `/pub/${workspaceId}`,
+    article: (slug: string) => `/pub/${workspaceId}/${slug}`,
+    tag: (tag: string) => `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
+    isCustomDomain: false,
   };
 }

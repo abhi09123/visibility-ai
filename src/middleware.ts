@@ -115,12 +115,11 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Skip internal Next.js paths and already-rewritten pub paths
+  // Skip internal Next.js paths
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
     pathname.startsWith('/landing') ||
-    pathname.startsWith('/pub/') ||
     pathname.includes('.')
   ) {
     return NextResponse.next();
@@ -163,7 +162,9 @@ export async function middleware(req: NextRequest) {
 
   const internalPath = pathname === '/'
     ? `/pub/${workspaceId}`
-    : `/pub/${workspaceId}${pathname}`;
+    : pathname.startsWith('/pub/')
+      ? pathname  // already a full internal path, use as-is
+      : `/pub/${workspaceId}${pathname}`;
 
   const url = req.nextUrl.clone();
   url.pathname = internalPath;
