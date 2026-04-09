@@ -34,8 +34,15 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId, d
       ? <a href={href} className={className}>{children}</a>
       : <Link href={href} className={className}>{children}</Link>;
 
+  // DEBUG — remove after testing
+  const debugUrl = filtered[0] ? articleUrl(filtered[0].slug) : 'no-articles';
+
   return (
     <EditorialLayout workspace={workspace} onSearch={setSearchQuery}>
+      {/* DEBUG BAR */}
+      <div style={{background:'red',color:'white',padding:'8px',fontSize:'11px',fontFamily:'monospace',wordBreak:'break-all'}}>
+        domain={domain||'none'} | useAnchor={String(useAnchor)} | link={debugUrl}
+      </div>
       <div className="space-y-20">
 
         {/* Featured Hero */}
