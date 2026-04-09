@@ -8,7 +8,7 @@ async function getWorkspace(workspaceId: string) {
   );
   const { data } = await supabase
     .from('workspaces')
-    .select('brand_name, domain, motto, logo_url, twitter_handle')
+    .select('brand_name, domain, motto, twitter_handle')
     .eq('id', workspaceId)
     .single();
   return data;
@@ -20,20 +20,11 @@ export async function generateMetadata(
   const { workspaceId } = await params;
   const workspace = await getWorkspace(workspaceId);
 
-  if (!workspace) return { title: 'Blog', metadataBase: new URL('https://gustoov.com') };
+  if (!workspace) return { title: 'Blog' };
 
-  const domain = workspace.domain || null;
-  const baseUrl = domain ? `https://${domain}` : `https://gustoov.com/pub/${workspaceId}`;
+  const domain = workspace.domain;
   const title = `${workspace.brand_name} — Blog`;
   const description = workspace.motto || `Read the latest articles from ${workspace.brand_name}.`;
-  const isIndexable = !!domain;
-
-  let metadataBase: URL;
-  try {
-    metadataBase = new URL(baseUrl);
-  } catch {
-    metadataBase = new URL('https://gustoov.com');
-  }
 
   return {
     title: {
@@ -41,31 +32,7 @@ export async function generateMetadata(
       template: `%s | ${workspace.brand_name}`,
     },
     description,
-    metadataBase: metadataBase,
-    openGraph: {
-      title,
-      description,
-      url: baseUrl,
-      siteName: workspace.brand_name,
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      ...(workspace.twitter_handle ? { site: workspace.twitter_handle } : {}),
-    },
-    robots: {
-      index: isIndexable,
-      follow: isIndexable,
-      googleBot: {
-        index: isIndexable,
-        follow: isIndexable,
-        'max-snippet': -1,
-        'max-image-preview': 'large',
-        'max-video-preview': -1,
-      },
-    },
+    ...(domain ? { metadataBase: new URL(`https://${domain}`) } : {}),
   };
 }
 
