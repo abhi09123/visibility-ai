@@ -9,9 +9,9 @@ export default function MinimalLayout({ workspace, children, onSearch }: Templat
   return (
     <div className="min-h-screen bg-white text-zinc-900" style={{ '--brand-primary': workspace.brand_color } as React.CSSProperties}>
       <MinimalHeader workspace={workspace} blogIndex={blogIndex} onSearch={onSearch} />
-      <main className="max-w-4xl mx-auto px-6 py-16">{children}</main>
+      <main className="max-w-6xl mx-auto px-6 py-16">{children}</main>
       <footer className="border-t border-zinc-100" style={{ backgroundColor: workspace.footer_color || '#ffffff' }}>
-        <div className="max-w-4xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-zinc-400">© {new Date().getFullYear()} {workspace.brand_name}</p>
           <div className="flex items-center gap-6">
             {workspace.footer_config.map((item: MenuItem, i: number) => (

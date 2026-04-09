@@ -15,7 +15,7 @@ export function MinimalHeader({ workspace, blogIndex, onSearch }: { workspace: W
 
   return (
     <header className="border-b border-zinc-100">
-      <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         {!searchOpen && (
           <Link href={blogIndex} className="flex items-center gap-2">
             {workspace.logo_url

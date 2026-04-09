@@ -33,7 +33,7 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
             <div className="absolute inset-0" style={{ backgroundColor: workspace.brand_color }} />
           )}
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-zinc-900 to-transparent z-10" />
-          <div className="relative z-20 max-w-6xl mx-auto px-6 pb-8 sm:pb-16 w-full space-y-3 sm:space-y-4">
+          <div className="relative z-20 w-full mx-auto px-6 pb-8 sm:pb-16 space-y-3 sm:space-y-4">
             <Breadcrumb workspaceId={workspaceId} brandName={workspace.brand_name} category={article.category} articleTitle={article.title} brandColor={workspace.brand_color} />
             <span className="px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest text-white" style={{ backgroundColor: workspace.brand_color }}>
               {article.category}
@@ -61,7 +61,7 @@ export default function MagazineArticlePage({ workspace, article, workspaceId }:
         </div>
       </div>
 
-      <article className="max-w-4xl mx-auto pb-40">
+      <article className="w-full pb-40 px-2">
         <PillarClusterBanner article={article} workspace={workspace} workspaceId={workspaceId} />
         <ArticleRenderer content={parsed.body} workspace={workspace} article={article} />
         <AuthorCard workspace={workspace} />
