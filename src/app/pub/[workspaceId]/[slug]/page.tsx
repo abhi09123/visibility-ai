@@ -20,6 +20,7 @@ export default function HostedArticlePage() {
         .from('articles')
         .select('*')
         .eq('slug', slug)
+        .eq('workspace_id', workspaceId)
         .single();
 
       if (artData) setArticle(artData as Article);
@@ -49,7 +50,8 @@ export default function HostedArticlePage() {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-4xl font-black text-zinc-900 mb-4 tracking-tighter">Article Not Found</h2>
-        <p className="text-zinc-500 mb-8">This article has not been published to the cloud yet.</p>
+        <p className="text-zinc-500 mb-2">Slug: {slug as string}</p>
+        <p className="text-zinc-500 mb-8">Workspace: {workspaceId as string}</p>
         <Link href={`/pub/${workspaceId}`} className="bg-zinc-900 text-white px-8 py-3 rounded-full text-sm font-bold">
           Return to Blog Hub
         </Link>
