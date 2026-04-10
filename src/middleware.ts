@@ -120,9 +120,15 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
     pathname.startsWith('/landing') ||
-    pathname.startsWith('/b/') ||
-    pathname.includes('.')
+    pathname.startsWith('/b/')
   ) {
+    return NextResponse.next();
+  }
+
+  // Skip static assets (files with extensions) EXCEPT sitemap.xml and robots.txt
+  // which need to be routed to the workspace-specific handlers
+  const isSpecialFile = pathname === '/sitemap.xml' || pathname === '/robots.txt';
+  if (pathname.includes('.') && !isSpecialFile) {
     return NextResponse.next();
   }
 
