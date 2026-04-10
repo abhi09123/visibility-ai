@@ -72,6 +72,10 @@ export default function MagazineArticlePage({ workspace, article, workspaceId, d
             <ChevronLeft className="w-4 h-4" />
             Back to all articles
           </Link>
+          <div className="flex items-center gap-3">
+            <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(`https://${domain || 'gustoov.com'}/${article.slug}`)}&text=${encodeURIComponent(article.title)}`} target="_blank" rel="noopener noreferrer" className="text-xs font-bold px-4 py-2 rounded-full border border-zinc-200 hover:bg-zinc-50 transition-colors">Share on X</a>
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://${domain || 'gustoov.com'}/${article.slug}`)}`} target="_blank" rel="noopener noreferrer" className="text-xs font-bold px-4 py-2 rounded-full border border-zinc-200 hover:bg-zinc-50 transition-colors">Share on LinkedIn</a>
+          </div>
         </div>
       </article>
     </MagazineLayout>

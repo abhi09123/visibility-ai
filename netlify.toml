@@ -13,6 +13,14 @@
 [functions]
   included_files = ["src/lib/supabase/*"]
 
+# Remove X-Powered-By header
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Powered-By = ""
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+
 # Cache headers for static assets
 [[headers]]
   for = "*.svg"

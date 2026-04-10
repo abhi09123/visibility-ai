@@ -7,12 +7,15 @@ interface Props {
   params: Promise<{ domain: string; slug: string }>;
 }
 
+export const revalidate = 3600; // Cache for 1 hour
+
 async function getData(domain: string, slug: string) {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL || '',
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
   );
 
+  // First get workspace by domain
   const { data: workspace } = await supabase
     .from('workspaces')
     .select('*')
@@ -21,6 +24,7 @@ async function getData(domain: string, slug: string) {
 
   if (!workspace) return { workspace: null, article: null };
 
+  // Then get article by slug + workspace_id in parallel with nothing (already have workspace)
   const { data: article } = await supabase
     .from('articles')
     .select('*')

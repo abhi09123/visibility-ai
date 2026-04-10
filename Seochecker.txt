@@ -1,0 +1,19 @@
+1.Add a H1 heading to this page.
+2.Use good headings on the page.
+3.Add internal links for a better usability and so bots can reach all areas of your website more quickly.
+4.Improve the page response time.
+5.Review and improve the page title.
+6.why its syas : There are only 12 words on this page. Use at least 250 words to provide useful information
+7.No paragraphs were detected.
+8.No Apple touch icon is specified
+9.There are few social sharing options on the page. Sharing plugins can increase the page's reach on social media.
+10.There is no H1 heading specified.
+11.There are no headings specified on the page. Headings are important for search engine optimization and help to structure your content.
+12.This page is a dead end, because there are no internal links.
+13.There are no external links on this page.
+14.The X-powered header is sent within the response header.
+15.The page response time is very slow (2,49 seconds). The response time should be less than 0.4 seconds. Slow websites are bad for search engine bots and also result in bad user experience.
+16.This page has only a few links from other websites
+17.This page only has backlinks from 1 referring domains.
+18.This page only has 1 backlinks.
+19.This page only has backlinks from 1 different IP addresses

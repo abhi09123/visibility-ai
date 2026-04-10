@@ -7,6 +7,8 @@ interface Props {
   params: Promise<{ domain: string }>;
 }
 
+export const revalidate = 3600; // Cache for 1 hour
+
 async function getData(domain: string) {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL || '',
@@ -42,6 +44,9 @@ export async function generateMetadata({ params }: Props) {
     title: { absolute: `${workspace.brand_name} — Blog` },
     description: workspace.motto || `Read the latest from ${workspace.brand_name}`,
     metadataBase: new URL(`https://${decodedDomain}`),
+    icons: {
+      apple: workspace.logo_url || '/apple-touch-icon.png',
+    },
   };
 }
 
