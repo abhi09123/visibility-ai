@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props) {
   const hasRealImage = article.cover_image && !article.cover_image.startsWith('data:');
 
   return {
-    title: `${article.title} | ${workspace.brand_name}`,
+    title: { absolute: `${article.title} | ${workspace.brand_name}` },
     description: article.description,
     metadataBase: new URL(`https://${decodedDomain}`),
     openGraph: {

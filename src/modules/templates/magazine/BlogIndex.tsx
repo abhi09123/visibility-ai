@@ -31,10 +31,11 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
   const secondary = filtered.slice(1, 3);
   const rest = filtered.slice(3);
   const { visible: visibleRest, hasMore, remaining, loadMore } = usePagination(rest);
-  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
-  const ArticleLink = ({ href, slug, className, children }: { href: string; slug: string; className?: string; children: React.ReactNode }) => (
-    <Link href={href} className={className}>{children}</Link>
-  );
+  const { article: articleUrl, useAnchor } = useBlogUrl(workspaceId, domain);
+  const ArticleLink = ({ href, slug, className, children }: { href: string; slug: string; className?: string; children: React.ReactNode }) =>
+    useAnchor
+      ? <a href={href} className={className}>{children}</a>
+      : <Link href={href} className={className}>{children}</Link>;
 
   return (
     <MagazineLayout workspace={workspace} onSearch={setSearchQuery}>

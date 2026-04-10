@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props) {
   if (!workspace) return { title: 'Blog' };
 
   return {
-    title: { default: `${workspace.brand_name} — Blog`, template: `%s | ${workspace.brand_name}` },
+    title: { absolute: `${workspace.brand_name} — Blog` },
     description: workspace.motto || `Read the latest from ${workspace.brand_name}`,
     metadataBase: new URL(`https://${decodedDomain}`),
   };

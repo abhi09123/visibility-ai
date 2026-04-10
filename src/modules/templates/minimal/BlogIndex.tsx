@@ -28,10 +28,11 @@ export default function MinimalBlogIndex({ workspace, articles, workspaceId, dom
   }, [articles, searchQuery, activeTag]);
 
   const { visible, hasMore, remaining, loadMore } = usePagination(filtered);
-  const { article: articleUrl } = useBlogUrl(workspaceId, domain);
-  const ArticleLink = ({ href, slug, className, children }: { href: string; slug: string; className?: string; children: React.ReactNode }) => (
-    <Link href={href} className={className}>{children}</Link>
-  );
+  const { article: articleUrl, useAnchor } = useBlogUrl(workspaceId, domain);
+  const ArticleLink = ({ href, slug, className, children }: { href: string; slug: string; className?: string; children: React.ReactNode }) =>
+    useAnchor
+      ? <a href={href} className={className}>{children}</a>
+      : <Link href={href} className={className}>{children}</Link>;
 
   return (
     <MinimalLayout workspace={workspace} onSearch={setSearchQuery}>

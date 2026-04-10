@@ -14,19 +14,18 @@ export function useIsCustomDomain(): boolean {
 }
 
 export function useBlogUrl(workspaceId: string, domain?: string) {
-  // When domain is passed (from server), use /b/domain/ routes directly
-  // This works for both SSR and client-side navigation
   if (domain) {
+    // Custom domain — clean URLs, use <a> tags to force full page load through middleware
     return {
-      index: `/b/${encodeURIComponent(domain)}`,
-      article: (slug: string) => `/b/${encodeURIComponent(domain)}/${slug}`,
-      tag: (tag: string) => `/b/${encodeURIComponent(domain)}/tag/${encodeURIComponent(tag)}`,
+      index: '/',
+      article: (slug: string) => `/${slug}`,
+      tag: (tag: string) => `/tag/${encodeURIComponent(tag)}`,
       isCustomDomain: true,
-      useAnchor: false,
+      useAnchor: true, // Force full page load so middleware can rewrite /slug → /b/domain/slug
     };
   }
 
-  // No domain — app domain, use /pub/workspaceId/ routes
+  // App domain — Next.js Link works fine
   return {
     index: `/pub/${workspaceId}`,
     article: (slug: string) => `/pub/${workspaceId}/${slug}`,
