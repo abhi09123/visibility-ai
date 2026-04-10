@@ -11,6 +11,13 @@ import { Loader2, Rocket } from 'lucide-react';
 const PUBLIC_ROUTES = ['/', '/auth', '/pub/', '/landing', '/b/'];
 
 function isPublicPath(pathname: string): boolean {
+  // On custom domains (non-app domains), all paths are public blog content
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    const APP_DOMAINS = ['localhost', 'gustoov.com', 'www.gustoov.com', 'animated-buttercream-67c8b9.netlify.app'];
+    const isAppDomain = APP_DOMAINS.some(d => host === d || host.endsWith(`.${d}`));
+    if (!isAppDomain) return true; // All paths on custom domains are public
+  }
   return PUBLIC_ROUTES.some(r => r === '/' ? pathname === '/' : pathname.startsWith(r));
 }
 
@@ -18,6 +25,13 @@ function isPublicPath(pathname: string): boolean {
 const NO_SHELL_ROUTES = ['/auth', '/pub/', '/landing', '/b/'];
 
 function noShellPath(pathname: string): boolean {
+  // On custom domains, never show the dashboard shell
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    const APP_DOMAINS = ['localhost', 'gustoov.com', 'www.gustoov.com', 'animated-buttercream-67c8b9.netlify.app'];
+    const isAppDomain = APP_DOMAINS.some(d => host === d || host.endsWith(`.${d}`));
+    if (!isAppDomain) return true;
+  }
   return NO_SHELL_ROUTES.some(r => pathname.startsWith(r));
 }
 
