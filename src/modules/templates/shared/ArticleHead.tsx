@@ -136,7 +136,17 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
   });
 
   const allSchemas = [
-    ...jsonLdSchemas,
+    // AI-generated schemas from article body — rewrite any hardcoded gustoov.com URLs
+    // to the actual workspace domain so client blogs get correct URLs in structured data
+    ...jsonLdSchemas.map(schema => {
+      try {
+        return schema
+          .replace(/https?:\/\/gustoov\.com\/blog\//g, `https://${domain}/`)
+          .replace(/https?:\/\/gustoov\.com/g, `https://${domain}`);
+      } catch {
+        return schema;
+      }
+    }),
     articleSchema,
     breadcrumbSchema,
     orgSchema,
