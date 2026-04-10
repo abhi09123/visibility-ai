@@ -43,8 +43,13 @@ export function postProcessFull(content: string, input: PostProcessInput): PostP
     body = result.slice(fmMatch[0].length);
   }
 
-  // Strip HTML section tags the AI injects for Speakable schema
+  // Strip HTML tags the AI injects for Speakable schema (section and named divs)
   body = body.replace(/<\/?section[^>]*>/gi, '');
+  // Strip <div id="summary-section"> and <div id="key-takeaways"> wrapper tags (keep content)
+  body = body.replace(/<div\s+id=["'](summary-section|key-takeaways)["'][^>]*>([\s\S]*?)<\/div>/gi, '$2');
+  // Also strip standalone opening/closing tags if not paired
+  body = body.replace(/<div\s+id=["'](summary-section|key-takeaways)["'][^>]*>/gi, '');
+  body = body.replace(/^<\/div>\s*$/gm, ''); // Remove orphaned </div> on their own line
 
   // ── GEO OPTIMIZATION ENGINE ──
   body = enforceGEOOptimization(body, input.topic);

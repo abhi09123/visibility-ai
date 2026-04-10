@@ -46,7 +46,7 @@ FRONTMATTER & IDENTITY (REQUIRED):
 4. Article: E-E-A-T signals, author, datePublished, mentions and about arrays with entity @type and name.
 5. FAQPage: Mirror the 8-10 questions in the body.
 6. HowTo: min 5 steps, @type: HowToStep, must match an H2 in body.
-7. Speakable: Use cssSelector "#summary-section" and "#key-takeaways".
+7. Speakable: Use cssSelector targeting h1, h2, and summary content.
 
 GEO (GENERATIVE ENGINE OPTIMIZATION) RULES:
 - CITATION READINESS: Every major claim must be formatted as: "[Fact statement]. [Source, Year]."
