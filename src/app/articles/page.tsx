@@ -57,6 +57,7 @@ export default function ArticlesPage() {
   const { push } = useRouter();
 
   useEffect(() => {
+    if (!workspaceId) return;
     async function fetchArticles() {
       setLoading(true);
       const { data, error } = await supabase
