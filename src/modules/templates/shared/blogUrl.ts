@@ -22,11 +22,8 @@ export function useIsCustomDomain(): boolean {
 }
 
 export function useBlogUrl(workspaceId: string, domain?: string) {
-  const [isCustomDomain, setIsCustomDomain] = useState(!!domain);
-
-  useEffect(() => {
-    setIsCustomDomain(checkIsCustomDomain());
-  }, []);
+  // If domain prop passed (server-side), we know it's a custom domain
+  const isCustomDomain = !!domain || (typeof window !== 'undefined' && checkIsCustomDomain());
 
   return {
     index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
@@ -35,6 +32,6 @@ export function useBlogUrl(workspaceId: string, domain?: string) {
       ? `/tag/${encodeURIComponent(tag)}`
       : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
     isCustomDomain,
-    useAnchor: false, // No longer needed - [slug] page handles routing directly
+    useAnchor: false,
   };
 }

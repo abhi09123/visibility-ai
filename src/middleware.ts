@@ -120,6 +120,7 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
     pathname.startsWith('/landing') ||
+    pathname.startsWith('/b/') ||
     pathname.includes('.')
   ) {
     return NextResponse.next();
@@ -162,25 +163,15 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // If path starts with /pub/workspaceId on a custom domain, redirect to clean URL
-  if (pathname.startsWith(`/pub/${workspaceId}`)) {
-    const cleanPath = pathname.slice(`/pub/${workspaceId}`.length) || '/';
-    const url = req.nextUrl.clone();
-    url.pathname = cleanPath;
-    return NextResponse.redirect(url, { status: 301 });
-  }
-
+  // Redirect to /b/[domain]/ route which handles custom domain blogs
+  // This avoids Next.js metadata URL resolution issues with rewritten paths
   const internalPath = pathname === '/'
-    ? `/pub/${workspaceId}`
-    : pathname.startsWith('/pub/')
-      ? pathname
-      : `/pub/${workspaceId}${pathname}`;
+    ? `/b/${encodeURIComponent(cleanHost)}`
+    : `/b/${encodeURIComponent(cleanHost)}${pathname}`;
 
   const url = req.nextUrl.clone();
   url.pathname = internalPath;
-  const rewriteRes = NextResponse.rewrite(url);
-  rewriteRes.headers.set('x-middleware-rewrite', internalPath);
-  return rewriteRes;
+  return NextResponse.rewrite(url);
 }
 
 export const config = {

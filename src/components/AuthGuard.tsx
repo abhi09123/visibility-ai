@@ -8,14 +8,14 @@ import { DashboardShell } from '@/components/DashboardShell';
 import { Loader2, Rocket } from 'lucide-react';
 
 // Routes accessible without login
-const PUBLIC_ROUTES = ['/', '/auth', '/pub/', '/landing'];
+const PUBLIC_ROUTES = ['/', '/auth', '/pub/', '/landing', '/b/'];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_ROUTES.some(r => r === '/' ? pathname === '/' : pathname.startsWith(r));
 }
 
 // Routes that never get the DashboardShell
-const NO_SHELL_ROUTES = ['/auth', '/pub/', '/landing'];
+const NO_SHELL_ROUTES = ['/auth', '/pub/', '/landing', '/b/'];
 
 function noShellPath(pathname: string): boolean {
   return NO_SHELL_ROUTES.some(r => pathname.startsWith(r));
