@@ -204,10 +204,16 @@ export default function EditArticlePage({ params }: { params: Promise<{ slug: st
 
 function extractBodyForPreview(content: string): string {
   let text = content;
-  const fmMatch = text.match(/^---[\s\S]*?---\s*/);
-  if (fmMatch) text = text.slice(fmMatch[0].length);
+  // Strip frontmatter — find the closing --- after the opening ---
+  if (text.startsWith('---')) {
+    const secondDash = text.indexOf('\n---', 3);
+    if (secondDash !== -1) {
+      text = text.slice(secondDash + 4);
+    }
+  }
   text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
   text = text.replace(/<\/?section[^>]*>/gi, '');
+  text = text.replace(/<div\s+id=["'](summary-section|key-takeaways)["'][^>]*>/gi, '');
   text = text.replace(/\n{3,}/g, '\n\n').trim();
   return text;
 }
@@ -227,6 +233,8 @@ function extractBodyForEditor(content: string): string {
 }
 
 function extractFrontmatter(content: string): string | null {
-  const match = content.match(/^---\n([\s\S]*?)\n---/);
-  return match ? match[1] : null;
+  if (!content.startsWith('---')) return null;
+  const secondDash = content.indexOf('\n---', 3);
+  if (secondDash === -1) return null;
+  return content.slice(4, secondDash);
 }
