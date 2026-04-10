@@ -1,7 +1,5 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-
 const APP_DOMAINS = [
   'localhost',
   'gustoov.com',
@@ -9,29 +7,31 @@ const APP_DOMAINS = [
   'animated-buttercream-67c8b9.netlify.app',
 ];
 
-function checkIsCustomDomain(): boolean {
+export function useIsCustomDomain(): boolean {
   if (typeof window === 'undefined') return false;
   const host = window.location.hostname;
   return !APP_DOMAINS.some(d => host === d || host.endsWith(`.${d}`));
 }
 
-export function useIsCustomDomain(): boolean {
-  const [isCustom, setIsCustom] = useState(false);
-  useEffect(() => { setIsCustom(checkIsCustomDomain()); }, []);
-  return isCustom;
-}
-
 export function useBlogUrl(workspaceId: string, domain?: string) {
-  // If domain prop passed (server-side), we know it's a custom domain
-  const isCustomDomain = !!domain || (typeof window !== 'undefined' && checkIsCustomDomain());
+  // When domain is passed (from server), use /b/domain/ routes directly
+  // This works for both SSR and client-side navigation
+  if (domain) {
+    return {
+      index: `/b/${encodeURIComponent(domain)}`,
+      article: (slug: string) => `/b/${encodeURIComponent(domain)}/${slug}`,
+      tag: (tag: string) => `/b/${encodeURIComponent(domain)}/tag/${encodeURIComponent(tag)}`,
+      isCustomDomain: true,
+      useAnchor: false,
+    };
+  }
 
+  // No domain — app domain, use /pub/workspaceId/ routes
   return {
-    index: isCustomDomain ? '/' : `/pub/${workspaceId}`,
-    article: (slug: string) => isCustomDomain ? `/${slug}` : `/pub/${workspaceId}/${slug}`,
-    tag: (tag: string) => isCustomDomain
-      ? `/tag/${encodeURIComponent(tag)}`
-      : `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
-    isCustomDomain,
+    index: `/pub/${workspaceId}`,
+    article: (slug: string) => `/pub/${workspaceId}/${slug}`,
+    tag: (tag: string) => `/pub/${workspaceId}/tag/${encodeURIComponent(tag)}`,
+    isCustomDomain: false,
     useAnchor: false,
   };
 }
