@@ -13,7 +13,9 @@ export default function ArticleHead({ article, workspace, frontmatter, jsonLdSch
   const title = frontmatter.title || article.title;
   const description = frontmatter.description || article.description;
   const domain = workspace.domain || 'gustoov.com';
-  const canonical = frontmatter.canonical || `https://${domain}/${article.slug}`;
+  // Always use the workspace domain for canonical — frontmatter canonical from AI generation
+  // often points to gustoov.com which is wrong for client blogs on custom domains.
+  const canonical = `https://${domain}/${article.slug}`;
   const robots = frontmatter.robots || 'index, follow';
   const robotsContent = `${robots}, max-snippet:-1, max-image-preview:large, max-video-preview:-1`;
   const author = frontmatter.author || `${workspace.brand_name} Team`;

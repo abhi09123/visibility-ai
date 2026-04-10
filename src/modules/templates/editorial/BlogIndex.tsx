@@ -106,12 +106,12 @@ export default function EditorialBlogIndex({ workspace, articles, workspaceId, d
               <div className="aspect-[16/10] bg-zinc-100 rounded-[2rem] overflow-hidden mb-6 relative">
                 {article.cover_image ? (
                   article.cover_image.startsWith('data:') ? (
-                    <div className="absolute inset-0" style={{ background: `url('${article.cover_image}') center/cover no-repeat` }} />
+                    <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover" />
                   ) : (
                     <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                   )
                 ) : (
-                  <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" />
+                  <div className="absolute inset-0 bg-zinc-200 group-hover:scale-105 transition-transform duration-700" role="img" aria-label={article.title} />
                 )}
                 <div className="absolute top-4 left-4">
                   <span className="px-3 py-1 bg-white/90 backdrop-blur rounded-full text-[9px] font-black uppercase tracking-widest text-zinc-900">

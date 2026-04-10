@@ -9,10 +9,12 @@ export async function generateMetadata({ params }: { params: Promise<{ workspace
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || '', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '');
   const { data: ws } = await supabase.from('workspaces').select('brand_name, domain, motto').eq('id', workspaceId).single();
   const base = ws?.domain ? `https://${ws.domain}` : 'https://gustoov.com';
+  const canonicalUrl = ws?.domain ? `https://${ws.domain}/` : `https://gustoov.com/pub/${workspaceId}`;
   return {
     title: ws?.brand_name ? `${ws.brand_name} — Blog` : 'Blog',
     description: ws?.motto || '',
     metadataBase: new URL(base),
+    alternates: { canonical: canonicalUrl },
   };
 }
 import Link from 'next/link';

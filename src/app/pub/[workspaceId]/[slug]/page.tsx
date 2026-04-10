@@ -14,10 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ workspace
     supabase.from('workspaces').select('brand_name, domain').eq('id', workspaceId).single(),
   ]);
   const base = ws?.domain ? `https://${ws.domain}` : 'https://gustoov.com';
+  const canonicalUrl = ws?.domain ? `https://${ws.domain}/${slug}` : `https://gustoov.com/pub/${workspaceId}/${slug}`;
   return {
     title: art?.title ? `${art.title} | ${ws?.brand_name || ''}` : 'Article',
     description: art?.description || '',
     metadataBase: new URL(base),
+    alternates: { canonical: canonicalUrl },
   };
 }
 

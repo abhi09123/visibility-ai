@@ -38,12 +38,21 @@ export async function generateMetadata({ params }: Props) {
   const decodedDomain = decodeURIComponent(domain);
   const { workspace } = await getData(decodedDomain);
 
-  if (!workspace) return { title: 'Blog' };
+  if (!workspace) return { title: 'Blog', metadataBase: new URL('https://gustoov.com') };
 
   return {
     title: { absolute: `${workspace.brand_name} — Blog` },
     description: workspace.motto || `Read the latest from ${workspace.brand_name}`,
     metadataBase: new URL(`https://${decodedDomain}`),
+    alternates: { canonical: `https://${decodedDomain}/` },
+    openGraph: {
+      title: `${workspace.brand_name} — Blog`,
+      description: workspace.motto || `Read the latest from ${workspace.brand_name}`,
+      type: 'website',
+      url: `https://${decodedDomain}/`,
+      siteName: workspace.brand_name,
+    },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' as const } },
     icons: {
       apple: workspace.logo_url || '/apple-touch-icon.png',
     },

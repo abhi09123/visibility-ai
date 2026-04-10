@@ -137,7 +137,7 @@ function MarkdownBlock({ content, brandColor }: { content: string; brandColor: s
         ),
         img: ({ src, alt }) => (
           <figure className="my-8">
-            <img src={src} alt={alt || ''} className="rounded-xl w-full" loading="lazy" />
+            <img src={src} alt={alt || 'Article image'} className="rounded-xl w-full" loading="lazy" />
             {alt && <figcaption className="text-xs text-zinc-400 mt-2 text-center">{alt}</figcaption>}
           </figure>
         ),

@@ -25,12 +25,12 @@ export default function MagazineArticlePage({ workspace, article, workspaceId, d
         <div className="relative bg-zinc-900 aspect-[4/3] sm:aspect-[16/7] lg:aspect-[21/7] flex items-end overflow-hidden">
           {article.cover_image ? (
             article.cover_image.startsWith('data:') ? (
-              <div className="absolute inset-0" style={{ background: `url('${article.cover_image}') center/cover no-repeat` }} />
+              <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover" />
             ) : (
               <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover" />
             )
           ) : (
-            <div className="absolute inset-0" style={{ backgroundColor: workspace.brand_color }} />
+            <div className="absolute inset-0" style={{ backgroundColor: workspace.brand_color }} role="img" aria-label={article.title} />
           )}
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-zinc-900 to-transparent z-10" />
           <div className="relative z-20 w-full mx-auto px-6 pb-8 sm:pb-16 space-y-3 sm:space-y-4">

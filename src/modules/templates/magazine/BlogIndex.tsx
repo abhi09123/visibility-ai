@@ -52,12 +52,12 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
             <ArticleLink href={articleUrl(featured.slug)} slug={featured.slug} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 aspect-[4/3] flex items-end p-6 sm:p-10 text-white">
               {featured.cover_image ? (
                 featured.cover_image.startsWith('data:') ? (
-                  <div className="absolute inset-0" style={{ background: `url('${featured.cover_image}') center/cover no-repeat` }} />
+                  <img src={featured.cover_image} alt={featured.cover_image_alt || featured.title} className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
                   <img src={featured.cover_image} alt={featured.cover_image_alt || featured.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                 )
               ) : (
-                <div className="absolute inset-0 group-hover:scale-105 transition-transform duration-700" style={{ backgroundColor: workspace.brand_color }} />
+                <div className="absolute inset-0 group-hover:scale-105 transition-transform duration-700" style={{ backgroundColor: workspace.brand_color }} role="img" aria-label={featured.title} />
               )}
               <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/90 to-transparent z-10" />
               <div className="relative z-20 space-y-3">
@@ -78,12 +78,12 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
                 <ArticleLink key={article.id} href={articleUrl(article.slug)} slug={article.slug} className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-200 flex items-end p-5 sm:p-8 text-zinc-900">
                   {article.cover_image ? (
                     article.cover_image.startsWith('data:') ? (
-                      <div className="absolute inset-0" style={{ background: `url('${article.cover_image}') center/cover no-repeat` }} />
+                      <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover" />
                     ) : (
                       <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                     )
                   ) : (
-                    <div className="absolute inset-0 group-hover:scale-105 transition-transform duration-700" style={{ backgroundColor: workspace.brand_color }} />
+                    <div className="absolute inset-0 group-hover:scale-105 transition-transform duration-700" style={{ backgroundColor: workspace.brand_color }} role="img" aria-label={article.title} />
                   )}
                   <div className="relative z-10 space-y-2">
                     <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500">{article.category}</span>
@@ -124,12 +124,12 @@ export default function MagazineBlogIndex({ workspace, articles, workspaceId, do
               <div className="aspect-[16/9] bg-zinc-100 relative overflow-hidden">
                 {article.cover_image ? (
                   article.cover_image.startsWith('data:') ? (
-                    <div className="absolute inset-0" style={{ background: `url('${article.cover_image}') center/cover no-repeat` }} />
+                    <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover" />
                   ) : (
                     <img src={article.cover_image} alt={article.cover_image_alt || article.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   )
                 ) : (
-                  <div className="absolute inset-0 group-hover:scale-105 transition-transform duration-500" style={{ backgroundColor: workspace.brand_color }} />
+                  <div className="absolute inset-0 group-hover:scale-105 transition-transform duration-500" style={{ backgroundColor: workspace.brand_color }} role="img" aria-label={article.title} />
                 )}
                 <div className="absolute top-3 left-3">
                   <span className="px-2.5 py-1 bg-white/90 backdrop-blur rounded-full text-[9px] font-bold uppercase tracking-widest text-zinc-700">{article.category}</span>
