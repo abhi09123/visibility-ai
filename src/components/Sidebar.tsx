@@ -18,7 +18,8 @@ import {
   Moon,
   CalendarClock,
   BrainCircuit,
-  Building2
+  Building2,
+  Sparkles
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTheme } from 'next-themes';
@@ -37,6 +38,7 @@ export function Sidebar() {
     { name: 'Dashboard', icon: LayoutDashboard, href: '/' },
     { name: 'Workspaces', icon: Building2, href: '/workspaces' },
     { name: 'Article Forge', icon: Zap, href: '/articles' },
+    { name: 'GEO Optimizer', icon: Sparkles, href: '/optimize' },
     { name: 'Auto Publisher', icon: CalendarClock, href: '/autopublish' },
     { name: 'Topical Authority', icon: BrainCircuit, href: '/authority' },
     { name: 'Branding', icon: Palette, href: '/branding' },

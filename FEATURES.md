@@ -5,7 +5,6 @@
 > AI Gustoov is a Content Operating System for SEO agencies, purpose-built for the AI search era.
 > It generates, optimizes, hosts, and distributes blog content that ranks in both traditional search engines and AI-powered answer engines (ChatGPT, Perplexity, Claude, Gemini).
 
----
 
 ## 1. AI Content Generation Engine
 
