@@ -141,13 +141,42 @@ export default function OptimizePage() {
       else effectiveTopic = rawContent.slice(0, 80).replace(/\n/g, ' ').trim();
     }
 
-    // Small delay so the UI shows the loading state
-    await new Promise(r => setTimeout(r, 100));
-
     try {
+      // Step 1: AI restructuring — adds headings, FAQs, splits sentences, bolds claims
+      let restructured = rawContent;
+
+      const session = await supabase.auth.getSession();
+      const token = session.data.session?.access_token;
+
+      if (token) {
+        try {
+          const aiRes = await fetch('/api/optimize', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              content: rawContent,
+              topic: effectiveTopic,
+              secondaryKeywords,
+            }),
+          });
+
+          if (aiRes.ok) {
+            const aiData = await aiRes.json();
+            if (aiData.content && aiData.content.length > 100) {
+              restructured = aiData.content;
+            }
+          }
+        } catch {
+          // AI restructuring failed — continue with raw content
+        }
+      }
+
+      // Step 2: GEO post-processing pipeline — callouts, TLDR, CTA, entities, internal links
       if (workspaceId) {
-        // Full pipeline with internal linking
-        const result = await postProcessWithLinks(rawContent, {
+        const result = await postProcessWithLinks(restructured, {
           topic: effectiveTopic,
           secondaryKeywords,
           ctaText: ctaText || workspace?.header_cta_text || '',
@@ -161,8 +190,7 @@ export default function OptimizePage() {
         });
         setOptimizedContent(result.content);
       } else {
-        // No workspace — run synchronous pipeline only
-        const result = postProcessFull(rawContent, {
+        const result = postProcessFull(restructured, {
           topic: effectiveTopic,
           secondaryKeywords,
           ctaText,

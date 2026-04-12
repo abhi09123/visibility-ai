@@ -23,6 +23,7 @@ const RATE_LIMITS: Record<string, { max: number; windowMs: number }> = {
   '/api/autopublish': { max: 5,   windowMs: 60_000 },   // 5 req/min per IP
   '/api/domain':      { max: 10,  windowMs: 60_000 },   // 10 req/min per IP
   '/api/geo-check':   { max: 5,   windowMs: 60_000 },   // 5 req/min per IP (free tool)
+  '/api/optimize':    { max: 5,   windowMs: 60_000 },   // 5 req/min per IP
   '/api/':            { max: 60,  windowMs: 60_000 },   // 60 req/min for all other API
 };
 
