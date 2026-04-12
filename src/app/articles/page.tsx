@@ -23,7 +23,8 @@ import {
   Volume2,
   Hash,
   MousePointerClick,
-  Link2
+  Link2,
+  ImageIcon
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -52,6 +53,8 @@ export default function ArticlesPage() {
   const [pillarArticles, setPillarArticles] = useState<any[]>([]);
 
   const [deleteSlug, setDeleteSlug] = useState<string | null>(null);
+  const [refreshingCovers, setRefreshingCovers] = useState(false);
+  const [refreshProgress, setRefreshProgress] = useState({ done: 0, total: 0 });
 
   const { workspaceId } = useWorkspace();
   const { push } = useRouter();
@@ -101,6 +104,61 @@ export default function ArticlesPage() {
     push(`/articles/preview?${query}`);
   };
 
+  const handleRefreshCovers = async () => {
+    if (!workspaceId || refreshingCovers) return;
+
+    const toRefresh = articles.filter(a =>
+      !a.cover_image || a.cover_image.startsWith('data:') || a.cover_image.includes('.svg')
+    );
+
+    if (toRefresh.length === 0) {
+      alert('All articles already have photo cover images.');
+      return;
+    }
+
+    setRefreshingCovers(true);
+    setRefreshProgress({ done: 0, total: toRefresh.length });
+
+    const { generateCoverImage } = await import('@/modules/templates/shared/coverImage');
+
+    for (let i = 0; i < toRefresh.length; i++) {
+      const article = toRefresh[i];
+      try {
+        const cover = await generateCoverImage({
+          title: article.title,
+          category: article.category || 'Blog',
+          brandName: article.brand_name || 'AI Gustoov',
+          brandColor: '#FF6600',
+          slug: article.slug,
+          workspaceId,
+        });
+
+        // Only update if we got a real URL (not data: or svg)
+        if (cover.url && !cover.url.startsWith('data:')) {
+          await supabase
+            .from('articles')
+            .update({ cover_image: cover.url, cover_image_alt: cover.alt })
+            .eq('slug', article.slug);
+
+          setArticles(prev => prev.map(a =>
+            a.slug === article.slug ? { ...a, cover_image: cover.url, cover_image_alt: cover.alt } : a
+          ));
+        }
+      } catch {
+        // Skip failed articles
+      }
+
+      setRefreshProgress({ done: i + 1, total: toRefresh.length });
+
+      // Small delay to respect Unsplash rate limits (50 req/hour)
+      if (i < toRefresh.length - 1) {
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    }
+
+    setRefreshingCovers(false);
+  };
+
   return (
     <div className="space-y-10 relative">
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -108,13 +166,26 @@ export default function ArticlesPage() {
           <h1 className="text-4xl font-black tracking-tight text-foreground italic uppercase font-black">Article Forge</h1>
           <p className="text-muted-foreground font-medium italic">Manage and optimize your AI-first content engine.</p>
         </div>
-        <button 
-          onClick={() => setIsGenerating(true)}
-          className="bg-primary hover:bg-primary/95 text-white px-8 py-4 rounded-2.5xl text-sm font-black flex items-center gap-3 self-start transition-all shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] uppercase italic tracking-widest relative z-10"
-        >
-          <Sparkles className="w-5 h-5" />
-          <span>Generate New Article</span>
-        </button>
+        <div className="flex items-center gap-3 self-start">
+          <button
+            onClick={handleRefreshCovers}
+            disabled={refreshingCovers || loading}
+            className="bg-card border border-border/40 text-muted-foreground hover:text-foreground px-6 py-4 rounded-2xl text-[10px] font-black flex items-center gap-3 transition-all hover:bg-secondary disabled:opacity-50 uppercase italic tracking-widest"
+          >
+            {refreshingCovers ? (
+              <><Loader2 className="w-4 h-4 animate-spin" /> {refreshProgress.done}/{refreshProgress.total}</>
+            ) : (
+              <><ImageIcon className="w-4 h-4" /> Refresh Covers</>
+            )}
+          </button>
+          <button 
+            onClick={() => setIsGenerating(true)}
+            className="bg-primary hover:bg-primary/95 text-white px-8 py-4 rounded-2xl text-sm font-black flex items-center gap-3 transition-all shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] uppercase italic tracking-widest relative z-10"
+          >
+            <Sparkles className="w-5 h-5" />
+            <span>Generate New Article</span>
+          </button>
+        </div>
       </section>
 
       <div className="flex flex-col md:flex-row gap-6 items-center justify-between">

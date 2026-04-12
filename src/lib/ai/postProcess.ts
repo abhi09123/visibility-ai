@@ -303,13 +303,27 @@ function enforceGEOOptimization(body: string, topic: string): string {
     if (line.startsWith('## ')) {
       result.push(line);
       i++;
+      // Skip blank lines after heading
       while (i < lines.length && lines[i].trim() === '') {
         result.push(lines[i]);
         i++;
       }
       if (i < lines.length) {
         const firstSentence = lines[i];
-        if (firstSentence.trim() && !firstSentence.startsWith('**') && !firstSentence.startsWith(':::') && !firstSentence.startsWith('#') && !firstSentence.startsWith('|')) {
+        // Skip bolding if: already bold, a component, another heading, a table, a list,
+        // or if this is the FAQ section heading
+        const isFaqSection = /frequently asked|faq/i.test(line);
+        const shouldSkip = !firstSentence.trim()
+          || firstSentence.startsWith('**')
+          || firstSentence.startsWith(':::')
+          || firstSentence.trimStart().startsWith('#')
+          || firstSentence.startsWith('|')
+          || firstSentence.startsWith('-')
+          || firstSentence.startsWith('>')
+          || firstSentence.startsWith('[')
+          || isFaqSection;
+
+        if (!shouldSkip) {
           const periodIdx = firstSentence.indexOf('.');
           if (periodIdx > 15 && periodIdx < 200) {
             const definition = firstSentence.slice(0, periodIdx + 1);
