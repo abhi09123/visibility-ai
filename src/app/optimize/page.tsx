@@ -220,20 +220,22 @@ export default function OptimizePage() {
     setIsPublishing(true);
 
     try {
-      let effectiveTopic = topic.trim();
-      if (!effectiveTopic) {
-        const headingMatch = optimizedContent.match(/^#{1,2}\s+(.+)$/m);
-        if (headingMatch) effectiveTopic = headingMatch[1].replace(/[*_#]/g, '').trim();
-        else effectiveTopic = 'Optimized Article';
-      }
+      // Extract actual title from the optimized content — first H1 or H2
+      let articleTitle = '';
+      const h1Match = optimizedContent.match(/^#\s+(.+)$/m);
+      const h2Match = optimizedContent.match(/^##\s+(.+)$/m);
+      if (h1Match) articleTitle = h1Match[1].replace(/[*_#]/g, '').trim();
+      else if (h2Match) articleTitle = h2Match[1].replace(/[*_#]/g, '').trim();
+      else if (topic.trim()) articleTitle = topic.trim();
+      else articleTitle = 'Optimized Article';
 
-      const slug = effectiveTopic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      const slug = articleTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
       const wordCount = optimizedContent.split(/\s+/).length;
       const readingTime = wordCount < 1500 ? '5 min read' : wordCount < 3500 ? '15 min read' : '20 min read';
 
       // Generate cover image
       const cover = await generateCoverImage({
-        title: effectiveTopic,
+        title: articleTitle,
         category: 'Optimized',
         brandName: workspace?.brand_name || 'AI Gustoov',
         brandColor: workspace?.brand_color || '#FF6600',
@@ -245,12 +247,12 @@ export default function OptimizePage() {
       const descMatch = optimizedContent.replace(/^---[\s\S]*?---\s*/, '').match(/^(?!#)(.{50,200})/m);
       const description = descMatch
         ? descMatch[1].replace(/[*_\[\]()]/g, '').slice(0, 160).trim()
-        : `${effectiveTopic} — optimized for AI search visibility.`;
+        : `${articleTitle} — optimized for AI search visibility.`;
 
       const { error } = await supabase
         .from('articles')
         .upsert([{
-          title: effectiveTopic,
+          title: articleTitle,
           slug,
           content: optimizedContent,
           description,

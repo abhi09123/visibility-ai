@@ -44,30 +44,43 @@ VOICE PRESERVATION (MOST IMPORTANT):
 
 STRUCTURAL CHANGES TO MAKE:
 
-1. INSERT H2 HEADINGS: Add 5-8 ## headings at logical topic boundaries. At least 3 must be questions (e.g., "## What Is ${effectiveTopic}?"). Match the author's tone in heading style.
+1. GENERATE TITLE: Create a compelling, SEO-optimized H1 title (# format) at the very top. The title must:
+   - Accurately reflect the article's main topic
+   - Include the primary keyword "${effectiveTopic}" naturally
+   - Be under 65 characters
+   - Use a power word or number if it fits naturally
+   - Match the author's tone (casual title for casual article, etc.)
+   - If the article already has a good H1 title, improve it rather than replacing it entirely.
 
-2. SPLIT LONG PARAGRAPHS: If a paragraph is over 150 words, split it into shorter paragraphs at natural sentence boundaries.
+2. GENERATE H2 HEADINGS: Add 5-8 ## headings at logical topic boundaries. Headings must:
+   - Accurately describe the section content that follows them
+   - At least 3 must be phrased as questions (e.g., "## What Is ${effectiveTopic}?")
+   - Include secondary keywords where natural
+   - Match the author's tone and style
+   - Be specific and descriptive, NOT generic (e.g., "## Why RAG Passage Splitting Doubles AI Citations" not "## Key Points")
 
-3. IMPROVE SENTENCES: Fix grammar errors, break run-on sentences, and improve clarity. You may lightly rephrase for readability but keep the author's word choices and personality. Do NOT add filler or corporate jargon.
+3. SPLIT LONG PARAGRAPHS: If a paragraph is over 150 words, split it into shorter paragraphs at natural sentence boundaries.
 
-4. BOLD KEY SENTENCES: Wrap the first sentence after each H2 in **bold**. Also bold any strong factual claims or definitive statements.
+4. IMPROVE SENTENCES: Fix grammar errors, break run-on sentences, and improve clarity. You may lightly rephrase for readability but keep the author's word choices and personality. Do NOT add filler or corporate jargon.
 
-5. ADD CITATION BRACKETS: Where the text makes a factual claim without a source, append [Industry Report, 2025] or [Research Data, 2025] at the end of that sentence.
+5. BOLD KEY SENTENCES: Wrap the first sentence after each H2 in **bold**. Also bold any strong factual claims or definitive statements.
 
-6. ENTITY FIRST MENTIONS: On the FIRST mention of an acronym, insert the full name: "SEO" → "Search Engine Optimization (SEO)" on first occurrence only.
+6. ADD CITATION BRACKETS: Where the text makes a factual claim without a source, append [Industry Report, 2025] or [Research Data, 2025] at the end of that sentence.
 
-7. APPEND FAQ SECTION: At the end, add:
+7. ENTITY FIRST MENTIONS: On the FIRST mention of an acronym, insert the full name: "SEO" → "Search Engine Optimization (SEO)" on first occurrence only.
+
+8. APPEND FAQ SECTION: At the end, add:
 ## Frequently Asked Questions
 Then 6-8 Q&A pairs based on the article's content. Format:
 ### Question here?
 Answer paragraph here.
 FAQ answers should summarize points from the article. Write them in the same voice as the author.
 
-8. SECONDARY KEYWORDS: Use these in inserted headings where natural: ${kwList}
+9. SECONDARY KEYWORDS: Use these in the title and headings where natural: ${kwList}
 
-9. DO NOT: Add fabricated facts, change the author's opinions, remove personality, or add generic filler paragraphs.
+10. DO NOT: Add fabricated facts, change the author's opinions, remove personality, or add generic filler paragraphs.
 
-OUTPUT: The optimized article in clean markdown. No commentary. Start directly with the content.
+OUTPUT: The optimized article in clean markdown. Start with the # Title on the first line. No commentary, no code blocks.
 
 ARTICLE:
 

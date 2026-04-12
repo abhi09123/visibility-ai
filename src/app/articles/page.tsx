@@ -119,29 +119,26 @@ export default function ArticlesPage() {
     setRefreshingCovers(true);
     setRefreshProgress({ done: 0, total: toRefresh.length });
 
-    const { generateCoverImage } = await import('@/modules/templates/shared/coverImage');
-
     for (let i = 0; i < toRefresh.length; i++) {
       const article = toRefresh[i];
       try {
-        const cover = await generateCoverImage({
-          title: article.title,
-          category: article.category || 'Blog',
-          brandName: article.brand_name || 'AI Gustoov',
-          brandColor: '#FF6600',
-          slug: article.slug,
-          workspaceId,
+        // Call server-side API to fetch Unsplash image (env vars only available server-side)
+        const res = await fetch('/api/cover-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: article.title, category: article.category || 'Blog' }),
         });
 
-        // Only update if we got a real URL (not data: or svg)
-        if (cover.url && !cover.url.startsWith('data:')) {
+        const data = await res.json();
+
+        if (data.url) {
           await supabase
             .from('articles')
-            .update({ cover_image: cover.url, cover_image_alt: cover.alt })
+            .update({ cover_image: data.url, cover_image_alt: data.alt || article.title })
             .eq('slug', article.slug);
 
           setArticles(prev => prev.map(a =>
-            a.slug === article.slug ? { ...a, cover_image: cover.url, cover_image_alt: cover.alt } : a
+            a.slug === article.slug ? { ...a, cover_image: data.url, cover_image_alt: data.alt || article.title } : a
           ));
         }
       } catch {
