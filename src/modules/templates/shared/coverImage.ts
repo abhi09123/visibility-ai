@@ -51,7 +51,7 @@ export function generateSVG({
 </svg>`;
 }
 
-/** Generate cover image — uploads to Supabase Storage, returns hosted URL */
+/** Generate cover image — tries Unsplash photo first, falls back to branded SVG */
 export async function generateCoverImage({
   title,
   category,
@@ -62,10 +62,18 @@ export async function generateCoverImage({
   width = 1200,
   height = 630,
 }: CoverImageOptions): Promise<{ url: string; alt: string }> {
-  const alt = `${category} guide: ${title} — published by ${brandName}. Featured article cover image with branded ${category.toLowerCase()} content design.`;
+  const alt = `${category} guide: ${title} — published by ${brandName}. Featured article cover image.`;
+
+  // Step 1: Try Unsplash for a real photo
+  const unsplashUrl = await fetchUnsplashImage(title, category);
+  if (unsplashUrl) {
+    return { url: unsplashUrl, alt };
+  }
+
+  // Step 2: Fall back to branded SVG
   const svg = generateSVG({ title, category, brandName, brandColor, width, height });
 
-  // Try to upload to Supabase Storage
+  // Try to upload SVG to Supabase Storage
   if (slug && workspaceId) {
     try {
       const { supabase } = await import('@/lib/supabase/client');
@@ -77,7 +85,7 @@ export async function generateCoverImage({
         .upload(fileName, blob, {
           contentType: 'image/svg+xml',
           upsert: true,
-          cacheControl: '31536000', // 1 year cache
+          cacheControl: '31536000',
         });
 
       if (!error) {
@@ -92,11 +100,55 @@ export async function generateCoverImage({
     }
   }
 
-  // Fallback: data URL (works everywhere, just not indexable)
   return {
     url: `data:image/svg+xml,${encodeURIComponent(svg)}`,
     alt,
   };
+}
+
+/**
+ * Fetch a relevant photo from Unsplash based on article topic.
+ * Returns the photo URL sized to 1200x630 (OG image dimensions) or null if unavailable.
+ * Requires UNSPLASH_ACCESS_KEY env var.
+ * Uses Unsplash API guidelines: hotlinks to ixid URLs (no download required for embedding).
+ */
+async function fetchUnsplashImage(title: string, category: string): Promise<string | null> {
+  const accessKey = process.env.UNSPLASH_ACCESS_KEY;
+  if (!accessKey) return null;
+
+  // Build search query — use category + key words from title
+  const titleWords = title
+    .replace(/[^a-zA-Z\s]/g, '')
+    .split(/\s+/)
+    .filter(w => w.length > 3)
+    .slice(0, 4)
+    .join(' ');
+  const query = `${category} ${titleWords}`.trim().slice(0, 100);
+
+  try {
+    const res = await fetch(
+      `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=1&orientation=landscape&content_filter=high`,
+      {
+        headers: {
+          'Authorization': `Client-ID ${accessKey}`,
+          'Accept-Version': 'v1',
+        },
+        signal: AbortSignal.timeout(8000),
+      }
+    );
+
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const photo = data.results?.[0];
+    if (!photo?.urls?.raw) return null;
+
+    // Return sized URL — 1200x630 crop for OG image dimensions
+    // Unsplash allows dynamic resizing via URL params
+    return `${photo.urls.raw}&w=1200&h=630&fit=crop&crop=entropy&auto=format&q=80`;
+  } catch {
+    return null;
+  }
 }
 
 /** Sync version for places that can't await — returns data URL immediately */
