@@ -26,6 +26,9 @@ export const metadata: Metadata = {
   },
   description: 'AI Gustoov generates, optimizes, and publishes blog content that ranks in Google, ChatGPT, Perplexity, and Gemini. The Content OS for SEO agencies.',
   metadataBase: new URL('https://gustoov.com'),
+  verification: {
+    google: '1zYQETcVq3eiyn0wbgm7jjUblsHgdXRPukycmsoz6X8',
+  },
 };
 
 export default function RootLayout({
