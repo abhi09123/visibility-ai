@@ -32,10 +32,13 @@ export async function POST(req: Request) {
 
       const res = await fetch(url, {
         headers: {
-          'User-Agent': 'AI-Gustoov-GEO-Checker/1.0 (+https://gustoov.com/geo-checker)',
-          'Accept': 'text/html,application/xhtml+xml',
+          'User-Agent': 'Mozilla/5.0 (compatible; AI-Gustoov-GEO-Checker/1.0; +https://gustoov.com/geo-checker)',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+          'Accept-Encoding': 'identity',
         },
         signal: AbortSignal.timeout(15000),
+        redirect: 'follow',
       });
 
       if (!res.ok) {
@@ -45,44 +48,90 @@ export async function POST(req: Request) {
       const html = await res.text();
 
       // Extract title
-      const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-      title = titleMatch ? titleMatch[1].trim() : '';
+      const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      title = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
 
       // Extract meta description
       const descMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i)
         || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*name=["']description["']/i);
       metaDescription = descMatch ? descMatch[1].trim() : '';
 
-      // Extract readable content — prefer <article> or <main>, fall back to <body>
-      let contentHtml = html;
-      const articleMatch = html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
-      const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
-      if (articleMatch) contentHtml = articleMatch[1];
-      else if (mainMatch) contentHtml = mainMatch[1];
+      // Extract readable content — try multiple selectors in priority order
+      let contentHtml = '';
+
+      // Priority 1: <article>
+      const articleMatches = html.match(/<article[^>]*>([\s\S]*?)<\/article>/gi);
+      if (articleMatches) {
+        // Use the longest <article> block (some pages have multiple)
+        contentHtml = articleMatches.sort((a, b) => b.length - a.length)[0]
+          .replace(/^<article[^>]*>/i, '').replace(/<\/article>$/i, '');
+      }
+
+      // Priority 2: <main>
+      if (!contentHtml || contentHtml.length < 200) {
+        const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+        if (mainMatch && mainMatch[1].length > (contentHtml?.length || 0)) {
+          contentHtml = mainMatch[1];
+        }
+      }
+
+      // Priority 3: role="main" or id="content" or class containing "content"/"post"/"entry"
+      if (!contentHtml || contentHtml.length < 200) {
+        const roleMain = html.match(/<div[^>]*role=["']main["'][^>]*>([\s\S]*?)<\/div>/i);
+        const idContent = html.match(/<div[^>]*id=["'](?:content|post-content|article-content|entry-content|main-content)["'][^>]*>([\s\S]*?)<\/div>/i);
+        const classContent = html.match(/<div[^>]*class=["'][^"']*(?:post-content|article-body|entry-content|blog-content|prose)[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
+        const best = [roleMain, idContent, classContent]
+          .filter(Boolean)
+          .sort((a, b) => (b![1]?.length || 0) - (a![1]?.length || 0))[0];
+        if (best && best[1].length > (contentHtml?.length || 0)) {
+          contentHtml = best[1];
+        }
+      }
+
+      // Priority 4: full <body>
+      if (!contentHtml || contentHtml.length < 200) {
+        const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+        if (bodyMatch) contentHtml = bodyMatch[1];
+        else contentHtml = html; // last resort: entire HTML
+      }
 
       // Strip non-content elements
       contentHtml = contentHtml
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '')
+        .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
+        .replace(/<svg[\s\S]*?<\/svg>/gi, '')
         .replace(/<nav[\s\S]*?<\/nav>/gi, '')
         .replace(/<footer[\s\S]*?<\/footer>/gi, '')
         .replace(/<header[\s\S]*?<\/header>/gi, '')
         .replace(/<aside[\s\S]*?<\/aside>/gi, '')
         .replace(/<form[\s\S]*?<\/form>/gi, '')
+        .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
+        .replace(/<button[\s\S]*?<\/button>/gi, '')
+        .replace(/<input[^>]*>/gi, '')
         .replace(/<!--[\s\S]*?-->/g, '');
 
-      // Convert headings to markdown-style for audit
+      // Convert block elements to markdown-style for audit
       contentHtml = contentHtml
         .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n# $1\n')
         .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n## $1\n')
         .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n### $1\n')
         .replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, '\n#### $1\n')
+        .replace(/<h5[^>]*>([\s\S]*?)<\/h5>/gi, '\n##### $1\n')
+        .replace(/<h6[^>]*>([\s\S]*?)<\/h6>/gi, '\n###### $1\n')
         .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '- $1\n')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>/gi, '\n\n')
+        .replace(/<\/div>/gi, '\n')
         .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, '> $1\n')
         .replace(/<strong[^>]*>([\s\S]*?)<\/strong>/gi, '**$1**')
         .replace(/<b[^>]*>([\s\S]*?)<\/b>/gi, '**$1**')
         .replace(/<em[^>]*>([\s\S]*?)<\/em>/gi, '*$1*')
-        .replace(/<a[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)');
+        .replace(/<i[^>]*>([\s\S]*?)<\/i>/gi, '*$1*')
+        .replace(/<a[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
+        .replace(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/gi, '')
+        .replace(/<img[^>]*alt=["']([^"']+)["'][^>]*>/gi, '[$1]')
+        .replace(/<img[^>]*>/gi, '');
 
       // Strip remaining HTML tags
       text = contentHtml.replace(/<[^>]+>/g, ' ');
@@ -91,7 +140,9 @@ export async function POST(req: Request) {
       text = text
         .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
         .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
-        .replace(/&#x27;/g, "'").replace(/&#x2F;/g, '/');
+        .replace(/&#x27;/g, "'").replace(/&#x2F;/g, '/')
+        .replace(/&#(\d+);/g, (_m: string, code: string) => String.fromCharCode(parseInt(code)))
+        .replace(/&#x([0-9a-f]+);/gi, (_m: string, code: string) => String.fromCharCode(parseInt(code, 16)));
 
       // Clean whitespace
       text = text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
@@ -99,8 +150,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Provide either a URL or content to check' }, { status: 400 });
     }
 
-    if (text.length < 100) {
-      return NextResponse.json({ error: 'Could not extract enough content from the page. Try pasting the content directly.' }, { status: 400 });
+    // Check minimum content — 50 words is enough for a basic audit
+    const extractedWordCount = text.split(/\s+/).filter(Boolean).length;
+    if (extractedWordCount < 50) {
+      return NextResponse.json({
+        error: `Only extracted ${extractedWordCount} words from the page. The site may render content via JavaScript. Try pasting the content directly.`,
+      }, { status: 400 });
     }
 
     // Derive topic from title or first heading
