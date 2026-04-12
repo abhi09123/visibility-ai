@@ -26,6 +26,83 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 type ViewMode = 'edit' | 'preview' | 'audit';
+type CopyFormat = 'markdown' | 'html' | null;
+
+/** Convert custom :::component markers to portable markdown equivalents */
+function toCleanMarkdown(content: string): string {
+  let result = content;
+
+  // Strip frontmatter
+  result = result.replace(/^---[\s\S]*?---\s*/, '');
+
+  // :::tldr\ncontent\n::: → blockquote with bold TL;DR label
+  result = result.replace(/:::tldr\n([\s\S]*?)\n:::/gi, (_m, c) =>
+    `> **⚡ TL;DR:** ${c.trim()}`
+  );
+
+  // :::callout-type Label\ncontent\n::: → blockquote with label
+  result = result.replace(/:::callout-\w+\s+([^\n]+)\n([\s\S]*?)\n:::/gi, (_m, label, c) =>
+    `> **${label.trim()}:** ${c.trim()}`
+  );
+
+  // :::pullquote\ncontent\n::: → blockquote italic
+  result = result.replace(/:::pullquote\n([\s\S]*?)\n:::/gi, (_m, c) =>
+    `> *"${c.trim()}"*`
+  );
+
+  // :::cta::: → remove entirely (not portable)
+  result = result.replace(/:::cta:::/gi, '');
+
+  // Clean up excessive blank lines
+  result = result.replace(/\n{4,}/g, '\n\n\n');
+
+  return result.trim();
+}
+
+/** Convert optimized content to standalone HTML */
+function toCleanHTML(content: string): string {
+  const clean = toCleanMarkdown(content);
+
+  // Simple markdown → HTML conversion for the most common patterns
+  let html = clean
+    // Headings
+    .replace(/^######\s+(.+)$/gm, '<h6>$1</h6>')
+    .replace(/^#####\s+(.+)$/gm, '<h5>$1</h5>')
+    .replace(/^####\s+(.+)$/gm, '<h4>$1</h4>')
+    .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
+    .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
+    .replace(/^#\s+(.+)$/gm, '<h1>$1</h1>')
+    // Bold + italic
+    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    // Links
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+    // Blockquotes
+    .replace(/^>\s+(.+)$/gm, '<blockquote>$1</blockquote>')
+    // Horizontal rules
+    .replace(/^---$/gm, '<hr>')
+    // Tables (basic)
+    .replace(/^\|(.+)\|$/gm, (line) => {
+      const cells = line.split('|').filter(c => c.trim()).map(c => c.trim());
+      if (cells.every(c => /^[-:]+$/.test(c))) return ''; // separator row
+      return '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>';
+    });
+
+  // Wrap loose text lines in <p> tags
+  html = html.split('\n\n').map(block => {
+    const trimmed = block.trim();
+    if (!trimmed) return '';
+    if (/^<(h[1-6]|blockquote|hr|tr|ul|ol|li|table|div|p)/.test(trimmed)) return trimmed;
+    if (/^\s*[-*]\s/.test(trimmed)) {
+      const items = trimmed.split('\n').map(l => `<li>${l.replace(/^\s*[-*]\s+/, '')}</li>`).join('\n');
+      return `<ul>\n${items}\n</ul>`;
+    }
+    return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
+  }).join('\n\n');
+
+  return html.trim();
+}
 
 export default function OptimizePage() {
   const { workspaceId, workspace } = useWorkspace();
@@ -41,7 +118,7 @@ export default function OptimizePage() {
   const [optimizedContent, setOptimizedContent] = useState('');
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<CopyFormat>(null);
   const [published, setPublished] = useState(false);
   const [publishedSlug, setPublishedSlug] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('preview');
@@ -100,10 +177,13 @@ export default function OptimizePage() {
     setIsOptimizing(false);
   }, [rawContent, topic, secondaryKeywords, ctaText, ctaLink, workspaceId, workspace]);
 
-  const handleCopy = useCallback(async () => {
-    await navigator.clipboard.writeText(optimizedContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = useCallback(async (format: CopyFormat) => {
+    const text = format === 'html'
+      ? toCleanHTML(optimizedContent)
+      : toCleanMarkdown(optimizedContent);
+    await navigator.clipboard.writeText(text);
+    setCopied(format);
+    setTimeout(() => setCopied(null), 2000);
   }, [optimizedContent]);
 
   const handlePublish = useCallback(async () => {
@@ -315,11 +395,19 @@ export default function OptimizePage() {
 
               <div className="flex gap-2">
                 <button
-                  onClick={handleCopy}
-                  className="flex items-center gap-2 bg-card border border-border/40 px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest italic hover:bg-secondary transition-all"
+                  onClick={() => handleCopy('markdown')}
+                  className="flex items-center gap-2 bg-card border border-border/40 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest italic hover:bg-secondary transition-all"
                 >
-                  {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? 'Copied' : 'Copy'}
+                  {copied === 'markdown' ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied === 'markdown' ? 'Copied' : 'Markdown'}
+                </button>
+
+                <button
+                  onClick={() => handleCopy('html')}
+                  className="flex items-center gap-2 bg-card border border-border/40 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest italic hover:bg-secondary transition-all"
+                >
+                  {copied === 'html' ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied === 'html' ? 'Copied' : 'HTML'}
                 </button>
 
                 {hasDomain && !published && (

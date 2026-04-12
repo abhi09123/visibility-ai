@@ -8,7 +8,7 @@ import { DashboardShell } from '@/components/DashboardShell';
 import { Loader2, Rocket } from 'lucide-react';
 
 // Routes accessible without login
-const PUBLIC_ROUTES = ['/', '/auth', '/pub/', '/landing', '/b/'];
+const PUBLIC_ROUTES = ['/', '/auth', '/pub/', '/landing', '/b/', '/geo-checker'];
 
 function isPublicPath(pathname: string): boolean {
   // On custom domains (non-app domains), all paths are public blog content
@@ -22,7 +22,7 @@ function isPublicPath(pathname: string): boolean {
 }
 
 // Routes that never get the DashboardShell
-const NO_SHELL_ROUTES = ['/auth', '/pub/', '/landing', '/b/'];
+const NO_SHELL_ROUTES = ['/auth', '/pub/', '/landing', '/b/', '/geo-checker'];
 
 function noShellPath(pathname: string): boolean {
   // On custom domains, never show the dashboard shell
