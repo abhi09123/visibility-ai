@@ -30,119 +30,132 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Invalid URL. Must start with http:// or https://' }, { status: 400 });
       }
 
-      const res = await fetch(url, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; AI-Gustoov-GEO-Checker/1.0; +https://gustoov.com/geo-checker)',
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': 'en-US,en;q=0.9',
-          'Accept-Encoding': 'identity',
-        },
-        signal: AbortSignal.timeout(15000),
-        redirect: 'follow',
-      });
+      // Strategy 1: Use Jina Reader API (handles JS-rendered pages, returns clean markdown)
+      let jinaSuccess = false;
+      try {
+        const jinaRes = await fetch(`https://r.jina.ai/${url}`, {
+          headers: {
+            'Accept': 'text/markdown',
+            'X-No-Cache': 'true',
+          },
+          signal: AbortSignal.timeout(20000),
+        });
 
-      if (!res.ok) {
-        return NextResponse.json({ error: `Failed to fetch URL: HTTP ${res.status}` }, { status: 400 });
-      }
-
-      const html = await res.text();
-
-      // Extract title
-      const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-      title = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
-
-      // Extract meta description
-      const descMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i)
-        || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*name=["']description["']/i);
-      metaDescription = descMatch ? descMatch[1].trim() : '';
-
-      // Extract readable content — try multiple selectors in priority order
-      let contentHtml = '';
-
-      // Priority 1: <article>
-      const articleMatches = html.match(/<article[^>]*>([\s\S]*?)<\/article>/gi);
-      if (articleMatches) {
-        // Use the longest <article> block (some pages have multiple)
-        contentHtml = articleMatches.sort((a, b) => b.length - a.length)[0]
-          .replace(/^<article[^>]*>/i, '').replace(/<\/article>$/i, '');
-      }
-
-      // Priority 2: <main>
-      if (!contentHtml || contentHtml.length < 200) {
-        const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
-        if (mainMatch && mainMatch[1].length > (contentHtml?.length || 0)) {
-          contentHtml = mainMatch[1];
+        if (jinaRes.ok) {
+          const markdown = await jinaRes.text();
+          if (markdown && markdown.split(/\s+/).filter(Boolean).length > 50) {
+            text = markdown;
+            // Extract title from first H1
+            const h1 = markdown.match(/^#\s+(.+)$/m);
+            title = h1 ? h1[1].trim() : '';
+            jinaSuccess = true;
+          }
         }
+      } catch {
+        // Jina failed — fall through to direct fetch
       }
 
-      // Priority 3: role="main" or id="content" or class containing "content"/"post"/"entry"
-      if (!contentHtml || contentHtml.length < 200) {
-        const roleMain = html.match(/<div[^>]*role=["']main["'][^>]*>([\s\S]*?)<\/div>/i);
-        const idContent = html.match(/<div[^>]*id=["'](?:content|post-content|article-content|entry-content|main-content)["'][^>]*>([\s\S]*?)<\/div>/i);
-        const classContent = html.match(/<div[^>]*class=["'][^"']*(?:post-content|article-body|entry-content|blog-content|prose)[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
-        const best = [roleMain, idContent, classContent]
-          .filter(Boolean)
-          .sort((a, b) => (b![1]?.length || 0) - (a![1]?.length || 0))[0];
-        if (best && best[1].length > (contentHtml?.length || 0)) {
-          contentHtml = best[1];
+      // Strategy 2: Direct HTML fetch (fallback for when Jina is down or blocked)
+      if (!jinaSuccess) {
+        const res = await fetch(url, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.9',
+            'Accept-Encoding': 'identity',
+          },
+          signal: AbortSignal.timeout(15000),
+          redirect: 'follow',
+        });
+
+        if (!res.ok) {
+          return NextResponse.json({ error: `Failed to fetch URL: HTTP ${res.status}` }, { status: 400 });
         }
+
+        const html = await res.text();
+
+        // Extract title
+        const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+        title = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
+
+        // Extract meta description
+        const descMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i)
+          || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*name=["']description["']/i);
+        metaDescription = descMatch ? descMatch[1].trim() : '';
+
+        // Extract readable content — try multiple selectors in priority order
+        let contentHtml = '';
+
+        const articleMatches = html.match(/<article[^>]*>([\s\S]*?)<\/article>/gi);
+        if (articleMatches) {
+          contentHtml = articleMatches.sort((a, b) => b.length - a.length)[0]
+            .replace(/^<article[^>]*>/i, '').replace(/<\/article>$/i, '');
+        }
+
+        if (!contentHtml || contentHtml.length < 200) {
+          const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+          if (mainMatch && mainMatch[1].length > (contentHtml?.length || 0)) contentHtml = mainMatch[1];
+        }
+
+        if (!contentHtml || contentHtml.length < 200) {
+          const roleMain = html.match(/<div[^>]*role=["']main["'][^>]*>([\s\S]*?)<\/div>/i);
+          const idContent = html.match(/<div[^>]*id=["'](?:content|post-content|article-content|entry-content|main-content)["'][^>]*>([\s\S]*?)<\/div>/i);
+          const classContent = html.match(/<div[^>]*class=["'][^"']*(?:post-content|article-body|entry-content|blog-content|prose)[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
+          const best = [roleMain, idContent, classContent]
+            .filter(Boolean)
+            .sort((a, b) => (b![1]?.length || 0) - (a![1]?.length || 0))[0];
+          if (best && best[1].length > (contentHtml?.length || 0)) contentHtml = best[1];
+        }
+
+        if (!contentHtml || contentHtml.length < 200) {
+          const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+          if (bodyMatch) contentHtml = bodyMatch[1];
+          else contentHtml = html;
+        }
+
+        // Strip non-content elements
+        contentHtml = contentHtml
+          .replace(/<script[\s\S]*?<\/script>/gi, '')
+          .replace(/<style[\s\S]*?<\/style>/gi, '')
+          .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
+          .replace(/<svg[\s\S]*?<\/svg>/gi, '')
+          .replace(/<nav[\s\S]*?<\/nav>/gi, '')
+          .replace(/<footer[\s\S]*?<\/footer>/gi, '')
+          .replace(/<header[\s\S]*?<\/header>/gi, '')
+          .replace(/<aside[\s\S]*?<\/aside>/gi, '')
+          .replace(/<form[\s\S]*?<\/form>/gi, '')
+          .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
+          .replace(/<button[\s\S]*?<\/button>/gi, '')
+          .replace(/<input[^>]*>/gi, '')
+          .replace(/<!--[\s\S]*?-->/g, '');
+
+        // Convert to markdown-style
+        contentHtml = contentHtml
+          .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n# $1\n')
+          .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n## $1\n')
+          .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n### $1\n')
+          .replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, '\n#### $1\n')
+          .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '- $1\n')
+          .replace(/<br\s*\/?>/gi, '\n')
+          .replace(/<\/p>/gi, '\n\n')
+          .replace(/<\/div>/gi, '\n')
+          .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, '> $1\n')
+          .replace(/<strong[^>]*>([\s\S]*?)<\/strong>/gi, '**$1**')
+          .replace(/<b[^>]*>([\s\S]*?)<\/b>/gi, '**$1**')
+          .replace(/<em[^>]*>([\s\S]*?)<\/em>/gi, '*$1*')
+          .replace(/<a[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
+          .replace(/<img[^>]*alt=["']([^"']+)["'][^>]*>/gi, '[$1]')
+          .replace(/<img[^>]*>/gi, '');
+
+        text = contentHtml.replace(/<[^>]+>/g, ' ');
+
+        text = text
+          .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+          .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
+          .replace(/&#x27;/g, "'").replace(/&#x2F;/g, '/')
+          .replace(/&#(\d+);/g, (_m: string, code: string) => String.fromCharCode(parseInt(code)))
+          .replace(/&#x([0-9a-f]+);/gi, (_m: string, code: string) => String.fromCharCode(parseInt(code, 16)));
       }
-
-      // Priority 4: full <body>
-      if (!contentHtml || contentHtml.length < 200) {
-        const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-        if (bodyMatch) contentHtml = bodyMatch[1];
-        else contentHtml = html; // last resort: entire HTML
-      }
-
-      // Strip non-content elements
-      contentHtml = contentHtml
-        .replace(/<script[\s\S]*?<\/script>/gi, '')
-        .replace(/<style[\s\S]*?<\/style>/gi, '')
-        .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
-        .replace(/<svg[\s\S]*?<\/svg>/gi, '')
-        .replace(/<nav[\s\S]*?<\/nav>/gi, '')
-        .replace(/<footer[\s\S]*?<\/footer>/gi, '')
-        .replace(/<header[\s\S]*?<\/header>/gi, '')
-        .replace(/<aside[\s\S]*?<\/aside>/gi, '')
-        .replace(/<form[\s\S]*?<\/form>/gi, '')
-        .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
-        .replace(/<button[\s\S]*?<\/button>/gi, '')
-        .replace(/<input[^>]*>/gi, '')
-        .replace(/<!--[\s\S]*?-->/g, '');
-
-      // Convert block elements to markdown-style for audit
-      contentHtml = contentHtml
-        .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n# $1\n')
-        .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n## $1\n')
-        .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n### $1\n')
-        .replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, '\n#### $1\n')
-        .replace(/<h5[^>]*>([\s\S]*?)<\/h5>/gi, '\n##### $1\n')
-        .replace(/<h6[^>]*>([\s\S]*?)<\/h6>/gi, '\n###### $1\n')
-        .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '- $1\n')
-        .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<\/p>/gi, '\n\n')
-        .replace(/<\/div>/gi, '\n')
-        .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, '> $1\n')
-        .replace(/<strong[^>]*>([\s\S]*?)<\/strong>/gi, '**$1**')
-        .replace(/<b[^>]*>([\s\S]*?)<\/b>/gi, '**$1**')
-        .replace(/<em[^>]*>([\s\S]*?)<\/em>/gi, '*$1*')
-        .replace(/<i[^>]*>([\s\S]*?)<\/i>/gi, '*$1*')
-        .replace(/<a[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
-        .replace(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/gi, '')
-        .replace(/<img[^>]*alt=["']([^"']+)["'][^>]*>/gi, '[$1]')
-        .replace(/<img[^>]*>/gi, '');
-
-      // Strip remaining HTML tags
-      text = contentHtml.replace(/<[^>]+>/g, ' ');
-
-      // Decode HTML entities
-      text = text
-        .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-        .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
-        .replace(/&#x27;/g, "'").replace(/&#x2F;/g, '/')
-        .replace(/&#(\d+);/g, (_m: string, code: string) => String.fromCharCode(parseInt(code)))
-        .replace(/&#x([0-9a-f]+);/gi, (_m: string, code: string) => String.fromCharCode(parseInt(code, 16)));
 
       // Clean whitespace
       text = text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();

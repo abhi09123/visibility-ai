@@ -17,6 +17,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider } from "@/lib/auth/context";
 import { WorkspaceProvider } from "@/lib/workspace/context";
 import { AuthGuard } from "@/components/AuthGuard";
+import { GustoovAnalytics } from "@/components/GustoovAnalytics";
 
 export const metadata: Metadata = {
   title: {
@@ -39,6 +40,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full">
+        <GustoovAnalytics />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <AuthProvider>
             <AuthGuard>
