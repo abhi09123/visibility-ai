@@ -24,7 +24,7 @@ export default function LandingPage() {
   }, []);
 
   const features = [
-    { icon: Zap, title: 'AI Article Generation', desc: 'Claude Sonnet 4.5 generates 1,000–4,000 word articles with FAQs, callouts, TL;DR, and comparison tables in one shot.', badge: '16K token output' },
+    { icon: Zap, title: 'AI Article Generation', desc: 'Advanced AI generates 1,000–4,000 word articles with FAQs, callouts, TL;DR, and comparison tables in one shot.', badge: '16K token output' },
     { icon: Brain, title: 'GEO Optimization Engine', desc: 'Every article is post-processed for AI retrieval — passage splitting, citation formatting, entity extraction, and question headings.', badge: 'Perplexity + ChatGPT ready' },
     { icon: Code, title: '7 JSON-LD Schemas', desc: 'Organization, WebSite, WebPage, Article, FAQPage, BreadcrumbList, and Speakable schemas injected on every article — guaranteed.', badge: 'E-E-A-T signals' },
     { icon: Calendar, title: 'Auto Publisher', desc: 'Queue topics, set a schedule, and let AI Gustoov publish fully optimized articles automatically via hourly cron jobs.', badge: 'Set and forget' },
@@ -45,7 +45,6 @@ export default function LandingPage() {
     { q: 'What is AI Gustoov?', a: 'AI Gustoov is a Content Operating System for SEO agencies. It generates AI-powered blog articles optimized for both traditional search engines (Google, Bing) and AI search engines (ChatGPT, Perplexity, Claude, Gemini), then publishes them to hosted blogs on custom domains.' },
     { q: 'What is GEO (Generative Engine Optimization)?', a: 'GEO is the practice of structuring content to rank in AI-generated answers. AI Gustoov implements GEO signals including passage independence, citation-ready formatting, entity disambiguation, FAQPage schema, and Speakable schema for voice assistants.' },
     { q: 'How is AI Gustoov different from Jasper or Surfer SEO?', a: 'Jasper generates text. Surfer analyzes SERPs. AI Gustoov does both plus: injects 7 JSON-LD schemas, builds internal links, extracts entities, enforces GEO passage structure, hosts the blog on a custom domain, and auto-publishes on a schedule.' },
-    { q: 'Which AI model does AI Gustoov use?', a: 'AI Gustoov uses Claude Sonnet 4.5 via OpenRouter, with 16,384 token output capacity. This enables full-length 4,000+ word articles with all required components in a single generation.' },
     { q: 'Can I use my own domain for client blogs?', a: 'Yes. Each workspace supports a custom domain. Clients add a CNAME record pointing to AI Gustoov\'s infrastructure, and the middleware automatically routes traffic to the correct workspace blog.' },
     { q: 'Does AI Gustoov support multiple clients?', a: 'Yes. The multi-workspace system lets agencies manage unlimited client blogs from one dashboard. Each workspace has its own brand, color, domain, template, author, and content pipeline.' },
   ];
@@ -74,7 +73,7 @@ export default function LandingPage() {
           </Link>
           
           <div className="hidden lg:flex items-center gap-10">
-            {['Features', 'How It Works', 'Audit', 'Pricing', 'FAQ'].map(link => (
+            {['Features', 'How It Works', 'Audit', 'FAQ'].map(link => (
                 <a key={link} href={`#${link.toLowerCase().replace(/ /g, '-')}`} className="text-[10px] font-black uppercase tracking-widest text-zinc-400 hover:text-white transition-colors italic">
                     {link}
                 </a>
@@ -332,7 +331,7 @@ export default function LandingPage() {
                        <p className="text-xl text-zinc-400 leading-relaxed font-medium mb-12">Every topic processed by AI Gustoov undergoes a multi-agent transformation to ensure perfect technical fidelity.</p>
                        <ul className="space-y-6">
                            {[
-                               { t: '16K Token Payload', d: 'Claude 4.5 ensures zero-hallucination depth.' },
+                               { t: '16K Token Payload', d: 'Advanced AI ensures zero-hallucination depth.' },
                                { t: 'Entity Extraction', d: 'Injected directly into frontmatter for schema mapping.' },
                                { t: 'Schedule Sync', d: 'Hourly cron jobs keep your client blogs fresh.' },
                            ].map(i => (
@@ -358,7 +357,7 @@ export default function LandingPage() {
                             <div className="pl-6 border-l border-white/10 ml-2 space-y-8">
                                 <div className="flex items-center gap-4 text-zinc-300">
                                     <Sparkles className="w-4 h-4 text-amber-500" />
-                                    <span>Neural Core (Claude 4.5 Synthesis)</span>
+                                    <span>Neural Core (AI Synthesis)</span>
                                 </div>
                                 <div className="p-8 bg-zinc-900 border border-white/10 rounded-[2rem] space-y-4 shadow-2xl">
                                     <div className="flex items-center gap-2 text-orange-400">
@@ -458,72 +457,7 @@ export default function LandingPage() {
           </div>
       </section>
 
-      {/* Pricing */}
-      <section id="pricing" className="py-32 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-24">
-            <h2 className="text-5xl md:text-7xl font-black tracking-tighter uppercase italic py-4">Simple Agency Pricing</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                name: 'Starter', price: '$49', period: '/mo',
-                features: ['1 workspace', '50 articles/month', 'All SEO + GEO features', '1 custom domain', 'Email support'],
-                cta: 'Get Started', highlight: false,
-              },
-              {
-                name: 'Agency', price: '$149', period: '/mo',
-                features: ['10 workspaces', '500 articles/month', 'Auto Publisher', '10 custom domains', 'Priority SEO support', 'White-label blogs'],
-                cta: 'Start Pro Trial', highlight: true,
-              },
-              {
-                name: 'Enterprise', price: 'Custom', period: '',
-                features: ['Unlimited workspaces', 'Unlimited articles', 'Dedicated API cluster', 'Custom AI model', 'Full Agency SLA'],
-                cta: 'Book Demo', highlight: false,
-              },
-            ].map((p, idx) => (
-              <motion.div 
-                key={p.name} 
-                {...fadeUp}
-                transition={{ delay: idx * 0.1 }}
-                className={cn(
-                    "relative p-12 rounded-[3.5rem] border backdrop-blur-sm transition-all",
-                    p.highlight 
-                        ? "bg-orange-500/5 border-orange-500/30 shadow-2xl shadow-orange-500/10 scale-105 z-10" 
-                        : "bg-zinc-900/40 border-white/5"
-                )}
-              >
-                {p.highlight && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-orange-500 text-white text-[10px] font-black uppercase tracking-widest px-6 py-1.5 rounded-full italic shadow-xl shadow-orange-500/40">
-                    Most Popular
-                  </div>
-                )}
-                <h3 className="text-xl font-black text-white italic uppercase tracking-widest mb-2">{p.name}</h3>
-                <div className="flex items-end gap-1 mb-10">
-                  <span className="text-5xl font-black text-white tracking-tighter italic">{p.price}</span>
-                  <span className="text-zinc-500 mb-1 font-black italic uppercase text-xs">{p.period}</span>
-                </div>
-                <ul className="space-y-4 mb-12">
-                  {p.features.map(f => (
-                    <li key={f} className="flex items-center gap-3 text-sm text-zinc-400 font-medium italic">
-                      <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/auth" className={cn(
-                    "block text-center py-5 rounded-3xl text-[10px] font-black uppercase tracking-widest transition-all italic",
-                    p.highlight 
-                        ? "bg-orange-500 hover:bg-orange-400 text-white shadow-xl shadow-orange-500/20" 
-                        : "bg-white/5 hover:bg-white/10 text-white border border-white/10"
-                )}>
-                  {p.cta}
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* FAQ */}
       <section id="faq" className="py-32 px-6">
@@ -599,7 +533,7 @@ export default function LandingPage() {
                 <h4 className="text-[10px] font-black uppercase tracking-widest text-white mb-8 italic">Product</h4>
                 <div className="flex flex-col gap-4 text-sm font-bold text-zinc-500 italic uppercase tracking-tighter">
                    <a href="#features" className="hover:text-orange-500 transition-colors">Features</a>
-                   <a href="#pricing" className="hover:text-orange-500 transition-colors">Pricing</a>
+
                    <a href="#how-it-works" className="hover:text-orange-500 transition-colors">How It Works</a>
                    <Link href="/auth" className="hover:text-orange-500 transition-colors">Sign In</Link>
                 </div>
@@ -623,7 +557,7 @@ export default function LandingPage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-12 border-t border-white/5">
             <p className="text-[10px] text-zinc-600 font-black uppercase tracking-widest italic">© 2025 AI Gustoov. All rights reserved.</p>
             <div className="flex items-center gap-8 text-[10px] text-zinc-700 font-black uppercase tracking-widest italic opacity-40 hover:opacity-100 transition-opacity whitespace-nowrap overflow-x-auto scrollbar-hide max-w-full">
-               <span>Claude Sonnet 4.5</span>
+               <span>Neural Core AI</span>
                <span>Netlify CDN</span>
                <span>Supabase Data</span>
                <span>Framer Motion v11</span>
